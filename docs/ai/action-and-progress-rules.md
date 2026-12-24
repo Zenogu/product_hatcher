@@ -73,7 +73,7 @@
 結果為 indeterminate：
     與上一個計數動作相同   → 不變
     否則                   → 連續次數 = 0
-連續次數 ≥ 設定值（預設 3） → 停止，停止原因 no_progress_limit_reached
+連續次數 ≥ 設定值（預設 4） → 停止，停止原因 no_progress_limit_reached
 ```
 
 觀察與等待不會中斷連續次數。每項任務開始時歸零。

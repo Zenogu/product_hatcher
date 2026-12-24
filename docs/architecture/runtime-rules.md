@@ -13,7 +13,7 @@ Project v1 → PersonaSet v1（草稿 → 確認）→ TaskSpecification v1（�
 - 確認時前端送回版本與 `contentSha256`，與後端目前內容相同才成立，避免確認到沒看過的內容。
 - 生成任務前，PersonaSet 必須是 `confirmed`。
 - 確認 Persona 時檢查六位的策略差異（R05）；不通過回 `validation_failed`，草稿仍可儲存，`diversityCheck` 列出原因。
-- 任務的 `reviewItems` 列出缺少的條件、可能洩露答案，以及「提前停止次數低於某位 Persona 的 `switchAfter`」。這些不阻擋確認，但包含在內容雜湊內，所以確認即代表看過。
+- 任務的 `reviewItems` 列出缺少的條件、可能洩露答案，以及「提前停止次數低於或等於某位 Persona 的 `switchAfter`」。這些不阻擋確認，但包含在內容雜湊內，所以確認即代表看過。
 - **需要登入但還沒選帳號**：草稿可以儲存（`login = logged_in`、`credentialRef` 為 null），程式加上 `missing_credential` 提醒；補上前確認會回 `credential_missing`（R25）。確認後帳號若被刪除，開始測試時同樣回這個錯誤。
 - **重新產生**人設或任務會建立下一版草稿，取代目前版本。請求必須帶目前版本 `baseVersion`，畫面要先提醒「你的修改會被取代」。產生失敗時，原版本不變。
 
@@ -50,7 +50,7 @@ Persona 1 的全部任務 → Persona 2 …，任何時候最多一個任務在�
 | 限制 | 預設 | 達到後 |
 |---|---|---|
 | 每任務操作數（可逐項調整） | 30 | `action_limit_reached` |
-| 同一動作連續無進展（可逐項調整） | 3 | `no_progress_limit_reached` |
+| 同一動作連續無進展（可逐項調整） | 4 | `no_progress_limit_reached` |
 | 每任務模型回合 | 操作上限 × 2 ＋ 10（預設 70） | `model_turn_limit_reached` |
 | 連續未操作的回合 | 5；第 3 次在工具結果提醒 | `idle_turn_limit_reached` |
 | 連續格式錯誤的模型輸出 | 3 | `model_output_invalid` |
@@ -75,7 +75,7 @@ Persona 1 的全部任務 → Persona 2 …，任何時候最多一個任務在�
 - 每次觀察都隔 500 毫秒取兩次狀態，自行變動的元素（輪播、時鐘）不納入比較。
 - 有進展就歸零；換成別的動作就重新計算；`indeterminate` 不增加也不歸零。第一次無進展算 1，達到上限立即停止。
 
-例：畫面 A → 按「預約」三次都沒變 → 次數 1、2、3 → 停止。中間改按別的按鈕且無反應，次數回到 1。
+例（上限設為 3 時）：畫面 A → 按「預約」三次都沒變 → 次數 1、2、3 → 停止。中間改按別的按鈕且無反應，次數回到 1。
 
 這是程式規則，模型不能自行宣告卡住，也不能要求延長。限制：無關的畫面改變會被視為有進展，此時由操作上限兜底。
 
