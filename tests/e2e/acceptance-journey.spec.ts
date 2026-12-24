@@ -30,7 +30,7 @@ test("AC-01：沒有 Orca，照 README 啟動，從輸入金鑰一路做到測�
     await page.goto(`${p.url}/settings`);
     await page.getByLabel("API 金鑰").fill(KEY);
     await press(page, "驗證並儲存");
-    await expect(page).not.toHaveURL(/settings/);
+    await expect(page).not.toHaveURL(/settings/, { timeout: 60_000 }); // 向 Claude 確認並用 Windows 加密，電腦忙碌時會超過 5 秒
 
     // AC-02：只填網址與簡介。
     await page.goto(`${p.url}/projects/new`);
