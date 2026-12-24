@@ -146,9 +146,9 @@ function PersonaSetPage({ state, facts, view, problem, onGenerate, onReload }: S
           <div className="stack"><ul className="bullets">{personaSet.assumptions.map((text, i) => <li key={i}>{text}</li>)}</ul><p className="footnote">不正確時，請編輯人設，或修改簡介後重新產生。</p></div>
         </Card>
       )}
-      {editing && <EditPersona persona={editing} projectId={projectId} version={version} personas={personas} onSaved={saved} onLoadLatest={loadLatest}
+      {editing && <EditPersona persona={editing} projectId={projectId} version={version} seen={contentSha256} personas={personas} onSaved={saved} onLoadLatest={loadLatest}
         onClose={(stale) => { close(); if (stale) setConflict("修改"); }} />}
-      {open?.kind === "reedit" && <NewDraft projectId={projectId} version={version} personas={personas} onClose={close} onSaved={saved} onConflict={() => { close(); setConflict("修改"); }} />}
+      {open?.kind === "reedit" && <NewDraft projectId={projectId} version={version} seen={contentSha256} personas={personas} onClose={close} onSaved={saved} onConflict={() => { close(); setConflict("修改"); }} />}
       {open?.kind === "regenerate" && (
         <ConfirmDialog title="要全部重新產生嗎？" confirm="重新產生" cancel="保留目前的人設" onClose={close} onConfirm={() => { close(); onGenerate(); }}>
           <p>會建立第 {version + 1} 版草稿，取代目前的 6 位人設。<b>你在第 {version} 版做的修改不會帶過去，也不能在畫面上還原。</b></p>
@@ -176,13 +176,13 @@ const PersonaCard = ({ number, persona, onEdit }: { number: number; persona: Per
   </article>
 );
 
-type SaveProps = { projectId: string; version: number; personas: Personas; onSaved: (view: PersonaSetView) => void };
+type SaveProps = { projectId: string; version: number; /** 畫面上這一份的 contentSha256 */ seen: string; personas: Personas; onSaved: (view: PersonaSetView) => void };
 
 /** 已確認的內容不能直接改；存一份相同內容，後端就會建立新草稿。 */
-function NewDraft({ projectId, version, personas, onClose, onSaved, onConflict }: SaveProps & { onClose: () => void; onConflict: () => void }) {
+function NewDraft({ projectId, version, seen, personas, onClose, onSaved, onConflict }: SaveProps & { onClose: () => void; onConflict: () => void }) {
   const { busy, error, run } = useAction();
   const create = () => run(async () => {
-    try { onSaved(await savePersonas(projectId, { baseVersion: version, personas })); }
+    try { onSaved(await savePersonas(projectId, seen, { baseVersion: version, personas })); }
     catch (caught) { if ((caught as ApiFailure).code !== "version_conflict") throw caught; onConflict(); }
   });
   return (
@@ -196,7 +196,7 @@ function NewDraft({ projectId, version, personas, onClose, onSaved, onConflict }
 
 const sameStrategy = (a: Persona["strategy"], b: Persona["strategy"]) => strategyCatalog.fields.every(({ field }) => a[field as keyof typeof a] === b[field as keyof typeof b]);
 
-function EditPersona({ persona, projectId, version, personas, onSaved, onClose, onLoadLatest }: SaveProps & { persona: Persona; onClose: (stale: boolean) => void; onLoadLatest: () => void }) {
+function EditPersona({ persona, projectId, version, seen, personas, onSaved, onClose, onLoadLatest }: SaveProps & { persona: Persona; onClose: (stale: boolean) => void; onLoadLatest: () => void }) {
   const [draft, setDraft] = useState(persona), [tried, setTried] = useState(0), form = useRef<HTMLDivElement>(null);
   const { busy, error, run } = useAction(), stale = error?.code === "version_conflict";
   const set = (change: Partial<Persona>) => setDraft((old) => ({ ...old, ...change }));
@@ -208,7 +208,7 @@ function EditPersona({ persona, projectId, version, personas, onSaved, onClose, 
     setTried((n) => n + 1);
     if (Object.values(wrong).some(Boolean)) return;
     const next = { ...draft, name: draft.name.trim(), goal: draft.goal.trim(), strategySummary: draft.strategySummary.trim() };
-    void run(async () => onSaved(await savePersonas(projectId, { baseVersion: version, personas: personas.map((p) => (p.personaId === next.personaId ? next : p)) as Personas })));
+    void run(async () => onSaved(await savePersonas(projectId, seen, { baseVersion: version, personas: personas.map((p) => (p.personaId === next.personaId ? next : p)) as Personas })));
   }
   return (
     <Dialog title="編輯人設" size="large" busy={busy} onClose={() => onClose(stale)} onSubmit={submit} footer={stale

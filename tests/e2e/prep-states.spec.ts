@@ -7,6 +7,7 @@ import { samplePng } from "../fixtures/web/png.ts";
 import { access, personas, project, review, RUNS, TASKS, tasks } from "../fixtures/web/prep-data.ts";
 import { checkLayout, watch } from "./helpers.ts";
 
+test.use({ actionTimeout: 10_000 });
 test.describe.configure({ mode: "parallel" });
 
 type Data = { project: Project; personas: PersonaSetView | null; tasks: TaskSpecView | null; runs: RunSummary[] | null };
@@ -25,6 +26,7 @@ async function open(page: Page, path: string, change: Partial<Data>, handlers: H
   });
   await page.goto(path);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(main(page).locator(".loading")).toHaveCount(0); // 讀完資料才開始檢查
   return { data, api, seen, done: () => { expect(api.problems).toEqual([]); expect(seen).toMatchObject({ problems: [], external: [] }); } };
 }
 const CONFIRMED = personas({ status: "confirmed" }), DRAFT = personas(), SPEC = tasks();
@@ -193,6 +195,22 @@ test("專案不存在", async ({ page }) => {
   await open(page, AT, {}, { getProject: () => contractError("not_found") });
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("找不到這筆資料");
   await checkLayout(page, "project-missing");
+});
+
+test("讀取中與讀不到資料", async ({ page }) => {
+  let answer = () => {}, failing = true;
+  await mockApi(page, { getProject: async () => { await new Promise<void>((resolve) => { answer = resolve; }); return failing ? "offline" : ok(project()); }, getPersonaSet: () => contractError("not_found"), getSettings: () => ok(SETTINGS.saved), listCredentials: () => ok({ items: [] }), getAccessScreenshot: () => ({ status: 200, png: PNG }) });
+  await page.goto(`${AT}/site`);
+  await expect(main(page).getByRole("heading", { name: "讀取中" })).toBeVisible();
+  await checkLayout(page, "project-loading");
+  answer();
+  await expect(page.getByRole("alert")).toContainText("讀不到這個專案");
+  await checkLayout(page, "project-offline");
+  failing = false; answer = () => {};
+  await page.getByRole("button", { name: "再試一次" }).click();
+  await expect(main(page).getByRole("heading", { name: "讀取中" })).toBeVisible();
+  await page.waitForTimeout(50); answer();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("網址檢查結果");
 });
 
 // ---- 人設 ----

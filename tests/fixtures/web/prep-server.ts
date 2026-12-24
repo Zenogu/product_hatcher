@@ -49,7 +49,7 @@ const claude = createServer(async (request, response) => {
   if (request.url === "/control") { Object.assign(control, JSON.parse(text)); return json(200, seen); }
   seen.prompts++;
   while (control.claude === "hold") await new Promise((resolve) => setTimeout(resolve, 20));
-  if (control.claude === "quota") return json(400, { type: "error", error: { type: "billing_error", message: "x" }, request_id: "req_fake" });
+  if (control.claude === "quota") return json(402, { type: "error", error: { type: "billing_error", message: "x" }, request_id: "req_fake" });
   const personas = JSON.stringify(JSON.parse(text).output_config.format.schema).includes("strategySummary");
   const content = control.claude === "invalid" ? "{" : JSON.stringify(personas ? personaDraft() : taskDraft());
   return json(200, { id: "msg_1", type: "message", role: "assistant", model: "claude-opus-5-6", content: [{ type: "text", text: content }], stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } });

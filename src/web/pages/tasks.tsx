@@ -78,7 +78,7 @@ function TaskSpecPage({ state, facts, view, problem, onGenerate, onReload }: Spe
   const active = activeRun(facts.runs), missing = tasks.filter((t) => reviewItems.some((x) => x.kind === "missing_credential" && x.taskId === t.taskId));
   const numberOf = (task: Task) => tasks.indexOf(task) + 1, close = () => setOpen(null);
 
-  const save = (next: Tasks, resolvedReviewItemIds: string[] = []) => saveTasks(projectId, { baseVersion: version, tasks: next, resolvedReviewItemIds });
+  const save = (next: Tasks, resolvedReviewItemIds: string[] = []) => saveTasks(projectId, contentSha256, { baseVersion: version, tasks: next, resolvedReviewItemIds });
   const saved = (next: TaskSpecView) => { close(); setBlocked(null); dismissJob("tasks", projectId); state.apply({ tasks: next }); };
   const loadLatest = () => { close(); setConflict(null); setBlocked(null); clear(); state.reload(); };
   /** 頁面上直接送出的動作；版本過期時改成請使用者載入最新內容。 */
@@ -128,7 +128,7 @@ function TaskSpecPage({ state, facts, view, problem, onGenerate, onReload }: Spe
     : editable ? `依第 ${spec.personaSetVersion} 版人設產生・共 ${tasks.length} 個任務，可調整為 ${RULES.tasks.min} 到 ${RULES.tasks.max} 個` : SUB;
 
   return (
-    <ProjectFrame page="tasks" state={state} status={conflict ? "內容需要更新" : confirmed ? active ? "等待另一輪結束" : "等你開始測試" : missing.length > 0 && editable ? "等你補上測試帳號" : undefined} aside={aside}>
+    <ProjectFrame page="tasks" state={state} status={conflict ? "內容需要更新" : confirmed ? active ? "等待另一輪結束" : undefined : missing.length > 0 && editable ? "等你補上測試帳號" : undefined} aside={aside}>
       <PageHead title={TITLE} tag={tag} sub={sub} actions={editable && <Button icon="plus" busy={busy} blocked={full && `最多 ${RULES.tasks.max} 個任務`} onClick={() => setOpen({ kind: "add", form: blankForm(facts.project.url, tasks[0]) })}>新增任務</Button>} />
       {conflict && <ConflictNotice subject="任務" action={conflict} />}
       {problem && !conflict && (

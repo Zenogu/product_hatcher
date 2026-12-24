@@ -99,12 +99,23 @@ export const accessScreenshotUrl = (projectId: string, checkedAt: string) => `${
 export const getPersonaSet = (projectId: string, signal?: AbortSignal) => request<PersonaSetView>("GET", at(projectId, "/persona-set"), { signal });
 /** baseVersion：還沒有任何版本時給 null。產生要數分鐘，請經由 jobs.ts 呼叫。 */
 export const generatePersonas = (projectId: string, baseVersion: number | null) => request<PersonaSetView>("POST", at(projectId, "/persona-set/generate"), { body: { baseVersion } });
-export const savePersonas = (projectId: string, body: SavePersonasRequest) => request<PersonaSetView>("PUT", at(projectId, "/persona-set"), { body });
+/** 草稿存檔後版本號不變，後端只比版本會讓較晚的存檔蓋掉別處的修改；所以送出前先比對內容是否仍是使用者看到的那一份。 */
+async function unchanged(latest: Promise<{ contentSha256: string }>, seen: string) {
+  if ((await latest).contentSha256 !== seen) throw new ApiFailure("version_conflict", "內容在其他地方改過了，請重新載入。", false);
+}
+/** seen：使用者看到的那一份的 contentSha256。 */
+export async function savePersonas(projectId: string, seen: string, body: SavePersonasRequest): Promise<PersonaSetView> {
+  await unchanged(getPersonaSet(projectId), seen);
+  return request("PUT", at(projectId, "/persona-set"), { body });
+}
 export const confirmPersonas = (projectId: string, body: ConfirmRequest) => request<PersonaSetView>("POST", at(projectId, "/persona-set/confirm"), { body });
 
 export const getTaskSpec = (projectId: string, signal?: AbortSignal) => request<TaskSpecView>("GET", at(projectId, "/task-spec"), { signal });
 export const generateTasks = (projectId: string, baseVersion: number | null) => request<TaskSpecView>("POST", at(projectId, "/task-spec/generate"), { body: { baseVersion } });
-export const saveTasks = (projectId: string, body: SaveTasksRequest) => request<TaskSpecView>("PUT", at(projectId, "/task-spec"), { body });
+export async function saveTasks(projectId: string, seen: string, body: SaveTasksRequest): Promise<TaskSpecView> {
+  await unchanged(getTaskSpec(projectId), seen);
+  return request("PUT", at(projectId, "/task-spec"), { body });
+}
 export const confirmTasks = (projectId: string, body: ConfirmRequest) => request<TaskSpecView>("POST", at(projectId, "/task-spec/confirm"), { body });
 
 export const listRuns = (projectId: string, signal?: AbortSignal) => request<RunList>("GET", at(projectId, "/runs"), { signal });

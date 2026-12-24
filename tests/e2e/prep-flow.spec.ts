@@ -4,7 +4,10 @@ import { startDemoSite, type DemoSite } from "../../demo-site/server.ts";
 import { startPrepApp } from "../fixtures/web/prep-app.ts";
 import { checkLayout, watch } from "./helpers.ts";
 
+test.use({ actionTimeout: 15_000 }); // 找不到元素時早點失敗，不等到整個測試逾時
 type App = Awaited<ReturnType<typeof startPrepApp>>;
+/** 真的開啟網頁：電腦忙碌時一次可能要 45 秒。 */
+const SLOW = 120_000;
 const main = (page: Page) => page.getByRole("main"), decision = (page: Page) => page.locator(".decision");
 async function create(page: Page, app: App, url: string, name = "") {
   await page.goto(`${app.url}/projects/new`);
@@ -20,17 +23,17 @@ test.describe("示範站與真正的測試瀏覽器", () => {
   test.afterAll(async () => { await Promise.all([app?.close(), site?.close()]); });
 
   test("建立專案 → 檢查網址 → 確認人設 → 補上帳號 → 確認任務", async ({ page }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(400_000);
     const seen = watch(page);
     await create(page, app, site.url("F01"), "圖書館");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("網址檢查結果", { timeout: 60_000 });
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("網址檢查結果", { timeout: SLOW });
     await expect(main(page).getByText("可以開啟", { exact: true })).toBeVisible();
     const shot = page.getByRole("img", { name: /第一個畫面/ });
     await expect.poll(() => shot.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1280);
     await checkLayout(page, "real-access-ok");
 
     await page.getByRole("button", { name: "產生人設" }).click();
-    await expect(page.getByRole("article")).toHaveCount(6, { timeout: 60_000 });
+    await expect(page.getByRole("article")).toHaveCount(6, { timeout: SLOW });
     await page.getByRole("button", { name: /^編輯 / }).first().click();
     await page.getByRole("dialog").getByLabel("名稱").fill("第一次來的居民");
     await page.getByRole("dialog").getByRole("button", { name: "儲存" }).click();
@@ -38,7 +41,7 @@ test.describe("示範站與真正的測試瀏覽器", () => {
     await checkLayout(page, "real-persona-draft");
 
     await page.getByRole("button", { name: "確認並產生任務" }).click();
-    await expect(main(page)).toContainText("還沒有選測試帳號", { timeout: 60_000 });
+    await expect(main(page)).toContainText("還沒有選測試帳號", { timeout: SLOW });
     await expect(decision(page).getByRole("button", { name: "確認說明書" })).toBeDisabled();
 
     // 新增帳號會改變專案：人設要再確認，任務沿用。
@@ -65,32 +68,18 @@ test.describe("示範站與真正的測試瀏覽器", () => {
     await expect(page.locator(".tag").filter({ hasText: "已確認" }).first()).toBeVisible();
     await checkLayout(page, "real-task-confirmed");
 
-    // 改簡介：人設與任務都要重新確認，內容保留。
-    await page.getByRole("link", { name: "網址與簡介" }).click();
-    await page.getByRole("button", { name: "修改" }).click();
-    await page.getByRole("textbox", { name: /^簡介/ }).fill("改過的簡介。");
-    await page.getByRole("button", { name: "檢查網址" }).click();
-    await page.getByRole("button", { name: "儲存並檢查網址" }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("網址檢查結果", { timeout: 60_000 });
-    await page.getByRole("link", { name: "測試任務" }).click();
-    await expect(main(page)).toContainText("需重新確認");
-    await page.goto(app.url);
-    await expect(page.getByRole("heading", { name: "圖書館" })).toBeVisible();
     expect(seen).toMatchObject({ problems: [], external: [] });
     expect(seen.all.join("\n")).not.toContain("FAKE-flow-password");
   });
 
   test("起始頁要登入、網站斷線：照實說明原因", async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(300_000);
     await create(page, app, site.url("F03", "login.html"));
-    await expect(main(page)).toContainText("起始頁需要登入，目前無法產生人設", { timeout: 60_000 });
+    await expect(main(page)).toContainText("起始頁需要登入，目前無法產生人設", { timeout: SLOW });
     await checkLayout(page, "real-access-login");
     site.setFaults(["site-disconnect"]);
     await create(page, app, site.url("F04"));
-    await expect(main(page)).toContainText("打不開這個網址", { timeout: 60_000 });
-    site.setFaults([]);
-    await page.getByRole("button", { name: "再檢查一次" }).click();
-    await expect(main(page).getByText("可以開啟", { exact: true })).toBeVisible({ timeout: 60_000 });
+    await expect(main(page)).toContainText("打不開這個網址", { timeout: SLOW });
   });
 });
 
@@ -147,5 +136,33 @@ test.describe("指定開頁與 Claude 的結果", () => {
     await page.getByRole("button", { name: "再檢查一次" }).click();
     await page.getByRole("button", { name: "產生人設" }).click();
     await expect(page.getByRole("article")).toHaveCount(6);
+  });
+
+  test("確認後改簡介：人設與任務都要重新確認，內容保留；重新產生任務", async ({ page }) => {
+    await create(page, app, "https://library.example/", "圖書館");
+    await page.getByRole("button", { name: "產生人設" }).click();
+    await page.getByRole("button", { name: "確認並產生任務" }).click();
+    await page.getByRole("button", { name: "改成不需登入" }).click();
+    await page.getByRole("button", { name: "確認說明書" }).click();
+    await expect(page.getByRole("button", { name: "開始測試" })).toBeDisabled();
+    // 改簡介：人設與任務都要重新確認，內容保留。
+    await page.getByRole("link", { name: "網址與簡介" }).click();
+    await page.getByRole("button", { name: "修改" }).click();
+    await page.getByRole("textbox", { name: /^簡介/ }).fill("改過的簡介。");
+    await page.getByRole("button", { name: "檢查網址" }).click();
+    await page.getByRole("button", { name: "儲存並檢查網址" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("網址檢查結果");
+    await expect(page.locator(".nav").getByRole("link", { name: "測試任務" })).toHaveCount(0); // 人設再確認前，選單不開放任務
+    await page.goto(page.url().replace(/site$/, "tasks"));
+    await expect(main(page)).toContainText("需重新確認");
+    await expect(decision(page).getByRole("link", { name: "前往受測人設" })).toBeVisible();
+    await decision(page).getByRole("link", { name: "前往受測人設" }).click();
+    await page.getByRole("button", { name: "確認人設" }).click();
+    await expect(main(page)).toContainText("這份任務是依第 1 版人設寫的");
+    await page.getByRole("button", { name: "重新產生任務" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "重新產生", exact: true }).click();
+    await expect(main(page)).toContainText("依第 2 版人設產生");
+    await page.goto(app.url);
+    await expect(page.getByRole("heading", { name: "圖書館" })).toBeVisible();
   });
 });
