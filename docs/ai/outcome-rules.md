@@ -61,4 +61,4 @@
 
 ## 5. 需要複查：`reviewReasons`
 
-這是附加標記，不是第五種結果，只會出現在 `not_completed`。原因有五種：條件無法從證據分辨或證據矛盾 `criterion_uncertain`、複核不通過 `citation_check_failed`、放棄得比設定早 `early_give_up`、模型回合用完 `model_turn_limit`、回報缺少條件但證據不足 `blocked_claim_unverified`。報告須顯示原因；評估時單獨統計，不可藏進正確率。
+這是附加標記，不是第五種結果，只會出現在 `not_completed`。原因有六種：條件無法從證據分辨或證據矛盾 `criterion_uncertain`、複核不通過 `citation_check_failed`、放棄得比設定早 `early_give_up`、模型回合用完 `model_turn_limit`、回報缺少條件但證據不足 `blocked_claim_unverified`、測修改版時預覽缺少正式網站的功能 `preview_limited`（依執行器記錄的 `previewLimits`，不由模型判斷）。報告須顯示原因；評估時單獨統計，不可藏進正確率。

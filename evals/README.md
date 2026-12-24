@@ -14,7 +14,7 @@ node evals/check-cases.mjs --self-test
 實際輸出摘要（2026-12-24，Node v26.15.0，兩個指令結束碼都是 0）：
 
 ```text
-提示 6 份；案例 84 個（模型 39、規則 36、工程 9）
+提示 6 份；案例 91 個（模型 40、規則 38、工程 13）
 格式檢查通過：ID、提示引用、輸入邊界、證據引用、規則重算、情境與反例涵蓋，以及名稱與格式符合 contracts/
 模型實測：未執行
 
@@ -69,8 +69,8 @@ node evals/check-cases.mjs --self-test
 | F04 執行錯誤 | OUT-05、OUT-12（成功後才出錯）、ISS-03 | T13（RUL-06、RUL-09、RUL-10、RUL-15、RUL-16、ENG-F04、ENG-F14） |
 | F05 人工停止 | ISS-10、ISS-11 | T14、T15（RUL-11、ENG-F05） |
 | F06 相同網址不同畫面 | 無，純工程 | T11、T13、T17（RUL-03、RUL-05） |
-| F07 靜態修改 | CHG-01、CHG-02 | T20～T22 |
-| F08 人工重測 | BND-05 | T22 |
+| F07 靜態修改 | CHG-01、CHG-02、CHG-04（再次修改） | T20～T22（ENG-F07、ENG-16、ENG-18、ENG-19） |
+| F08 人工重測 | BND-05 | T22（ENG-F08、ENG-17、RUL-33、RUL-34） |
 | F09 可見資訊邊界 | BND-01、BND-04 | T11 |
 | F10 離線與機密 | 無，純工程 | T18 |
 
@@ -79,7 +79,7 @@ node evals/check-cases.mjs --self-test
 | 1 人設有可觀察策略 | S1 | PER-01～06、ISS-09 |
 | 2 任務合理且未透露解法 | S2 | TSK-01～06 |
 | 3 完成、條件不足、執行錯誤分流 | S3 | OUT-01～12、ISS-02、ISS-03 |
-| 4 問題有證據，推測分開 | S4 | ISS-01～07、ISS-09、CHG-01、CHG-02 |
+| 4 問題有證據，推測分開 | S4 | ISS-01～07、ISS-09、CHG-01、CHG-02、CHG-04 |
 | 5 不虛構步驟或真人結論 | S5 | ISS-07、ISS-08、ISS-10、ISS-11、CHG-02 |
 | 6 沒有隱藏資訊、他人結果或舊答案 | S6 | BND-01～05、OUT-09、CHG-03、ENG-F09 |
 

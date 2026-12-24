@@ -17,12 +17,12 @@
     "tasks": { "type": "array", "minItems": 3, "maxItems": 5, "items": { "$ref": "#/$defs/task" }, "description": "陣列順序就是執行順序。" },
     "reviewItems": {
       "type": "array", "maxItems": 50,
-      "description": "確認前要讓使用者看到的提醒。包含在 contentSha256 內，因此確認即代表已看過這些提醒；不阻擋確認。",
+      "description": "確認前要讓使用者看到的提醒。包含在 contentSha256 內，因此確認即代表已看過這些提醒；只有 missing_credential 會阻擋確認。",
       "items": {
         "type": "object", "additionalProperties": false, "required": ["reviewItemId", "kind", "source", "taskId", "message"],
         "properties": {
           "reviewItemId": { "$ref": "common.schema.json#/$defs/reviewItemId" },
-          "kind": { "enum": ["missing_condition", "leak_risk", "strategy_limit_conflict"], "description": "缺少條件／任務目標可能洩露答案／提前停止次數低於某位 Persona 的 switchAfter。" },
+          "kind": { "enum": ["missing_condition", "missing_credential", "leak_risk", "strategy_limit_conflict"], "description": "缺少條件／需要登入但還沒選測試帳號（一律由 program 產生，補上前不能確認）／任務目標可能洩露答案／提前停止次數低於某位 Persona 的 switchAfter。" },
           "source": { "enum": ["model", "program"], "description": "program 的項目每次儲存都重新計算。" },
           "taskId": { "$ref": "common.schema.json#/$defs/taskId" },
           "message": { "$ref": "common.schema.json#/$defs/text" }
@@ -33,10 +33,15 @@
     "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" }
   },
   "allOf": [
-    { "if": { "properties": { "status": { "const": "confirmed" } } }, "then": { "properties": { "confirmation": { "type": "object" } } } },
+    { "if": { "properties": { "status": { "const": "confirmed" } } }, "then": { "properties": { "confirmation": { "type": "object" }, "tasks": { "items": { "$ref": "#/$defs/loginReady" } } } } },
     { "if": { "properties": { "status": { "const": "draft" } } }, "then": { "properties": { "confirmation": { "type": "null" } } } }
   ],
   "$defs": {
+    "loginReady": {
+      "description": "已確認的任務若要先登入，必須已選測試帳號；草稿可以暫缺。",
+      "if": { "properties": { "startConditions": { "properties": { "login": { "const": "logged_in" } } } } },
+      "then": { "properties": { "startConditions": { "properties": { "credentialRef": { "type": "string" } } } } }
+    },
     "task": {
       "title": "Task",
       "type": "object", "additionalProperties": false,
@@ -96,9 +101,7 @@
           }
         },
         "missingConditionHandling": { "$ref": "common.schema.json#/$defs/text" }
-      },
-      "if": { "properties": { "startConditions": { "properties": { "login": { "const": "logged_in" } } } } },
-      "then": { "properties": { "startConditions": { "properties": { "credentialRef": { "type": "string" } } } } }
+      }
     }
   }
 }

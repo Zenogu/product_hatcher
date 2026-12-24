@@ -9,6 +9,47 @@
       "properties": { "path": { "$ref": "common.schema.json#/$defs/relativePath" }, "sha256": { "$ref": "common.schema.json#/$defs/sha256" }, "byteLength": { "type": "integer", "minimum": 0 } }
     },
     "editablePath": { "allOf": [{ "$ref": "common.schema.json#/$defs/relativePath" }, { "pattern": "\\.(html?|css|js|mjs)$" }] },
+    "htmlPath": { "allOf": [{ "$ref": "common.schema.json#/$defs/relativePath" }, { "pattern": "\\.html?$" }] },
+    "capture": {
+      "title": "PageCapture",
+      "description": "一張真實截圖，或沒有截圖的原因；沒有第三種，不可用示意圖代替。",
+      "anyOf": [
+        {
+          "type": "object", "additionalProperties": false, "required": ["status", "resourcePath", "sha256", "byteLength", "capturedAt"],
+          "properties": {
+            "status": { "const": "captured" },
+            "resourcePath": { "type": "string", "pattern": "^captures/cmp_[A-Za-z0-9-]{1,40}-(before|after)\\.png$", "description": "相對於 revisions/<revisionId>/。" },
+            "sha256": { "$ref": "common.schema.json#/$defs/sha256" },
+            "byteLength": { "type": "integer", "minimum": 1 },
+            "capturedAt": { "$ref": "common.schema.json#/$defs/timestamp" }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["status", "reason"],
+          "properties": { "status": { "const": "failed" }, "reason": { "enum": ["load_failed", "capture_timeout", "left_preview", "browser_error"], "description": "頁面打不開／等太久／頁面自動離開預覽／瀏覽器錯誤。" } }
+        }
+      ]
+    },
+    "pageComparison": {
+      "title": "PageComparison",
+      "type": "object", "additionalProperties": false,
+      "required": ["comparisonId", "pagePath", "role", "planItemIds", "viewport", "scroll", "visualChange", "before", "after", "previewLimits"],
+      "properties": {
+        "comparisonId": { "$ref": "common.schema.json#/$defs/comparisonId" },
+        "pagePath": { "$ref": "#/$defs/htmlPath" },
+        "role": { "enum": ["entry", "affected"], "description": "入口頁一定拍；affected 為有改到，或引用了有改檔案的頁面。" },
+        "planItemIds": { "type": "array", "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/planItemId" }, "description": "可能影響這一頁的修改項目；入口頁沒有受影響時為空陣列。" },
+        "viewport": { "$ref": "common.schema.json#/$defs/viewport", "description": "前後共用同一個視窗大小。" },
+        "scroll": { "$ref": "common.schema.json#/$defs/scroll", "description": "前後共用同一個捲動位置：第一個看得出差異的位置；都沒有差異時為頁首。" },
+        "visualChange": { "enum": ["changed", "same", "not_comparable"], "description": "same：截圖相同，效果可能要操作後才看得到；not_comparable：至少一邊沒有拍到。" },
+        "before": { "$ref": "#/$defs/capture" },
+        "after": { "$ref": "#/$defs/capture" },
+        "previewLimits": { "type": "array", "uniqueItems": true, "items": { "enum": ["external_request", "local_request_missing", "site_link"] }, "description": "開啟修改版這一頁時發現的預覽限制。" }
+      },
+      "if": { "properties": { "before": { "properties": { "status": { "const": "captured" } } }, "after": { "properties": { "status": { "const": "captured" } } } } },
+      "then": { "properties": { "visualChange": { "enum": ["changed", "same"] } } },
+      "else": { "properties": { "visualChange": { "const": "not_comparable" } } }
+    },
     "source": {
       "title": "StaticSource",
       "type": "object", "additionalProperties": false,
@@ -18,7 +59,7 @@
         "sourceId": { "$ref": "common.schema.json#/$defs/sourceId" },
         "runId": { "$ref": "common.schema.json#/$defs/runId" },
         "displayName": { "$ref": "common.schema.json#/$defs/shortText", "description": "資料夾或檔案名稱。絕對路徑只存在本機設定，不進此契約與匯出。" },
-        "entryHtml": { "allOf": [{ "$ref": "common.schema.json#/$defs/relativePath" }, { "pattern": "\\.html?$" }] },
+        "entryHtml": { "$ref": "#/$defs/htmlPath" },
         "correspondence": {
           "type": "object", "additionalProperties": false, "required": ["relation", "note"],
           "properties": { "relation": { "enum": ["same_version", "different_version", "unknown"] }, "note": { "$ref": "common.schema.json#/$defs/text" } }
@@ -38,16 +79,18 @@
     "changePlan": {
       "title": "ChangePlan",
       "type": "object", "additionalProperties": false,
-      "required": ["schemaVersion", "planId", "runId", "analysisSha256", "sourceId", "sourceManifestSha256", "version", "status", "confirmation", "items", "notPlanned", "promptVersion", "createdAt"],
+      "required": ["schemaVersion", "planId", "runId", "analysisSha256", "sourceId", "baseRevisionId", "baseManifestSha256", "adjustment", "version", "status", "confirmation", "items", "notPlanned", "promptVersion", "createdAt"],
       "properties": {
         "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
         "planId": { "$ref": "common.schema.json#/$defs/planId" },
         "runId": { "$ref": "common.schema.json#/$defs/runId" },
         "analysisSha256": { "$ref": "common.schema.json#/$defs/sha256", "description": "所依據報告分析的版本。" },
         "sourceId": { "$ref": "common.schema.json#/$defs/sourceId" },
-        "sourceManifestSha256": { "$ref": "common.schema.json#/$defs/sha256" },
+        "baseRevisionId": { "anyOf": [{ "$ref": "common.schema.json#/$defs/revisionId" }, { "type": "null" }], "description": "null：以使用者的原始檔為基礎；否則以這個修改副本為基礎再修改。" },
+        "baseManifestSha256": { "$ref": "common.schema.json#/$defs/sha256", "description": "基礎檔案清單的雜湊：原始來源的 manifestSha256，或基礎副本的 copyManifestSha256。" },
+        "adjustment": { "anyOf": [{ "$ref": "common.schema.json#/$defs/text" }, { "type": "null" }], "description": "再次修改時，使用者寫的想調整之處；以修改副本為基礎且沒有新報告時必填（R19），其餘可為 null。" },
         "version": { "$ref": "common.schema.json#/$defs/version" },
-        "status": { "enum": ["draft", "confirmed", "stale"], "description": "stale：來源、分析或範圍已改變，原確認失效。" },
+        "status": { "enum": ["draft", "confirmed", "stale"], "description": "stale：基礎檔案、分析或範圍已改變，原確認失效。" },
         "confirmation": { "anyOf": [{ "$ref": "common.schema.json#/$defs/confirmation" }, { "type": "null" }] },
         "items": {
           "type": "array", "maxItems": 50, "description": "沒有任何可修改項目時為空陣列；空計畫不能確認。",
@@ -82,28 +125,36 @@
     "revision": {
       "title": "Revision",
       "type": "object", "additionalProperties": false,
-      "required": ["schemaVersion", "revisionId", "planId", "planVersion", "sourceId", "status", "error", "workingCopyPath", "previewEntry", "originalManifestSha256Before", "originalManifestSha256After", "files", "checks", "createdAt", "finishedAt"],
+      "required": ["schemaVersion", "revisionId", "projectId", "runId", "revisionNumber", "planId", "planVersion", "sourceId", "baseRevisionId", "status", "error", "workingCopyPath", "previewEntry", "originalManifestSha256Before", "originalManifestSha256After", "baseManifestSha256Before", "baseManifestSha256After", "copyManifestSha256", "files", "checks", "pageComparisons", "omittedPages", "createdAt", "finishedAt"],
       "properties": {
         "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
         "revisionId": { "$ref": "common.schema.json#/$defs/revisionId" },
         "planId": { "$ref": "common.schema.json#/$defs/planId" },
+        "projectId": { "$ref": "common.schema.json#/$defs/projectId" },
+        "runId": { "$ref": "common.schema.json#/$defs/runId", "description": "所依據報告的那一輪；與計畫的 runId 相同。" },
+        "revisionNumber": { "$ref": "common.schema.json#/$defs/version", "description": "同一專案內依建立順序遞增，不重用；畫面顯示為「修改版第 N 版」。" },
+        "baseRevisionId": { "anyOf": [{ "$ref": "common.schema.json#/$defs/revisionId" }, { "type": "null" }] },
         "planVersion": { "$ref": "common.schema.json#/$defs/version" },
         "sourceId": { "$ref": "common.schema.json#/$defs/sourceId" },
-        "status": { "enum": ["applying", "checking", "ready", "failed"] },
+        "status": { "enum": ["applying", "checking", "capturing", "ready", "failed"], "description": "依序為修改、基本檢查、拍前後截圖。" },
         "error": { "anyOf": [{ "type": "null" }, { "type": "object", "additionalProperties": false, "required": ["code", "message"], "properties": { "code": { "enum": ["original_changed", "outside_confirmed_scope", "check_failed", "model_unavailable", "storage_failed", "app_interrupted"] }, "message": { "$ref": "common.schema.json#/$defs/text" } } }] },
         "workingCopyPath": { "allOf": [{ "$ref": "common.schema.json#/$defs/relativePath" }, { "pattern": "^revisions/rev_[A-Za-z0-9-]+/copy$" }], "description": "相對於產品資料目錄。" },
         "previewEntry": { "$ref": "common.schema.json#/$defs/relativePath" },
-        "originalManifestSha256Before": { "$ref": "common.schema.json#/$defs/sha256" },
+        "originalManifestSha256Before": { "anyOf": [{ "$ref": "common.schema.json#/$defs/sha256" }, { "type": "null" }], "description": "開始前使用者原始檔的雜湊。只有以先前副本為基礎、且原始資料夾已不在原位時為 null。" },
         "originalManifestSha256After": { "anyOf": [{ "$ref": "common.schema.json#/$defs/sha256" }, { "type": "null" }] },
+        "baseManifestSha256Before": { "$ref": "common.schema.json#/$defs/sha256" },
+        "baseManifestSha256After": { "anyOf": [{ "$ref": "common.schema.json#/$defs/sha256" }, { "type": "null" }] },
+        "copyManifestSha256": { "anyOf": [{ "$ref": "common.schema.json#/$defs/sha256" }, { "type": "null" }], "description": "修改完成後整份副本的檔案清單雜湊。" },
         "files": {
-          "type": "array", "maxItems": 200,
+          "type": "array", "maxItems": 200, "description": "相對於基礎版本的改動。",
           "items": {
-            "type": "object", "additionalProperties": false, "required": ["path", "change", "beforeSha256", "afterSha256", "planItemIds", "unifiedDiff"],
+            "type": "object", "additionalProperties": false, "required": ["path", "change", "beforeSha256", "afterSha256", "afterByteLength", "planItemIds", "unifiedDiff"],
             "properties": {
               "path": { "$ref": "#/$defs/editablePath" },
               "change": { "const": "modified", "description": "第一版只修改既有檔案，不新增或刪除。" },
               "beforeSha256": { "$ref": "common.schema.json#/$defs/sha256" },
               "afterSha256": { "$ref": "common.schema.json#/$defs/sha256" },
+              "afterByteLength": { "type": "integer", "minimum": 0 },
               "planItemIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/planItemId" } },
               "unifiedDiff": { "type": "string", "minLength": 1 }
             }
@@ -116,11 +167,13 @@
             "properties": { "name": { "enum": ["syntax", "resources", "launch", "original_unchanged", "within_scope"] }, "status": { "enum": ["passed", "failed", "skipped"] }, "message": { "$ref": "common.schema.json#/$defs/text" } }
           }
         },
+        "pageComparisons": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/pageComparison" }, "description": "入口頁在前，其餘依選取規則排序。拍攝失敗不影響 ready。" },
+        "omittedPages": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/htmlPath" }, "description": "受影響但超過 8 頁上限而沒有拍的頁面；介面必須列出。" },
         "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
         "finishedAt": { "anyOf": [{ "$ref": "common.schema.json#/$defs/timestamp" }, { "type": "null" }] }
       },
       "allOf": [
-        { "if": { "properties": { "status": { "const": "ready" } } }, "then": { "properties": { "error": { "type": "null" }, "finishedAt": { "type": "string" }, "originalManifestSha256After": { "type": "string" }, "files": { "minItems": 1 }, "checks": { "minItems": 5, "items": { "properties": { "status": { "const": "passed" } } } } } } },
+        { "if": { "properties": { "status": { "const": "ready" } } }, "then": { "properties": { "error": { "type": "null" }, "finishedAt": { "type": "string" }, "baseManifestSha256After": { "type": "string" }, "copyManifestSha256": { "type": "string" }, "pageComparisons": { "minItems": 1 }, "files": { "minItems": 1 }, "checks": { "minItems": 5, "items": { "properties": { "status": { "const": "passed" } } } } } } },
         { "if": { "properties": { "status": { "const": "failed" } } }, "then": { "properties": { "error": { "type": "object" } } } }
       ]
     }

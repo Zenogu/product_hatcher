@@ -23,12 +23,13 @@ data/
 │  └─ evidence/<evidenceId>.png
 ├─ sources/<sourceId>.json  與 <sourceId>.local.json（絕對路徑，不匯出）
 ├─ plans/<planId>/v<版本>.json
-└─ revisions/<revisionId>/revision.json、copy/
+└─ revisions/<revisionId>/revision.json、copy/、captures/*.png
 ```
 
 - JSON 檔先寫暫存檔再改名，避免寫到一半損壞。寫入依序排隊；同一資料夾只允許一個產品程序。
 - 動作寫兩行：送出前 `in_progress`，結束後同一 `actionId` 的最終結果，讀取時以最後一行為準。截圖先落地，才寫引用它的紀錄。
 - `.jsonl` 最後一行若不完整就忽略。
+- 第一版沒有刪除功能。重新產生人設或任務時，舊版檔案仍在，但介面不提供還原。
 - 啟動時若發現上次未結束的 Run：Run 改為 `failed`／`app_interrupted`，執行中的任務改為 `interrupted`，其餘 `not_run`；`in_progress` 的動作改為 `unknown`，錯誤碼 `interrupted`。
 
 未選 `node:sqlite`：官方仍標示為候選版，且資料量小，用檔案較容易檢查與匯出。

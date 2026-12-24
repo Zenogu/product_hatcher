@@ -3,10 +3,11 @@
   "$id": "https://contracts.local/v1/project.schema.json",
   "title": "Project",
   "type": "object", "additionalProperties": false,
-  "required": ["schemaVersion", "projectId", "version", "url", "summary", "accessConditions", "accessCheck", "createdAt", "updatedAt"],
+  "required": ["schemaVersion", "projectId", "name", "version", "url", "summary", "accessConditions", "accessCheck", "createdAt", "updatedAt"],
   "properties": {
     "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
     "projectId": { "$ref": "common.schema.json#/$defs/projectId" },
+    "name": { "anyOf": [{ "$ref": "common.schema.json#/$defs/projectName" }, { "type": "null" }], "description": "選填；null 時介面顯示網址的主機名稱（derive.mjs 的 projectDisplayName）。改名不增加 version。" },
     "version": { "$ref": "common.schema.json#/$defs/version", "description": "url、summary 或 accessConditions 改變時加一。" },
     "url": { "$ref": "common.schema.json#/$defs/httpUrl" },
     "summary": { "$ref": "common.schema.json#/$defs/text" },

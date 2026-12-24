@@ -1,42 +1,37 @@
-# 契約缺口
+# 契約缺口與處理結果
 
-以 commit `00e21cc` 的契約檢查。這裡只列需求，不定義欄位名稱；由架構師決定。另一位助手同時在收斂契約，處理前請先核對最新版。
+G1～G14 原本以契約 1.0.0 檢查，已在契約 1.2.0 全部有結論。理由與取捨見[決策 0003](../decisions/0003-ux-contract-gaps.md)，技術做法見[靜態修改](../architecture/static-change.md)。
 
-## 會擋住流程
+| # | 原本的缺口 | 結果 | 做法 | 畫面 |
+|---|---|---|---|---|
+| G1 | 修改版無法順利重測 | 已補 | `createRun` 的 `target` 可直接指定修改版；位址由後端固定提供。`checkRevisionTest` 事先列出限制 | `retest-revision`、`retest-revision-blocked`、`report-revision` |
+| G2 | 缺帳號時任務草稿無法儲存 | 已補 | 草稿可儲存，`missing_credential` 提醒會擋下確認 | `task-nocred` |
+| G3 | 無法從一輪測試找回計畫與副本 | 已補 | `listChanges`（可用 `runId` 篩選）、`getSource` | `overview` |
+| G4 | 沒有讀取網址檢查截圖的端點 | 已補 | `getAccessScreenshot` | `access-ok`（畫面不變） |
+| G5 | 缺少資料沒說影響哪些任務 | 已補 | 用 `reviewItems[].taskId`；前端不再自行比對 | `task-draft` |
+| G6 | 歷次測試清單資訊不足 | 已補 | `runList` 加上各種結果數量、完整／部分、測試對象、重測來源 | `overview` |
+| G7 | 入口頁候選沒有約定欄位 | 已補 | 錯誤碼 `entry_html_required` 與 `entryCandidates[]` | `source-entry`（畫面不變） |
+| G8 | 專案沒有名稱 | 已補 | `project.name` 選填；`renameProject` 不影響確認狀態 | `project-new*`、`projects`、`project-rename` |
+| G9 | 畫面群組沒有易懂的名稱 | 已補 | Evidence 與圖表群組保存 `pageTitle`；名稱算法 `screenGroupLabel` | `report-clicks*`、`report-heat`（畫面不變） |
+| G10 | 修改進度沒有逐項狀態、不能停止 | 部分採用 | 增加 `capturing`，共三個步驟；**第一版不做**逐項進度與中途停止 | `revision-working` |
+| G11 | 沒有修改前後的畫面 | 已補 | `pageComparisons[]` 保存同條件的真實截圖；拍不到就寫原因 | `revision-ready`、`revision-nocapture` |
+| G12 | 沒有刪除功能 | **第一版不做** | PRD 沒有要求；不顯示刪除按鈕 | 無 |
+| G13 | 重新產生會不會覆寫沒寫 | 已補 | 建立新版草稿並取代目前版本；要帶 `baseVersion`，畫面先提醒，失敗時保留原版 | `persona-regenerate`、`task-regenerate` |
+| G14 | 訊息含內部用詞 | 已補 | 錯誤與原因文案改用「人設」等白話，兩份檢查指令會擋下不一致 | 所有錯誤畫面 |
 
-| # | 缺口 | 影響畫面 | 目前線框的做法 |
-|---|---|---|---|
-| G1 | 修改版無法順利重測。預覽網址只在開啟預覽時取得，`createRun` 不能指定網址；要測它必須改專案網址，人設與任務都要重新確認，每個任務的起始網址與允許網站也要跟著改。何時允許連到預覽網址，沒有欄位可表達 | `retest`、`retest-newurl` | 只提供「網址不變」與「改用其他網址」，不提供「直接測預覽」 |
-| G2 | 任務需要登入、但使用者還沒提供帳號時，任務草稿無法儲存（`logged_in` 必須有 `credentialRef`） | `task-draft`、`task-edit` | 「要先登入」但沒帳號時，不能儲存，先引導新增測試帳號 |
-| G3 | 沒有方法從一輪測試找回它的原始碼、修改計畫與修改副本。重新整理後，若網址沒帶 ID 就找不到 | `plan-*`、`revision-*`、`overview` | 前端把 ID 放在網址；總覽不列歷次修改 |
+## G0 新增、線框原本沒有顯示的欄位
 
-## 資訊不足
-
-| # | 缺口 | 影響畫面 | 目前線框的做法 |
-|---|---|---|---|
-| G4 | 網址檢查有截圖路徑，但沒有讀取圖片的端點 | `access-ok` | 畫出位置；端點補上前隱藏該卡片 |
-| G5 | 「缺少資料」不是網址檢查的狀態，也沒有說明影響哪些任務（PRD 3.2） | `task-draft` | 由前端比對任務所需資料與專案條件，只提醒「可能缺少」 |
-| G6 | 歷次測試清單沒有各種結果數量、部分／完整、是否為重測 | `overview` | 只顯示時間、狀態、分析狀態 |
-| G7 | 多個入口頁的候選放在錯誤的 `details`，沒有約定哪個欄位是檔案路徑 | `source-entry` | 假設每筆 `message` 是一個路徑，需架構師確認 |
-| G8 | 專案沒有名稱 | 左側選單、`projects` | 顯示網址主機名稱；同網址的專案會難以分辨 |
-| G9 | 畫面群組沒有易懂的名稱 | `report-clicks`、`report-heat` | 線框的「首頁」「活動頁」是示意；實作顯示網址路徑、捲動位置與彈窗名稱 |
-| G10 | 修改進度沒有逐項狀態，也沒有停止端點 | `revision-working` | 移除設計圖的逐項進度、剩餘時間與「停止修改」 |
-| G11 | 沒有修改前後的畫面截圖；ADR-0004 規定預覽只能在新分頁開啟 | `revision-ready` | 並排兩個開啟按鈕，加上文字對照與檔案差異 |
-| G12 | 沒有刪除專案或測試紀錄的端點 | `projects`、`overview` | 不提供刪除 |
-| G13 | 重新產生人設或任務時，未確認的修改會怎樣，契約沒寫 | `persona-draft`、`task-draft` | 線框直接進入產生中。實作前需確認是否覆寫；若會覆寫，要先跳出提醒 |
+| 欄位 | 畫面 |
+|---|---|
+| 人設差異檢查 `diversity` | `persona-draft`（通過）、`persona-similar`（不通過） |
+| 任務洩題提醒 `leak_risk` | `task-draft` |
+| 需人工複核 `reviewReasons` | `report-full`、`report-revision`、`attempt-detail` |
+| 問題的可能原因 `possibleCause` | `issue-detail`，標示「推測」 |
+| 六個策略欄位 `strategy` | `persona-edit` |
+| 給 AI 用的資料 `availableData` | 任務卡片與 `task-edit` |
 
 ## 設計圖有、契約沒有，因此移除
 
 - 放聲思考：沒有保存模型說法，改為列出實際操作與畫面是否改變。
 - 大約還要幾分鐘：沒有估算來源，改為已結束項目數與已經過時間。
 - 信心高低、人設年齡、性別、照片、生活情境：不在 PRD 與契約內。
-
-## 與 AI 需求文件的差異
-
-`docs/ai/contract-needs.md` 提出任務目標洩題提醒、人設差異檢查結果、需人工複核標記，以及問題的「可能原因」。契約目前沒有這些欄位，所以畫面沒有顯示。若收斂後加入，建議位置分別是 `task-draft`、`persona-draft`、`report-full` 與 `issue-detail`。
-
-## 用詞
-
-| # | 缺口 | 影響 | 目前做法 |
-|---|---|---|---|
-| G14 | 錯誤訊息與原因說明有「Persona」「模型回合」「工具」等字，且前端規則是直接顯示 `message` | 所有錯誤畫面 | 畫面統一用「人設」。任務原因採 [screens.md 的文案表](screens.md#原因文案)；錯誤訊息建議由架構師改成相同用詞 |

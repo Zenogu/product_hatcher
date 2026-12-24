@@ -2,7 +2,7 @@
 
 版本：2.0.0（2026-12-24，G0 收斂後）　狀態：**規格完成，尚未做任何模型實測**
 
-依據：[PRD](../../PRD.md)、[實作計畫](../../IMPLEMENTATION_PLAN.md)、[決策 0001](../decisions/0001-mvp-scope-and-design.md)、[決策 0002](../decisions/0002-g0-contract-convergence.md)。
+依據：[PRD](../../PRD.md)、[實作計畫](../../IMPLEMENTATION_PLAN.md)、[決策 0001](../decisions/0001-mvp-scope-and-design.md)、[決策 0002](../decisions/0002-g0-contract-convergence.md)、[決策 0003](../decisions/0003-ux-contract-gaps.md)。
 
 | 文件 | 回答的問題 |
 |---|---|

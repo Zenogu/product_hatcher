@@ -3,7 +3,7 @@
   "$id": "https://contracts.local/v1/task-attempt.schema.json",
   "title": "TaskAttempt",
   "type": "object", "additionalProperties": false,
-  "required": ["schemaVersion", "attemptId", "runId", "personaId", "taskId", "order", "scheduleStatus", "scheduleReason", "stopReason", "outcome", "outcomeReason", "outcomeMessage", "reviewReasons", "startConditionCheck", "personaReport", "judgmentStatus", "judgment", "deadEndCount", "actionCount", "preparationActionCount", "modelTurnCount", "modelRetryCount", "startedAt", "endedAt"],
+  "required": ["schemaVersion", "attemptId", "runId", "personaId", "taskId", "order", "scheduleStatus", "scheduleReason", "stopReason", "outcome", "outcomeReason", "outcomeMessage", "reviewReasons", "previewLimits", "startConditionCheck", "personaReport", "judgmentStatus", "judgment", "deadEndCount", "actionCount", "preparationActionCount", "modelTurnCount", "modelRetryCount", "startedAt", "endedAt"],
   "properties": {
     "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
     "attemptId": { "$ref": "common.schema.json#/$defs/attemptId" },
@@ -18,6 +18,7 @@
     "outcomeReason": { "type": ["string", "null"] },
     "outcomeMessage": { "anyOf": [{ "$ref": "common.schema.json#/$defs/text" }, { "type": "null" }] },
     "reviewReasons": { "type": "array", "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/reviewReason" }, "description": "空陣列表示不需複查；只會出現在 not_completed。" },
+    "previewLimits": { "type": "array", "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/previewLimit" }, "description": "測試修改版時，執行器在這個任務實際遇到的預覽限制；測原網址時一律為空陣列。" },
     "startConditionCheck": {
       "type": "object", "additionalProperties": false, "required": ["status", "message", "unverified", "evidenceIds"],
       "properties": {

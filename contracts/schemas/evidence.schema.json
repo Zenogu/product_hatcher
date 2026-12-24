@@ -3,7 +3,7 @@
   "$id": "https://contracts.local/v1/evidence.schema.json",
   "title": "Evidence",
   "type": "object", "additionalProperties": false,
-  "required": ["schemaVersion", "evidenceId", "runId", "personaId", "taskId", "attemptId", "phase", "kind", "capturedAt", "resourcePath", "mediaType", "sha256", "byteLength", "image", "viewport", "scroll", "url", "state", "stateKeySha256", "progressSha256", "screenGroupId", "visibleText", "visibleTextTruncated", "canScroll", "noiseRegionCount", "maskedRegionCount"],
+  "required": ["schemaVersion", "evidenceId", "runId", "personaId", "taskId", "attemptId", "phase", "kind", "capturedAt", "pageTitle", "resourcePath", "mediaType", "sha256", "byteLength", "image", "viewport", "scroll", "url", "state", "stateKeySha256", "progressSha256", "screenGroupId", "visibleText", "visibleTextTruncated", "canScroll", "noiseRegionCount", "maskedRegionCount"],
   "properties": {
     "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
     "evidenceId": { "$ref": "common.schema.json#/$defs/evidenceId" },
@@ -14,6 +14,7 @@
     "phase": { "enum": ["preparation", "task"] },
     "kind": { "const": "screenshot" },
     "capturedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "pageTitle": { "anyOf": [{ "$ref": "common.schema.json#/$defs/shortText" }, { "type": "null" }], "description": "瀏覽器分頁標題（機密已遮蔽，過長截短）；只供報告替畫面命名，不送給任何模型步驟。" },
     "resourcePath": { "allOf": [{ "$ref": "common.schema.json#/$defs/relativePath" }, { "pattern": "^evidence/.+\\.png$" }] },
     "mediaType": { "const": "image/png" },
     "sha256": { "$ref": "common.schema.json#/$defs/sha256" },

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.2.0",
+  "planId": "pln_again",
+  "runId": "run_full",
+  "analysisSha256": "c38d44dcaba4f8e4e1853b73377caed6325329a398593e87a5d5cdab0ba5641c",
+  "sourceId": "src_demo",
+  "baseRevisionId": "rev_demo",
+  "baseManifestSha256": "437488e01691f24e2f5781109c69561f4fc96570fd1aa492185ebc3cf51bc450",
+  "adjustment": "希望按下「預約」的當下看得出有反應。",
+  "version": 1,
+  "status": "confirmed",
+  "confirmation": {
+    "confirmedAt": "2026-12-24T04:06:00Z",
+    "contentSha256": "42f541ffb86078189e758562b8ea6793c22ebb6de3327596d81f9e9849b3660b"
+  },
+  "items": [
+    {
+      "planItemId": "pit_11",
+      "included": true,
+      "issueIds": [
+        "iss_01"
+      ],
+      "purpose": "按下預約時立即有回饋。",
+      "files": [
+        "style.css"
+      ],
+      "approach": "按下時改變按鈕透明度。",
+      "causeStatus": "confirmed_in_source",
+      "expectedEffect": "按下的當下按鈕會變淡。",
+      "tradeoffs": "無明顯取捨。"
+    }
+  ],
+  "notPlanned": [
+    {
+      "issueId": "iss_02",
+      "reason": "修改版第 1 版已經處理。"
+    }
+  ],
+  "promptVersion": "static-change-plan-2.1.0",
+  "createdAt": "2026-12-24T04:05:00Z"
+}

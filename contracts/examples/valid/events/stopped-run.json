@@ -1,6 +1,6 @@
 [
   {
-    "schemaVersion": "1.1.0",
+    "schemaVersion": "1.2.0",
     "eventSeq": 1,
     "runId": "run_stopped",
     "occurredAt": "2026-12-24T03:00:01Z",
@@ -12,7 +12,7 @@
     }
   },
   {
-    "schemaVersion": "1.1.0",
+    "schemaVersion": "1.2.0",
     "eventSeq": 2,
     "runId": "run_stopped",
     "occurredAt": "2026-12-24T03:00:02Z",
@@ -32,14 +32,14 @@
     }
   },
   {
-    "schemaVersion": "1.1.0",
+    "schemaVersion": "1.2.0",
     "eventSeq": 3,
     "runId": "run_stopped",
     "occurredAt": "2026-12-24T03:00:03Z",
     "type": "action.recorded",
     "data": {
       "action": {
-        "schemaVersion": "1.1.0",
+        "schemaVersion": "1.2.0",
         "actionId": "act_stopped-001",
         "runId": "run_stopped",
         "personaId": "per_01",
@@ -106,14 +106,14 @@
     }
   },
   {
-    "schemaVersion": "1.1.0",
+    "schemaVersion": "1.2.0",
     "eventSeq": 4,
     "runId": "run_stopped",
     "occurredAt": "2026-12-24T03:00:04Z",
     "type": "attempt.status_changed",
     "data": {
       "attempt": {
-        "schemaVersion": "1.1.0",
+        "schemaVersion": "1.2.0",
         "attemptId": "att_stopped-01",
         "runId": "run_stopped",
         "personaId": "per_01",
@@ -141,6 +141,7 @@
           ]
         },
         "deadEndCount": 0,
+        "previewLimits": [],
         "outcome": "completed",
         "outcomeReason": "success_criteria_met",
         "outcomeMessage": "畫面可見成功條件所述內容。",
@@ -167,7 +168,7 @@
     }
   },
   {
-    "schemaVersion": "1.1.0",
+    "schemaVersion": "1.2.0",
     "eventSeq": 5,
     "runId": "run_stopped",
     "occurredAt": "2026-12-24T03:00:05Z",
@@ -179,14 +180,14 @@
     }
   },
   {
-    "schemaVersion": "1.1.0",
+    "schemaVersion": "1.2.0",
     "eventSeq": 6,
     "runId": "run_stopped",
     "occurredAt": "2026-12-24T03:00:06Z",
     "type": "attempt.status_changed",
     "data": {
       "attempt": {
-        "schemaVersion": "1.1.0",
+        "schemaVersion": "1.2.0",
         "attemptId": "att_stopped-05",
         "runId": "run_stopped",
         "personaId": "per_02",
@@ -198,6 +199,7 @@
         "judgmentStatus": "not_judged",
         "judgment": null,
         "deadEndCount": 0,
+        "previewLimits": [],
         "outcome": null,
         "outcomeReason": null,
         "outcomeMessage": "使用者停止測試時此任務尚未結束。",
@@ -221,7 +223,7 @@
     }
   },
   {
-    "schemaVersion": "1.1.0",
+    "schemaVersion": "1.2.0",
     "eventSeq": 7,
     "runId": "run_stopped",
     "occurredAt": "2026-12-24T03:00:07Z",
@@ -241,7 +243,7 @@
     }
   },
   {
-    "schemaVersion": "1.1.0",
+    "schemaVersion": "1.2.0",
     "eventSeq": 8,
     "runId": "run_stopped",
     "occurredAt": "2026-12-24T03:00:08Z",

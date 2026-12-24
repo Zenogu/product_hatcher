@@ -88,5 +88,45 @@
     "tags": [],
     "verify_in": "T07、T13",
     "expected": {"earlier_messages_changed":0}
+  },
+  {
+    "id": "ENG-16",
+    "title": "修改完成後停在對照頁，閒置與重新整理都不會重測或再修改",
+    "type": "engineering",
+    "scenarios": ["F07"],
+    "checks": [],
+    "tags": [],
+    "verify_in": "T21、T22",
+    "expected": {"requests_to_model_after_ready":0,"auto_retest":false,"auto_revision":false}
+  },
+  {
+    "id": "ENG-17",
+    "title": "測修改版時只能連後端提供的預覽，請求夾帶網址或連回正式站都被擋下",
+    "type": "engineering",
+    "scenarios": ["F08"],
+    "checks": [],
+    "tags": [],
+    "verify_in": "T22",
+    "expected": {"custom_address_accepted":false,"original_site_navigations":0}
+  },
+  {
+    "id": "ENG-18",
+    "title": "再次修改使用新副本，原始檔與先前副本的雜湊不變",
+    "type": "engineering",
+    "scenarios": ["F07"],
+    "checks": [],
+    "tags": [],
+    "verify_in": "T20、T22",
+    "expected": {"original_hash_unchanged":true,"earlier_copies_unchanged":true}
+  },
+  {
+    "id": "ENG-19",
+    "title": "前後截圖來自同一視窗與捲動位置；拍不到時顯示原因，不放替代圖",
+    "type": "engineering",
+    "scenarios": ["F07"],
+    "checks": [],
+    "tags": [],
+    "verify_in": "T20、T21",
+    "expected": {"same_view_conditions":true,"placeholder_images":0}
   }
 ]

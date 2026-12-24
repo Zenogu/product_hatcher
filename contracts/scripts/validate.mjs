@@ -30,18 +30,32 @@ report("schema 檔案", schemaFiles.length);
 
 // 2. 範例 → schema 與規則的對應
 const VALID = {
-  "project.json": ["project.schema.json"],
+  "project.json": ["project.schema.json", rules.projectRules],
   "persona-set.draft.json": ["persona-set.schema.json", rules.personaSetRules],
   "persona-set.confirmed.json": ["persona-set.schema.json", rules.personaSetRules],
   "task-specification.confirmed.json": ["task-specification.schema.json", rules.taskSpecRules],
   "task-specification.needs-review.json": ["task-specification.schema.json", rules.taskSpecRules],
+  "task-specification.draft-no-credential.json": ["task-specification.schema.json", rules.taskSpecRules],
   "run_full/run.json": ["run-export.schema.json", bundle("run_full")],
   "run_stopped/run.json": ["run-export.schema.json", bundle("run_stopped")],
+  "run_revised/run.json": ["run-export.schema.json", revisedBundle],
   "change/source.json": ["change.schema.json#/$defs/source", change("source")],
   "change/change-plan.json": ["change.schema.json#/$defs/changePlan", change("plan")],
   "change/revision.json": ["change.schema.json#/$defs/revision", change("revision")],
+  "change/again/change-plan.json": ["change.schema.json#/$defs/changePlan", change("plan", true)],
+  "change/again/revision.json": ["change.schema.json#/$defs/revision", change("revision", true)],
   "events/stopped-run.json": ["run-event.schema.json", rules.eventRules, "each"],
   "api/create-project.request.json": ["api.schema.json#/$defs/createProjectRequest"],
+  "api/rename-project.request.json": ["api.schema.json#/$defs/renameProjectRequest"],
+  "api/regenerate.request.json": ["api.schema.json#/$defs/regenerateRequest"],
+  "api/create-revision-run.request.json": ["api.schema.json#/$defs/createRunRequest"],
+  "api/revision-test.response.json": ["api.schema.json#/$defs/revisionTestCheck"],
+  "api/run-list.response.json": ["api.schema.json#/$defs/runList", summaries],
+  "api/change-history.response.json": ["api.schema.json#/$defs/changeHistory"],
+  "api/create-plan.request.json": ["api.schema.json#/$defs/createPlanRequest"],
+  "api/create-plan-again.request.json": ["api.schema.json#/$defs/createPlanRequest"],
+  "api/preview.response.json": ["api.schema.json#/$defs/previewView"],
+  "api/entry-required.error.json": ["error.schema.json"],
   "api/persona-set.response.json": ["api.schema.json#/$defs/personaSetView"],
   "api/confirm.request.json": ["api.schema.json#/$defs/confirmRequest"],
   "api/create-run.request.json": ["api.schema.json#/$defs/createRunRequest"],
@@ -56,10 +70,21 @@ const VALID = {
 function bundle(dir) {
   return (value, c) => rules.bundleRules(value, c, (p) => { const u = new URL(`examples/valid/${dir}/${p}`, ROOT); return existsSync(u) ? readFileSync(u) : null; });
 }
-function change(key) {
+function revisedBundle(value, c) {
+  bundle("run_revised")(value, c);
+  rules.revisedRunRules(value.run, json("examples/valid/run_full/run.json").run, json("examples/valid/change/revision.json"), c);
+}
+function summaries(value, { check }) {
+  const want = value.items.map((x) => d.runSummary(json(`examples/valid/${x.runId}/run.json`)));
+  check(d.canonical(want) === d.canonical(value.items), "R14", "測試清單的數量與該輪紀錄不同");
+}
+function change(key, again = false) {
   return (value, c) => {
-    const set = { source: json("examples/valid/change/source.json"), plan: json("examples/valid/change/change-plan.json"), revision: json("examples/valid/change/revision.json"), analysis: json("examples/valid/run_full/run.json").analysis };
-    rules.changeRules({ ...set, [key]: value }, c);
+    const at = (p) => json(`examples/valid/change/${p}`), report = json("examples/valid/run_full/run.json"), dir = again ? "again/" : "";
+    const source = at("source.json"), first = at("revision.json");
+    const base = again ? { revision: first, manifest: d.applyFiles(source.manifest, first.files) } : null;
+    const set = { source, plan: at(`${dir}change-plan.json`), revision: at(`${dir}revision.json`), analysis: report.analysis, run: report.run, base, [key]: value };
+    rules.changeRules(set, c, (p) => { const u = new URL(`examples/valid/change/${set.revision.revisionId}/${p}`, ROOT); return existsSync(u) ? readFileSync(u) : null; });
   };
 }
 function inspect(name, value) {
@@ -131,6 +156,10 @@ for (const [outcome, def] of Object.entries({ completed: "completedReason", not_
   equalSets(`${outcome} 原因碼`, reasonCatalog.filter((r) => r.outcome === outcome).map((r) => r.code), common[def].enum);
 equalSets("停止原因", json("catalog/reason-codes.v1.json").loopStopReasons.map((r) => r.code), common.loopStopReason.enum);
 equalSets("複查原因", json("catalog/reason-codes.v1.json").reviewReasons.map((r) => r.code), common.reviewReason.enum);
+equalSets("預覽限制", json("catalog/reason-codes.v1.json").previewLimits.map((r) => r.code), common.previewLimit.enum);
+// 直接顯示給使用者的文案只用白話，不出現內部用詞。
+const shown = [...errorCatalog.map((e) => [e.code, e.message]), ...["loopStopReasons", "reviewReasons", "previewLimits", "reasons"].flatMap((k) => json("catalog/reason-codes.v1.json")[k].map((r) => [r.code, r.label]))];
+for (const [code, text] of shown) if (/Persona|模型|回合|attempt|Run\b|schema|瀏覽器工具/i.test(text)) fail("catalog", `${code} 的文案含內部用詞：${text}`);
 report("錯誤碼／原因碼", `${errorCatalog.length}／${reasonCatalog.length}`);
 
 // 5. API 端點
@@ -204,6 +233,21 @@ for (const width of [320, 641, 960, 1280, 1919, 2560]) for (const p of [{ x: 0, 
 }
 if (worst > 0.001) fail("coordinate", `往返誤差 ${worst} px`);
 report("座標往返最大誤差 px", worst.toExponential(1));
+
+// 8. 正式網址 ↔ 修改版位址，以及本產品自己的位址
+const files = new Set(["index.html", "hours.html", "events/1.html", "shop/home.html", "shop/cart/index.html"]);
+const at = (url, projectUrl = "https://www.library.example/", entryHtml = "index.html") => d.previewPage(url, { projectUrl, entryHtml, files })?.url ?? null, P = d.PREVIEW_ORIGIN;
+const mapped = [
+  [at("https://www.library.example/"), `${P}/index.html`], [at("http://library.example/hours?day=6#top"), `${P}/hours?day=6#top`], [at("https://library.example/events/1"), `${P}/events/1`],
+  [at("https://library.example/none"), null], [at("https://other.example/hours"), null], [at("https://library.example/style.css"), null],
+  [at("https://a.example/s/start", "https://a.example/s/start", "shop/home.html"), `${P}/shop/home.html`], [at("https://a.example/s/cart", "https://a.example/s/start", "shop/home.html"), `${P}/shop/cart`], [at("https://a.example/hours", "https://a.example/s/start", "shop/home.html"), null], [at("https://library.example/%E0%A4%A"), null],
+];
+mapped.forEach(([got, want], i) => { if (got !== want) fail("preview", `網址對應第 ${i + 1} 筆：得到 ${got}，預期 ${want}`); });
+const onRevision = { kind: "revision", entryHtml: "shop/home.html", previewOrigin: P };
+for (const [url, want] of [[`${P}/shop/home.html`, "https://a.example/s/start"], [`${P}/shop/cart?x=1`, "https://a.example/s/cart?x=1"], ["https://pay.example/x", "https://pay.example/x"]]) if (d.siteUrl(url, onRevision, "https://a.example/s/start") !== want) fail("preview", `${url} 沒有還原成 ${want}`);
+if (d.canonical(d.effectiveOrigins(["https://a.example", "https://pay.example"], onRevision, "https://a.example/s/start")) !== d.canonical([P, "https://pay.example"])) fail("preview", "測修改版時沒有擋下正式網站");
+for (const [url, want] of [["http://127.0.0.1:4312/", true], ["http://localhost:4310/x", true], ["http://LOCALHOST:4311/", true], ["http://[::1]:4312/", true], ["http://127.1:4312/", true], ["http://2130706433:4312/", true], ["http://[::ffff:127.0.0.1]:4312/", true], ["http://localhost.:4312/", true], ["http://127.0.0.1:4173/", false], ["https://library.example:4312/", false]]) if (d.isProductAddress(url) !== want) fail("preview", `${url} 的位址判斷錯誤`);
+report("網址對應與本機位址", mapped.length + 14);
 
 if (problems.length) { console.error(`\n未通過 ${problems.length} 項：\n${problems.join("\n")}`); process.exitCode = 1; }
 else console.log("\n全部通過");

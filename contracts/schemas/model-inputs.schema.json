@@ -20,6 +20,8 @@
     "tasks": { "type": "array", "items": { "$ref": "task-specification.schema.json#/$defs/task" } },
     "confirmedIssues": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["issueId","severity","title","observedFact","impact","possibleCause","recommendation"], "properties": { "issueId": { "$ref": "common.schema.json#/$defs/issueId" }, "severity": { "$ref": "common.schema.json#/$defs/severity" }, "title": { "type": "string" }, "observedFact": { "type": "string" }, "impact": { "type": "string" }, "possibleCause": { "anyOf": [{ "type": "string" }, { "type": "null" }] }, "recommendation": { "type": "string" } } } },
     "sourceVersionNote": { "type": "object", "additionalProperties": false, "required": ["relation","note"], "properties": { "relation": { "enum": ["same_version", "different_version", "unknown"] }, "note": { "type": "string" } } },
+    "userAdjustment": { "anyOf": [{ "type": "string" }, { "type": "null" }], "description": "使用者在再次修改時寫的想調整之處；沒有填寫為 null。" },
+    "previousChanges": { "type": "array", "description": "基礎修改版已包含的修改；以原始檔為基礎時為空陣列。", "items": { "type": "object", "additionalProperties": false, "required": ["issueIds", "purpose", "files"], "properties": { "issueIds": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/issueId" } }, "purpose": { "type": "string" }, "files": { "type": "array", "items": { "type": "string" } } } } },
     "sourceFiles": { "type": "object", "description": "相對路徑 → 檔案內容。", "additionalProperties": { "type": "string" } }
   }
 }

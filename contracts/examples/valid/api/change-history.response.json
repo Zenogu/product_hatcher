@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "planId": "pln_again",
+      "planVersion": 1,
+      "planStatus": "confirmed",
+      "runId": "run_full",
+      "sourceId": "src_demo",
+      "baseRevisionId": "rev_demo",
+      "createdAt": "2026-12-24T04:05:00Z",
+      "revisions": [
+        {
+          "revisionId": "rev_again",
+          "revisionNumber": 2,
+          "status": "ready",
+          "createdAt": "2026-12-24T04:06:10Z",
+          "finishedAt": "2026-12-24T04:07:00Z",
+          "testRunIds": []
+        }
+      ]
+    },
+    {
+      "planId": "pln_demo",
+      "planVersion": 1,
+      "planStatus": "confirmed",
+      "runId": "run_full",
+      "sourceId": "src_demo",
+      "baseRevisionId": null,
+      "createdAt": "2026-12-24T04:01:00Z",
+      "revisions": [
+        {
+          "revisionId": "rev_demo",
+          "revisionNumber": 1,
+          "status": "ready",
+          "createdAt": "2026-12-24T04:02:00Z",
+          "finishedAt": "2026-12-24T04:03:00Z",
+          "testRunIds": [
+            "run_revised"
+          ]
+        }
+      ]
+    }
+  ]
+}

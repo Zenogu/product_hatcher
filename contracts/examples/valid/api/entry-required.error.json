@@ -1,0 +1,13 @@
+{
+  "error": {
+    "code": "entry_html_required",
+    "message": "找到多個可能的首頁，請選一個入口頁面。",
+    "retryable": false,
+    "requestId": "req-2",
+    "details": [],
+    "entryCandidates": [
+      "index.html",
+      "mobile/index.html"
+    ]
+  }
+}

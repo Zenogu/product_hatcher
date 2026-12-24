@@ -21,7 +21,15 @@ export function personaSetRules(set, { check }) {
   if (set.confirmation) check(set.confirmation.contentSha256 === d.personaSetContentHash(set), "R02", "PersonaSet 確認後內容被改過");
 }
 
+export function projectRules(project, { check }) {
+  check(!d.isProductAddress(project.url), "R23", "專案網址不可指向本產品自己的位址");
+}
+
 export function taskSpecRules(spec, { check }) {
+  const lacking = spec.tasks.filter((t) => t.startConditions.login === "logged_in" && !t.startConditions.credentialRef).map((t) => t.taskId).sort();
+  const flagged = spec.reviewItems.filter((x) => x.kind === "missing_credential");
+  check(same(lacking, flagged.map((x) => x.taskId).sort()) && flagged.every((x) => x.source === "program"), "R25", "需要登入但沒有選帳號的任務，必須恰好各有一筆 missing_credential 提醒");
+  for (const t of spec.tasks) check(![t.startConditions.startUrl, ...t.allowedScope.origins].some(d.isProductAddress), "R23", `${t.taskId} 指向本產品自己的位址`);
   check(!dup(spec.tasks.map((t) => t.taskId)).length, "R01", "taskId 重複");
   check(!dup(spec.tasks.flatMap((t) => t.successCriteria.map((c) => c.criterionId))).length, "R01", "criterionId 重複");
   check(!dup(spec.reviewItems.map((x) => x.reviewItemId)).length, "R01", "reviewItemId 重複");
@@ -37,8 +45,14 @@ export function taskSpecRules(spec, { check }) {
 
 export function runRules(run, c) {
   const { check } = c, { project, personaSet, taskSpecification: spec, limits } = run.snapshot;
+  const { target } = run.snapshot;
+  projectRules(project, c);
   personaSetRules(personaSet, c);
   taskSpecRules(spec, c);
+  if (target.kind === "revision") {
+    check(run.comparison?.changedSettings.includes("test_target"), "R22", "測修改版時必須記錄沿用哪一輪，並標示測試對象不同");
+    check(!run.comparison?.changedSettings.some((x) => ["project_url", "project_summary", "access_conditions", "personas", "tasks", "limits"].includes(x)), "R22", "測修改版必須沿用原設定");
+  }
   check(run.snapshotSha256 === d.hashJson(run.snapshot), "R02", "Run 快照雜湊不符");
   check(project.projectId === run.projectId && personaSet.projectId === run.projectId && spec.projectId === run.projectId, "R03", "快照的 projectId 不一致");
   check(personaSet.projectVersion === project.version && spec.projectVersion === project.version, "R03", "Persona 或任務依據的 Project 版本已過期");
@@ -62,6 +76,14 @@ export function bundleRules(b, c, resourceReader) {
   runRules(run, c);
   for (const [name, ids] of Object.entries({ attemptId: attempts.map((a) => a.attemptId), actionId: actions.map((a) => a.actionId), evidenceId: evidence.map((e) => e.evidenceId), issueId: analysis.issues.map((i) => i.issueId), observationId: analysis.observations.map((o) => o.observationId) }))
     check(!dup(ids).length, "R01", `${name} 重複`);
+
+  const { target, project } = run.snapshot;
+  for (const a of attempts) check(target.kind === "revision" || !a.previewLimits.length, "R22", `${a.attemptId} 不是測修改版，不應有預覽限制`);
+  for (const e of evidence) {
+    const t = spec.tasks.find((x) => x.taskId === e.taskId);
+    if (target.kind === "revision" && t) check(d.effectiveOrigins(t.allowedScope.origins, target, project.url).includes(new URL(e.url).origin), "R23", `${e.evidenceId} 測修改版時開到了其他來源`);
+    else check(!d.isProductAddress(e.url), "R23", `${e.evidenceId} 開到本產品自己的位址`);
+  }
 
   const attemptById = new Map(attempts.map((a) => [a.attemptId, a]));
   const evidenceById = new Map(evidence.map((e) => [e.evidenceId, e]));
@@ -131,7 +153,7 @@ export function bundleRules(b, c, resourceReader) {
       list.forEach((x, i) => {
         const { check: kind, expected } = task.successCriteria[i] ?? {}, cited = x.evidenceIds.map((id) => own.find((e) => e.evidenceId === id));
         check(x.judgedBy === (kind === "semantic" ? "model" : "executor"), "R11", `${x.criterionId} 的判定者不正確`);
-        const hit = { visible_text: (e) => d.quoteFound(expected, [e]), url_contains: (e) => e.url.includes(expected) }[kind];
+        const hit = { visible_text: (e) => d.quoteFound(expected, [e]), url_contains: (e) => d.siteUrl(e.url, target, project.url).includes(expected) }[kind];
         if (hit) check((x.verdict === "met") === own.some(hit), "R11", `${x.criterionId} 與保存的畫面重新檢查結果不同`);
         if (x.quote && cited.every(Boolean)) check(d.quoteFound(x.quote, cited), "R11", `${x.criterionId} 引用的文字不在所引證據中`);
       });
@@ -198,13 +220,19 @@ export function secretRules(value, { check }) {
   check(!/sk-ant-[A-Za-z0-9_-]{8,}|TEST-SECRET-/.test(JSON.stringify(value)), "R16", "內容含有金鑰或測試機密標記");
 }
 
-export function changeRules({ source, plan, revision, analysis }, c) {
-  const { check } = c, files = new Map(source.manifest.map((f) => [f.path, f]));
+// base：以先前副本再次修改時的 { revision, manifest }；第一次修改為 null。read：讀取副本截圖，可省略。
+export function changeRules({ source, plan, revision, analysis, run, base = null }, c, read) {
+  const { check } = c, manifest = base ? base.manifest : source.manifest, files = new Map(manifest.map((f) => [f.path, f])), recorded = base ? base.revision.copyManifestSha256 : source.manifestSha256;
   check(source.manifestSha256 === d.hashJson(source.manifest), "R19", "來源清單雜湊不符");
   check(files.has(source.entryHtml), "R19", "入口 HTML 不在來源清單內");
-  check(same([...files.keys()], [...files.keys()].sort()), "R19", "來源清單未依路徑排序");
-  check(plan.sourceId === source.sourceId && plan.sourceManifestSha256 === source.manifestSha256, "R19", "計畫依據的來源版本不符，須重新確認");
-  check(plan.analysisSha256 === d.analysisHash(analysis) && plan.runId === analysis.runId && source.runId === analysis.runId, "R19", "計畫依據的報告版本不符，須重新確認");
+  check(same(source.manifest.map((f) => f.path), source.manifest.map((f) => f.path).sort()), "R19", "來源清單未依路徑排序");
+  check(plan.sourceId === source.sourceId && plan.baseRevisionId === (base?.revision.revisionId ?? null) && plan.baseManifestSha256 === recorded, "R19", "計畫依據的檔案版本不符，須重新確認");
+  check(plan.analysisSha256 === d.analysisHash(analysis) && plan.runId === analysis.runId && (base || source.runId === analysis.runId), "R19", "計畫依據的報告版本不符，須重新確認");
+  // 報告與基礎版本必須配對：測修改版的報告只能改那個修改版；測原網址的報告只能改原始檔，或由它產生的修改版。
+  const { target } = run.snapshot;
+  check(target.kind === "revision" ? plan.baseRevisionId === target.revisionId : !base || base.revision.runId === plan.runId, "R19", "報告測的版本與要修改的版本不是同一個");
+  if (base) check(base.revision.status === "ready" && base.revision.copyManifestSha256 === d.hashJson(base.manifest), "R19", "基礎修改版尚未就緒或內容被改過");
+  check(base?.revision.runId !== plan.runId || plan.adjustment !== null, "R19", "沒有新報告時，再次修改必須寫明想調整什麼");
   check(!dup(plan.items.map((i) => i.planItemId)).length, "R01", "planItemId 重複");
   for (const i of plan.items) {
     check(i.issueIds.every((id) => analysis.issues.some((x) => x.issueId === id)), "R19", `${i.planItemId} 引用不存在的問題`);
@@ -214,8 +242,11 @@ export function changeRules({ source, plan, revision, analysis }, c) {
   check(analysis.issues.every((x) => planned.includes(x.issueId) !== skipped.includes(x.issueId)) && skipped.every((id) => analysis.issues.some((x) => x.issueId === id)), "R19", "每個問題都必須恰好列在修改項目或 notPlanned 其中之一");
   if (plan.confirmation) check(plan.confirmation.contentSha256 === d.planContentHash(plan), "R02", "修改計畫確認後內容被改過");
   if (!revision) return;
-  check(plan.status === "confirmed" && revision.planId === plan.planId && revision.planVersion === plan.version && revision.sourceId === source.sourceId, "R20", "修改副本必須來自已確認的同版計畫");
-  check(revision.originalManifestSha256Before === source.manifestSha256 && (revision.status !== "ready" || revision.originalManifestSha256After === source.manifestSha256), "R20", "原始檔案在修改期間改變");
+  check(plan.status === "confirmed" && revision.planId === plan.planId && revision.planVersion === plan.version && revision.sourceId === source.sourceId && revision.runId === plan.runId && revision.projectId === run.projectId && revision.baseRevisionId === (base?.revision.revisionId ?? null), "R20", "修改副本必須來自已確認的同版計畫");
+  check(revision.workingCopyPath === `revisions/${revision.revisionId}/copy` && revision.revisionId !== base?.revision.revisionId && (!base || revision.revisionNumber > base.revision.revisionNumber), "R20", "每次修改都必須使用自己的新副本與新編號");
+  check((base || revision.originalManifestSha256Before === source.manifestSha256) && (revision.status !== "ready" || revision.originalManifestSha256After === revision.originalManifestSha256Before), "R20", "使用者的原始檔在修改期間改變");
+  check(revision.baseManifestSha256Before === recorded && (revision.status !== "ready" || revision.baseManifestSha256After === revision.baseManifestSha256Before), "R20", "基礎版本在修改期間改變");
+  check(revision.status !== "ready" || revision.copyManifestSha256 === d.hashJson(d.applyFiles(manifest, revision.files)), "R20", "副本雜湊與列出的改動不符");
   check(revision.status !== "ready" || new Set(revision.checks.map((x) => x.name)).size === 5, "R20", "五項基本檢查沒有全部執行");
   check(revision.previewEntry === source.entryHtml, "R20", "預覽入口與來源入口不同");
   for (const f of revision.files) {
@@ -223,6 +254,28 @@ export function changeRules({ source, plan, revision, analysis }, c) {
     check(f.planItemIds.every((id) => allowed.includes(id)), "R20", `${f.path} 超出已確認範圍`);
     check(files.get(f.path)?.sha256 === f.beforeSha256 && f.beforeSha256 !== f.afterSha256, "R20", `${f.path} 的修改前後雜湊不正確`);
   }
+  const pages = revision.pageComparisons, applied = plan.items.filter((i) => i.included).map((i) => i.planItemId);
+  check(!dup(pages.map((x) => x.comparisonId)).length && !dup([...pages.map((x) => x.pagePath), ...revision.omittedPages]).length, "R01", "對照頁重複");
+  if (pages.length) check(pages[0].role === "entry" && pages[0].pagePath === revision.previewEntry && pages.slice(1).every((x) => x.role === "affected" && x.planItemIds.length), "R24", "對照必須先列入口頁，其餘只列受影響的頁面");
+  check(!revision.omittedPages.length || pages.length === 8, "R24", "未達上限時不可略過受影響的頁面");
+  check([...pages.map((x) => x.pagePath), ...revision.omittedPages].every((p) => files.has(p)), "R24", "對照頁不在副本內");
+  for (const x of pages) {
+    check(x.planItemIds.every((id) => applied.includes(id)), "R24", `${x.comparisonId} 對應到沒有套用的修改項目`);
+    if (x.visualChange !== "not_comparable") check((x.before.sha256 === x.after.sha256) === (x.visualChange === "same"), "R24", `${x.comparisonId} 的有無差異與截圖不符`);
+    for (const side of ["before", "after"]) if (x[side].status === "captured") {
+      check(x[side].resourcePath === `captures/${x.comparisonId}-${side}.png`, "R24", `${x.comparisonId} 的截圖放錯位置`);
+      const data = read?.(x[side].resourcePath);
+      if (read) check(data && data.length === x[side].byteLength && d.sha256(data) === x[side].sha256 && data.readUInt32BE(16) === x.viewport.width && data.readUInt32BE(20) === x.viewport.height, "R24", `${x.comparisonId} 的截圖不存在、內容不符或尺寸不對`);
+    }
+  }
+}
+
+// 測修改版的 Run 必須沿用上一輪的設定，並指向同一個就緒的副本。
+export function revisedRunRules(run, baseRun, revision, { check }) {
+  const { target, ...now } = run.snapshot, before = baseRun.snapshot;
+  check(run.comparison?.baseRunId === baseRun.runId && revision.runId === baseRun.runId, "R22", "沿用設定的那一輪與修改版的來源不同");
+  for (const k of ["project", "personaSet", "taskSpecification", "limits"]) check(same(now[k], before[k]), "R22", `測修改版時 ${k} 與上一輪不同`);
+  check(revision.status === "ready" && target.revisionId === revision.revisionId && target.revisionNumber === revision.revisionNumber && target.copyManifestSha256 === revision.copyManifestSha256 && target.entryHtml === revision.previewEntry, "R22", "測試對象與修改版不符");
 }
 
 export function eventRules(events, { check }) {

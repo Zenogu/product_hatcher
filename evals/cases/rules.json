@@ -382,5 +382,29 @@
     "verify_in": "T13",
     "input": {"limit":30,"threshold":3,"steps":[["click:cell","a","a","ambiguous"],["click:cell","a","a","ambiguous"],["click:cell","a","a","ambiguous"]]},
     "expected": {"stop_after":null,"reason":null}
+  },
+  {
+    "id": "RUL-33",
+    "title": "測修改版時連不到外部服務而未完成，要標示複查，不能支持阻斷",
+    "type": "rule",
+    "rule": "outcome",
+    "scenarios": ["F08"],
+    "checks": [],
+    "tags": [],
+    "verify_in": "T22",
+    "input": {"scheduleStatus":"finished","stopReason":"no_progress_limit_reached","judgmentStatus":"judged","verdicts":["not_met"],"blockedReason":null,"judgmentError":null,"deadEndCount":1,"giveUpAfter":4,"previewLimits":["external_request"]},
+    "expected": {"outcome":"not_completed","outcomeReason":"no_progress_limit_reached","reviewReasons":["preview_limited"]}
+  },
+  {
+    "id": "RUL-34",
+    "title": "預覽有限制但成功畫面已存在，仍是完成且不需複查",
+    "type": "rule",
+    "rule": "outcome",
+    "scenarios": ["F08"],
+    "checks": [],
+    "tags": [],
+    "verify_in": "T22",
+    "input": {"scheduleStatus":"finished","stopReason":"persona_claimed_completed","judgmentStatus":"judged","verdicts":["met"],"blockedReason":null,"judgmentError":null,"deadEndCount":0,"giveUpAfter":4,"previewLimits":["external_request"]},
+    "expected": {"outcome":"completed","outcomeReason":"success_criteria_met","reviewReasons":[]}
   }
 ]

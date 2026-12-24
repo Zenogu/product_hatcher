@@ -10,6 +10,7 @@
 | PersonaSet | 差異檢查結果 | 不另存；由 `diversityProblems` 重算，API 回傳 `diversityCheck`，確認前必須通過（R05） |
 | | 生成時的假設 | `assumptions` |
 | TaskSpecification | 成功條件獨立 ID | `criterionId`，由後端產生 |
+| | 需要登入但還沒有帳號 | `reviewItems` 的 `missing_credential`，由程式產生；可存草稿，不能確認 |
 | | 可用資料與登入分開 | `availableData`、`requiredData`、`login`；登入只存 `credentialRef` |
 | | 洩露檢查與使用者看過警示、缺少的條件 | `reviewItems`；納入確認雜湊 |
 | Run | 提示 ID、版本、雜湊、模型、effort、工具版本 | `snapshot.model`：`steps`、`modelId`、`toolsVersion` |
@@ -27,7 +28,7 @@
 | Issue | 事實、影響、推測、建議分欄 | `observedFact`、`impact`、`possibleCause`、`recommendation` |
 | | 歸因的操作與次數 | `relatedActionIds`；次數由程式重算，不另存 |
 | Observation | 為何不確定、如何驗證，沒有等級 | `whyUnverified`、`howToVerify` |
-| ChangePlan | 問題、檔案、目的、效果、取捨、來源雜湊 | `items`、`notPlanned`、`sourceManifestSha256` |
+| ChangePlan | 問題、檔案、目的、效果、取捨、來源雜湊 | `items`、`notPlanned`、`baseManifestSha256`；再次修改另有 `baseRevisionId`、`adjustment` |
 
 ## 2. 停止原因
 

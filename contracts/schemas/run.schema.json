@@ -21,7 +21,7 @@
           "type": "object", "additionalProperties": false, "required": ["baseRunId", "changedSettings"],
           "properties": {
             "baseRunId": { "$ref": "common.schema.json#/$defs/runId" },
-            "changedSettings": { "type": "array", "uniqueItems": true, "items": { "enum": ["project_url", "project_summary", "access_conditions", "personas", "tasks", "limits", "model", "prompts", "browser"] }, "description": "空陣列表示設定完全相同；非空時報告必須標示比較條件不同。" }
+            "changedSettings": { "type": "array", "uniqueItems": true, "items": { "enum": ["test_target", "project_url", "project_summary", "access_conditions", "personas", "tasks", "limits", "model", "prompts", "browser"] }, "description": "空陣列表示設定完全相同；非空時報告必須標示比較條件不同。" }
           }
         }
       ]
@@ -55,8 +55,9 @@
       "title": "RunSnapshot",
       "description": "建立 Run 時的完整設定副本；寫入後不可修改。",
       "type": "object", "additionalProperties": false,
-      "required": ["project", "personaSet", "taskSpecification", "limits", "browser", "model"],
+      "required": ["target", "project", "personaSet", "taskSpecification", "limits", "browser", "model"],
       "properties": {
+        "target": { "$ref": "common.schema.json#/$defs/testTarget" },
         "project": { "allOf": [{ "$ref": "project.schema.json" }, { "properties": { "accessCheck": { "type": "null" } } }], "description": "存取檢查屬準備階段，其截圖不在匯出包內，因此快照固定為 null。" },
         "personaSet": { "allOf": [{ "$ref": "persona-set.schema.json" }, { "properties": { "status": { "const": "confirmed" } } }] },
         "taskSpecification": { "allOf": [{ "$ref": "task-specification.schema.json" }, { "properties": { "status": { "const": "confirmed" } } }] },

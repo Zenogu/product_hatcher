@@ -18,7 +18,7 @@ export const personaSetContentHash = (s) => hashJson({ projectVersion: s.project
 export const taskSpecContentHash = (s) =>
   hashJson({ projectVersion: s.projectVersion, personaSetId: s.personaSetId, personaSetVersion: s.personaSetVersion, tasks: s.tasks, reviewItems: s.reviewItems });
 export const planContentHash = (p) =>
-  hashJson({ analysisSha256: p.analysisSha256, sourceManifestSha256: p.sourceManifestSha256, items: p.items, notPlanned: p.notPlanned });
+  hashJson({ analysisSha256: p.analysisSha256, baseRevisionId: p.baseRevisionId, baseManifestSha256: p.baseManifestSha256, adjustment: p.adjustment, items: p.items, notPlanned: p.notPlanned });
 export const analysisHash = (a) => hashJson({ issues: a.issues, observations: a.observations });
 
 // 畫面分組：完全相同的鍵才同組，沒有「差不多就算同組」。
@@ -128,13 +128,15 @@ export function deriveOutcome({ scheduleStatus = "finished", stopReason, judgmen
   return { outcome: "not_completed", outcomeReason: { persona_claimed_completed: claimed, persona_reported_blocked: "blocked_claim_unverified" }[stopReason] ?? stopReason };
 }
 // 需要人工複查的原因。citation_check_failed 只能由複核步驟寫入，這裡不計算。
-export function deriveReviewReasons({ outcome, stopReason, judgment, deadEndCount }, giveUpAfter) {
+// 修改版的預覽缺少正式網站的功能時，未完成不能直接歸咎於介面。
+export function deriveReviewReasons({ outcome, stopReason, judgment, deadEndCount, previewLimits = [] }, giveUpAfter) {
   if (outcome !== "not_completed") return [];
   return [
     judgment.criteria.some((c) => c.verdict === "uncertain") && "criterion_uncertain",
     stopReason === "persona_gave_up" && deadEndCount < giveUpAfter && "early_give_up",
     stopReason === "model_turn_limit_reached" && "model_turn_limit",
     stopReason === "persona_reported_blocked" && "blocked_claim_unverified",
+    previewLimits.length > 0 && "preview_limited",
   ].filter(Boolean);
 }
 // 交給判定模型的停止原因：隱藏 Persona 的主張。
@@ -161,7 +163,7 @@ export function chartData({ attempts, actions, evidence }, filter) {
     if (groups.has(e.screenGroupId)) continue;
     const own = clicks.filter((c) => c.click.screenGroupId === e.screenGroupId);
     groups.set(e.screenGroupId, {
-      screenGroupId: e.screenGroupId, pageKey: e.state.pageKey, openLayers: e.state.openLayers, viewport: e.viewport, scroll: e.scroll,
+      screenGroupId: e.screenGroupId, pageKey: e.state.pageKey, pageTitle: e.pageTitle, openLayers: e.state.openLayers, viewport: e.viewport, scroll: e.scroll,
       representativeEvidenceId: e.evidenceId, clickActionIds: own.map((c) => c.actionId), clickCount: own.length,
       personaIds: uniq(own.map((c) => c.personaId)), taskIds: uniq(own.map((c) => c.taskId)),
     });
@@ -170,4 +172,66 @@ export function chartData({ attempts, actions, evidence }, filter) {
     metric: "agent_click_density", filter, groups: [...groups.values()],
     totals: { clickCount: clicks.length, personaCount: new Set(clicks.map((c) => c.personaId)).size, taskCount: new Set(clicks.map((c) => c.taskId)).size },
   };
+}
+
+// ---- 顯示名稱 ----
+export const projectDisplayName = (project) => project.name ?? new URL(project.url).host;
+// 畫面群組名稱：分頁標題（沒有就用路徑），加上捲動位置與開啟的彈窗，讓同一頁的不同狀態分得開。
+export const screenGroupLabel = (g) => [g.pageTitle ?? new URL(g.pageKey).pathname, g.scroll.y > 0 && `往下捲 ${g.scroll.y} px`, g.openLayers.length && `開啟：${g.openLayers.join("、")}`].filter(Boolean).join("・");
+
+// 歷次測試清單的一列，全部由 Run、TaskAttempt、Analysis 計算，不另存。
+export function runSummary({ run, attempts, analysis }) {
+  const count = (test) => attempts.filter(test).length, outcomes = ["completed", "not_completed", "blocked_precondition", "execution_error"];
+  const counts = { ...Object.fromEntries(outcomes.map((o) => [o, count((a) => a.outcome === o)])), interrupted: count((a) => a.scheduleStatus === "interrupted"), not_run: count((a) => a.scheduleStatus === "not_run"), pending: count((a) => ["pending", "running"].includes(a.scheduleStatus)) };
+  return { runId: run.runId, projectId: run.projectId, status: run.status, analysisStatus: run.analysisStatus, createdAt: run.createdAt, endedAt: run.endedAt, target: run.snapshot.target, baseRunId: run.comparison?.baseRunId ?? null,
+    completeness: !["stopped", "completed", "failed"].includes(run.status) ? null : counts.interrupted + counts.not_run ? "partial" : "full", counts, needsReviewCount: count((a) => a.reviewReasons.length > 0), issueCount: analysis.status === "completed" ? analysis.issues.length : null };
+}
+
+// ---- 修改副本與預覽 ----
+export const PREVIEW_ORIGIN = "http://127.0.0.1:4312";
+// 本產品自己的位址（4310～4312）。使用者輸入的網址、任務起始頁與允許網站都不可指向這裡。
+// 只看字面；其他主機名稱解析到本機時，由執行器在連線時擋下。
+export function isProductAddress(url) {
+  const { hostname, port } = new URL(url), host = hostname.replace(/\.$/, "");
+  return ["4310", "4311", "4312"].includes(port) && (host === "localhost" || host.endsWith(".localhost") || /^127\./.test(host) || ["0.0.0.0", "[::]", "[::1]"].includes(host) || /^\[::ffff:7f/.test(host));
+}
+// 套用修改後的檔案清單；雜湊即 copyManifestSha256。
+export const applyFiles = (manifest, files) => manifest.map((f) => { const x = files.find((y) => y.path === f.path); return x ? { path: f.path, sha256: x.afterSha256, byteLength: x.afterByteLength } : f; });
+
+const siteHost = (url) => new URL(url).host.replace(/^www\./, ""), folder = (path) => path.replace(/[^/]*$/, "");
+export const sameSite = (a, b) => siteHost(a) === siteHost(b);
+// 正式網址 → 修改版。專案網址對應入口頁，其餘依相對位置對應；找不到檔案就回 null，不猜。
+// http／https 與有無 www. 視為同一網站。files 為副本內的路徑集合。
+export function previewPage(url, { projectUrl, entryHtml, files }) {
+  const u = new URL(url), p = new URL(projectUrl);
+  if (!sameSite(url, projectUrl)) return null;
+  let path = null;
+  if (u.pathname === p.pathname) path = `/${entryHtml}`;
+  else if (u.pathname.startsWith(folder(p.pathname))) path = folder(`/${entryHtml}`) + u.pathname.slice(folder(p.pathname).length);
+  const decode = (x) => { try { return decodeURIComponent(x); } catch { return null; } };
+  const file = path && [path, `${path}index.html`, `${path}/index.html`, `${path}.html`].map((x) => decode(x.slice(1))).find((x) => files.has(x) && /\.html?$/.test(x));
+  return file ? { pagePath: file, url: PREVIEW_ORIGIN + path + u.search + u.hash } : null;
+}
+// 修改版位址 → 對應的正式網址，只用於核對 url_contains；證據仍保存真正開啟的位址。
+export function siteUrl(url, target, projectUrl) {
+  if (target.kind !== "revision" || new URL(url).origin !== target.previewOrigin) return url;
+  const u = new URL(url), p = new URL(projectUrl), root = folder(`/${target.entryHtml}`);
+  if (u.pathname === `/${target.entryHtml}`) return p.origin + p.pathname + u.search + u.hash;
+  return p.origin + (u.pathname.startsWith(root) ? folder(p.pathname) + u.pathname.slice(root.length) : u.pathname) + u.search + u.hash;
+}
+// 執行器實際允許的來源。測修改版時拿掉正式網站，避免連回舊版而不自知。
+export const effectiveOrigins = (origins, target, projectUrl) =>
+  target.kind === "revision" ? [target.previewOrigin, ...origins.filter((o) => !sameSite(o, projectUrl))] : origins;
+
+// 重測修改版前的檢查：由程式判斷，不使用 Claude。
+export function revisionTestCheck(revision, baseRun, files) {
+  const { project, personaSet, taskSpecification: spec } = baseRun.snapshot, seen = new Set(revision.pageComparisons.flatMap((c) => c.previewLimits));
+  const tasks = spec.tasks.map((t) => {
+    const s = t.startConditions, page = previewPage(s.startUrl, { projectUrl: project.url, entryHtml: revision.previewEntry, files });
+    const hard = [!page && "start_page_missing", s.login === "logged_in" && "login_unavailable"].filter(Boolean);
+    const soft = [s.requiredData.length > 0 && "test_data_unavailable", ...["external_request", "local_request_missing", "site_link"].filter((x) => seen.has(x))].filter(Boolean);
+    return { taskId: t.taskId, name: t.name, startUrl: s.startUrl, startPagePath: page?.pagePath ?? null, status: hard.length ? "cannot_run" : soft.length ? "limited" : "ready", previewLimits: [...hard, ...soft] };
+  });
+  return { revisionId: revision.revisionId, revisionNumber: revision.revisionNumber, baseRunId: baseRun.runId, personaSetVersion: personaSet.version, taskSpecVersion: spec.version,
+    canStart: tasks.every((t) => t.startPagePath) && tasks.some((t) => t.status !== "cannot_run"), tasks };
 }

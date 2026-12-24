@@ -1,0 +1,11 @@
+{
+  "projectId": "prj_demo",
+  "target": {
+    "kind": "revision",
+    "revisionId": "rev_demo"
+  },
+  "personaSetVersion": 1,
+  "taskSpecVersion": 1,
+  "limits": null,
+  "baseRunId": "run_full"
+}

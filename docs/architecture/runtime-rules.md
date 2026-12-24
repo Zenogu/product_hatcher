@@ -13,17 +13,20 @@ Project v1 → PersonaSet v1（草稿 → 確認）→ TaskSpecification v1（�
 - 確認時前端送回版本與 `contentSha256`，與後端目前內容相同才成立，避免確認到沒看過的內容。
 - 生成任務前，PersonaSet 必須是 `confirmed`。
 - 確認 Persona 時檢查六位的策略差異（R05）；不通過回 `validation_failed`，草稿仍可儲存，`diversityCheck` 列出原因。
-- 任務的 `reviewItems` 列出缺少的條件、可能洩露答案，以及「提前停止次數低於某位 Persona 的 `switchAfter`」。它不阻擋確認，但包含在內容雜湊內，所以確認即代表看過。
+- 任務的 `reviewItems` 列出缺少的條件、可能洩露答案，以及「提前停止次數低於某位 Persona 的 `switchAfter`」。這些不阻擋確認，但包含在內容雜湊內，所以確認即代表看過。
+- **需要登入但還沒選帳號**：草稿可以儲存（`login = logged_in`、`credentialRef` 為 null），程式加上 `missing_credential` 提醒；補上前確認會回 `credential_missing`（R25）。確認後帳號若被刪除，開始測試時同樣回這個錯誤。
+- **重新產生**人設或任務會建立下一版草稿，取代目前版本。請求必須帶目前版本 `baseVersion`，畫面要先提醒「你的修改會被取代」。產生失敗時，原版本不變。
 
 | 改了什麼 | 立即結果 |
 |---|---|
+| Project 名稱（`renameProject`） | 只改顯示，版本與確認狀態都不變；不送給模型 |
 | Project 網址、簡介或存取條件 | Project 版本加一；建立內容相同的下一版 PersonaSet 草稿待確認；TaskSpecification → `needs_review` |
 | Persona | PersonaSet 新草稿；TaskSpecification → `needs_review` |
 | 任務 | TaskSpecification 新草稿 |
 
 `needs_review` 的任務不能執行。使用者可在 Persona 重新確認後，直接儲存（沿用原任務、改綁新版 Persona）或重新生成，兩者都會產生新草稿並需要再次確認。
 
-建立 Run 時把 Project、PersonaSet、TaskSpecification、限制、瀏覽器、模型與提示版本完整複製到 `snapshot`，存下雜湊，之後永不修改。重測時建立新 Run，用 `comparison` 記錄上一輪 ID 與不同的設定；上一輪的結果與修改內容不得進入測試模型。
+建立 Run 時把 Project、PersonaSet、TaskSpecification、限制、瀏覽器、模型與提示版本完整複製到 `snapshot`，存下雜湊，之後永不修改。重測時建立新 Run，用 `comparison` 記錄上一輪 ID 與不同的設定；測修改版的規則見[靜態修改](static-change.md#測試修改版)；上一輪的結果與修改內容不得進入測試模型。
 
 ## 執行順序
 
