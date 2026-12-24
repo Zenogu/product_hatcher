@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/v1/api.schema.json",
+  "title": "ApiMessages",
+  "description": "API 請求與複合回應。端點清單在 api/endpoints.v1.json。",
+  "$defs": {
+    "settings": {
+      "type": "object", "additionalProperties": false, "required": ["apiKeyConfigured", "apiKeySource", "modelId", "modelVerification", "browserReady"],
+      "properties": { "apiKeyConfigured": { "type": "boolean" }, "apiKeySource": { "enum": ["environment", "local_store", null] }, "modelId": { "$ref": "common.schema.json#/$defs/shortText" }, "modelVerification": { "enum": ["candidate", "verified"] }, "browserReady": { "type": "boolean" } }
+    },
+    "setApiKeyRequest": { "type": "object", "additionalProperties": false, "required": ["apiKey"], "properties": { "apiKey": { "type": "string", "minLength": 10, "maxLength": 500, "writeOnly": true } } },
+    "createCredentialRequest": { "type": "object", "additionalProperties": false, "required": ["label", "username", "password"], "properties": { "label": { "$ref": "common.schema.json#/$defs/shortText" }, "username": { "type": "string", "minLength": 1, "maxLength": 500, "writeOnly": true }, "password": { "type": "string", "minLength": 1, "maxLength": 500, "writeOnly": true } } },
+    "credential": { "type": "object", "additionalProperties": false, "required": ["credentialRef", "label"], "properties": { "credentialRef": { "$ref": "common.schema.json#/$defs/credentialRef" }, "label": { "$ref": "common.schema.json#/$defs/shortText" } } },
+    "credentialList": { "type": "object", "additionalProperties": false, "required": ["items"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/credential" } } } },
+    "createProjectRequest": { "type": "object", "additionalProperties": false, "required": ["url", "summary"], "properties": { "url": { "$ref": "common.schema.json#/$defs/httpUrl" }, "summary": { "$ref": "common.schema.json#/$defs/text" } } },
+    "updateProjectRequest": {
+      "type": "object", "additionalProperties": false, "required": ["baseVersion"], "minProperties": 2,
+      "properties": { "baseVersion": { "$ref": "common.schema.json#/$defs/version" }, "url": { "$ref": "common.schema.json#/$defs/httpUrl" }, "summary": { "$ref": "common.schema.json#/$defs/text" }, "accessConditions": { "$ref": "project.schema.json#/properties/accessConditions" } }
+    },
+    "projectList": { "type": "object", "additionalProperties": false, "required": ["items"], "properties": { "items": { "type": "array", "items": { "$ref": "project.schema.json" } } } },
+    "savePersonasRequest": { "type": "object", "additionalProperties": false, "required": ["baseVersion", "personas"], "properties": { "baseVersion": { "$ref": "common.schema.json#/$defs/version" }, "personas": { "$ref": "persona-set.schema.json#/properties/personas" } } },
+    "saveTasksRequest": { "type": "object", "additionalProperties": false, "required": ["baseVersion", "tasks"], "properties": { "baseVersion": { "$ref": "common.schema.json#/$defs/version" }, "tasks": { "$ref": "task-specification.schema.json#/properties/tasks" } } },
+    "confirmRequest": { "type": "object", "additionalProperties": false, "required": ["version", "contentSha256"], "properties": { "version": { "$ref": "common.schema.json#/$defs/version" }, "contentSha256": { "$ref": "common.schema.json#/$defs/sha256" } } },
+    "personaSetView": { "type": "object", "additionalProperties": false, "required": ["personaSet", "contentSha256"], "properties": { "personaSet": { "$ref": "persona-set.schema.json" }, "contentSha256": { "$ref": "common.schema.json#/$defs/sha256" } } },
+    "taskSpecView": { "type": "object", "additionalProperties": false, "required": ["taskSpecification", "contentSha256"], "properties": { "taskSpecification": { "$ref": "task-specification.schema.json" }, "contentSha256": { "$ref": "common.schema.json#/$defs/sha256" } } },
+    "createRunRequest": {
+      "type": "object", "additionalProperties": false, "required": ["projectId", "personaSetVersion", "taskSpecVersion", "limits", "baseRunId"],
+      "properties": { "projectId": { "$ref": "common.schema.json#/$defs/projectId" }, "personaSetVersion": { "$ref": "common.schema.json#/$defs/version" }, "taskSpecVersion": { "$ref": "common.schema.json#/$defs/version" }, "limits": { "anyOf": [{ "$ref": "common.schema.json#/$defs/limits" }, { "type": "null" }], "description": "null 表示採用預設值。" }, "baseRunId": { "anyOf": [{ "$ref": "common.schema.json#/$defs/runId" }, { "type": "null" }] } }
+    },
+    "runView": { "type": "object", "additionalProperties": false, "required": ["run", "attempts", "progress", "lastEventSeq"], "properties": { "run": { "$ref": "run.schema.json" }, "attempts": { "type": "array", "minItems": 18, "maxItems": 30, "items": { "$ref": "task-attempt.schema.json" } }, "progress": { "$ref": "run-event.schema.json#/$defs/progress" }, "lastEventSeq": { "type": "integer", "minimum": 0 } } },
+    "runSummary": { "type": "object", "additionalProperties": false, "required": ["runId", "projectId", "status", "analysisStatus", "createdAt", "endedAt"], "properties": { "runId": { "$ref": "common.schema.json#/$defs/runId" }, "projectId": { "$ref": "common.schema.json#/$defs/projectId" }, "status": { "$ref": "common.schema.json#/$defs/runStatus" }, "analysisStatus": { "$ref": "common.schema.json#/$defs/analysisStatus" }, "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" }, "endedAt": { "anyOf": [{ "$ref": "common.schema.json#/$defs/timestamp" }, { "type": "null" }] } } },
+    "runList": { "type": "object", "additionalProperties": false, "required": ["items"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/runSummary" } } } },
+    "registerSourceRequest": { "type": "object", "additionalProperties": false, "required": ["path", "entryHtml", "correspondence"], "properties": { "path": { "type": "string", "minLength": 1, "maxLength": 1024, "description": "使用者電腦上的資料夾或單一 HTML 檔的絕對路徑；只供本機後端讀取。" }, "entryHtml": { "anyOf": [{ "$ref": "common.schema.json#/$defs/relativePath" }, { "type": "null" }], "description": "null 時若只有一個候選入口就採用，否則回 validation_failed 並列出候選。" }, "correspondence": { "$ref": "change.schema.json#/$defs/source/properties/correspondence" } } },
+    "createPlanRequest": { "type": "object", "additionalProperties": false, "required": ["sourceId"], "properties": { "sourceId": { "$ref": "common.schema.json#/$defs/sourceId" } } },
+    "savePlanRequest": { "type": "object", "additionalProperties": false, "required": ["baseVersion", "includedPlanItemIds"], "properties": { "baseVersion": { "$ref": "common.schema.json#/$defs/version" }, "includedPlanItemIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/planItemId" } } } },
+    "planView": { "type": "object", "additionalProperties": false, "required": ["changePlan", "contentSha256"], "properties": { "changePlan": { "$ref": "change.schema.json#/$defs/changePlan" }, "contentSha256": { "$ref": "common.schema.json#/$defs/sha256" } } },
+    "previewView": { "type": "object", "additionalProperties": false, "required": ["originalUrl", "revisedUrl"], "properties": { "originalUrl": { "$ref": "common.schema.json#/$defs/httpUrl" }, "revisedUrl": { "$ref": "common.schema.json#/$defs/httpUrl" } } }
+  }
+}

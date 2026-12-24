@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0.0",
+  "revisionId": "rev_demo",
+  "planId": "pln_demo",
+  "planVersion": 1,
+  "sourceId": "src_demo",
+  "status": "ready",
+  "error": null,
+  "workingCopyPath": "revisions/rev_demo/copy",
+  "previewEntry": "index.html",
+  "originalManifestSha256Before": "276c0ee78a6d06279c4fb667f2ccac4b5647d0fc578cf09c043c003d5261f7ee",
+  "originalManifestSha256After": "276c0ee78a6d06279c4fb667f2ccac4b5647d0fc578cf09c043c003d5261f7ee",
+  "files": [
+    {
+      "path": "app.js",
+      "change": "modified",
+      "beforeSha256": "962db3b83334d732cc950a8270993716263340b3f88bb0b08280a31836faa3e0",
+      "afterSha256": "25bc03c27755c7b260fb20ec836357a7ddd2d8a98bd47c0e73e06fa3db68ad5b",
+      "planItemIds": [
+        "pit_01"
+      ],
+      "unifiedDiff": "--- a/app.js\n+++ b/app.js\n@@ -1 +1 @@\n-document.querySelector('#book').addEventListener('clik', goConfirm);\n+document.querySelector('#book').addEventListener('click', goConfirm);\n"
+    }
+  ],
+  "checks": [
+    {
+      "name": "syntax",
+      "status": "passed",
+      "message": "通過（示意）。"
+    },
+    {
+      "name": "resources",
+      "status": "passed",
+      "message": "通過（示意）。"
+    },
+    {
+      "name": "launch",
+      "status": "passed",
+      "message": "通過（示意）。"
+    },
+    {
+      "name": "original_unchanged",
+      "status": "passed",
+      "message": "通過（示意）。"
+    },
+    {
+      "name": "within_scope",
+      "status": "passed",
+      "message": "通過（示意）。"
+    }
+  ],
+  "createdAt": "2026-12-24T04:02:00Z",
+  "finishedAt": "2026-12-24T04:03:00Z"
+}

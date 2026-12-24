@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceId": "src_demo",
+  "runId": "run_full",
+  "displayName": "library-site",
+  "entryHtml": "index.html",
+  "correspondence": {
+    "relation": "same_version",
+    "note": "與受測網站為同一版。"
+  },
+  "support": {
+    "status": "supported",
+    "reasons": []
+  },
+  "manifest": [
+    {
+      "path": "app.js",
+      "sha256": "962db3b83334d732cc950a8270993716263340b3f88bb0b08280a31836faa3e0",
+      "byteLength": 69
+    },
+    {
+      "path": "index.html",
+      "sha256": "5e0802ed5f4872ccbaab1db8ac623983fa6736db3e09e294cb8bfa4b3dcf5912",
+      "byteLength": 65
+    },
+    {
+      "path": "style.css",
+      "sha256": "b4d5deb2f19a59cc8683e443244245fad7c2e9a22e20b02dc2068698c69a9528",
+      "byteLength": 19
+    }
+  ],
+  "manifestSha256": "276c0ee78a6d06279c4fb667f2ccac4b5647d0fc578cf09c043c003d5261f7ee",
+  "registeredAt": "2026-12-24T04:00:00Z"
+}

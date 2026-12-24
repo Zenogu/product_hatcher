@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/v1/task-attempt.schema.json",
+  "title": "TaskAttempt",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "attemptId", "runId", "personaId", "taskId", "order", "scheduleStatus", "scheduleReason", "outcome", "outcomeReason", "outcomeMessage", "startConditionCheck", "judgment", "actionCount", "preparationActionCount", "modelTurnCount", "modelRetryCount", "startedAt", "endedAt"],
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "attemptId": { "$ref": "common.schema.json#/$defs/attemptId" },
+    "runId": { "$ref": "common.schema.json#/$defs/runId" },
+    "personaId": { "$ref": "common.schema.json#/$defs/personaId" },
+    "taskId": { "$ref": "common.schema.json#/$defs/taskId" },
+    "order": { "type": "integer", "minimum": 1, "maximum": 30, "description": "整輪執行順序：先 Persona 再任務。" },
+    "scheduleStatus": { "$ref": "common.schema.json#/$defs/scheduleStatus" },
+    "scheduleReason": { "anyOf": [{ "$ref": "common.schema.json#/$defs/scheduleReason" }, { "type": "null" }] },
+    "outcome": { "anyOf": [{ "$ref": "common.schema.json#/$defs/outcome" }, { "type": "null" }] },
+    "outcomeReason": { "type": ["string", "null"] },
+    "outcomeMessage": { "anyOf": [{ "$ref": "common.schema.json#/$defs/text" }, { "type": "null" }] },
+    "startConditionCheck": {
+      "type": "object", "additionalProperties": false, "required": ["status", "message", "evidenceIds"],
+      "properties": {
+        "status": { "enum": ["not_checked", "met", "not_met"] },
+        "message": { "anyOf": [{ "$ref": "common.schema.json#/$defs/text" }, { "type": "null" }] },
+        "evidenceIds": { "$ref": "#/$defs/evidenceIds" }
+      }
+    },
+    "judgment": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object", "additionalProperties": false, "required": ["personaClaim", "criteria"],
+          "properties": {
+            "personaClaim": { "enum": ["completed", "gave_up", "none"], "description": "Persona 自己的說法；只供對照，不能決定結果。" },
+            "criteria": {
+              "type": "array", "minItems": 1, "maxItems": 5,
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["criterionId", "verdict", "judgedBy", "rationale", "evidenceIds"],
+                "properties": {
+                  "criterionId": { "$ref": "common.schema.json#/$defs/criterionId" },
+                  "verdict": { "enum": ["met", "not_met", "uncertain"] },
+                  "judgedBy": { "enum": ["executor", "model"] },
+                  "rationale": { "$ref": "common.schema.json#/$defs/text" },
+                  "evidenceIds": { "$ref": "#/$defs/evidenceIds" }
+                },
+                "if": { "properties": { "verdict": { "const": "met" } } },
+                "then": { "properties": { "evidenceIds": { "minItems": 1 } } }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "actionCount": { "type": "integer", "minimum": 0 },
+    "preparationActionCount": { "type": "integer", "minimum": 0 },
+    "modelTurnCount": { "type": "integer", "minimum": 0 },
+    "modelRetryCount": { "type": "integer", "minimum": 0 },
+    "startedAt": { "anyOf": [{ "$ref": "common.schema.json#/$defs/timestamp" }, { "type": "null" }] },
+    "endedAt": { "anyOf": [{ "$ref": "common.schema.json#/$defs/timestamp" }, { "type": "null" }] }
+  },
+  "allOf": [
+    { "if": { "properties": { "scheduleStatus": { "const": "finished" } } }, "then": { "properties": { "outcome": { "type": "string" }, "outcomeReason": { "type": "string" }, "startedAt": { "type": "string" }, "endedAt": { "type": "string" } } }, "else": { "properties": { "outcome": { "type": "null" }, "outcomeReason": { "type": "null" } } } },
+    { "if": { "properties": { "scheduleStatus": { "enum": ["interrupted", "not_run"] } } }, "then": { "properties": { "scheduleReason": { "type": "string" } } }, "else": { "properties": { "scheduleReason": { "type": "null" } } } },
+    { "if": { "properties": { "scheduleStatus": { "enum": ["pending", "not_run"] } } }, "then": { "properties": { "actionCount": { "const": 0 }, "modelTurnCount": { "const": 0 }, "startedAt": { "type": "null" } } } },
+    { "if": { "properties": { "outcome": { "const": "completed" } } }, "then": { "properties": { "outcomeReason": { "$ref": "common.schema.json#/$defs/completedReason" }, "judgment": { "type": "object" }, "startConditionCheck": { "properties": { "status": { "const": "met" } } } } } },
+    { "if": { "properties": { "outcome": { "const": "not_completed" } } }, "then": { "properties": { "outcomeReason": { "$ref": "common.schema.json#/$defs/notCompletedReason" }, "judgment": { "type": "object" }, "startConditionCheck": { "properties": { "status": { "const": "met" } } } } } },
+    { "if": { "properties": { "outcome": { "const": "blocked_precondition" } } }, "then": { "properties": { "outcomeReason": { "$ref": "common.schema.json#/$defs/blockedReason" } } } },
+    { "if": { "properties": { "outcome": { "const": "execution_error" } } }, "then": { "properties": { "outcomeReason": { "$ref": "common.schema.json#/$defs/executionErrorReason" } } } }
+  ],
+  "$defs": {
+    "evidenceIds": { "type": "array", "uniqueItems": true, "maxItems": 20, "items": { "$ref": "common.schema.json#/$defs/evidenceId" } }
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/v1/change.schema.json",
+  "title": "StaticChange",
+  "description": "靜態來源、修改計畫與修改副本。",
+  "$defs": {
+    "fileEntry": {
+      "type": "object", "additionalProperties": false, "required": ["path", "sha256", "byteLength"],
+      "properties": { "path": { "$ref": "common.schema.json#/$defs/relativePath" }, "sha256": { "$ref": "common.schema.json#/$defs/sha256" }, "byteLength": { "type": "integer", "minimum": 0 } }
+    },
+    "editablePath": { "allOf": [{ "$ref": "common.schema.json#/$defs/relativePath" }, { "pattern": "\\.(html?|css|js|mjs)$" }] },
+    "source": {
+      "title": "StaticSource",
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "sourceId", "runId", "displayName", "entryHtml", "correspondence", "support", "manifest", "manifestSha256", "registeredAt"],
+      "properties": {
+        "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+        "sourceId": { "$ref": "common.schema.json#/$defs/sourceId" },
+        "runId": { "$ref": "common.schema.json#/$defs/runId" },
+        "displayName": { "$ref": "common.schema.json#/$defs/shortText", "description": "資料夾或檔案名稱。絕對路徑只存在本機設定，不進此契約與匯出。" },
+        "entryHtml": { "allOf": [{ "$ref": "common.schema.json#/$defs/relativePath" }, { "pattern": "\\.html?$" }] },
+        "correspondence": {
+          "type": "object", "additionalProperties": false, "required": ["relation", "note"],
+          "properties": { "relation": { "enum": ["same_version", "different_version", "unknown"] }, "note": { "$ref": "common.schema.json#/$defs/text" } }
+        },
+        "support": {
+          "type": "object", "additionalProperties": false, "required": ["status", "reasons"],
+          "properties": { "status": { "enum": ["supported", "unsupported"] }, "reasons": { "type": "array", "items": { "enum": ["framework_source", "bundled_output", "no_entry_html", "too_large", "link_outside_root", "unreadable"] } } },
+          "if": { "properties": { "status": { "const": "unsupported" } } },
+          "then": { "properties": { "reasons": { "minItems": 1 } } },
+          "else": { "properties": { "reasons": { "maxItems": 0 } } }
+        },
+        "manifest": { "type": "array", "maxItems": 2000, "items": { "$ref": "#/$defs/fileEntry" }, "description": "依 path 的 Unicode 碼位遞增排序。" },
+        "manifestSha256": { "$ref": "common.schema.json#/$defs/sha256" },
+        "registeredAt": { "$ref": "common.schema.json#/$defs/timestamp" }
+      }
+    },
+    "changePlan": {
+      "title": "ChangePlan",
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "planId", "runId", "analysisSha256", "sourceId", "sourceManifestSha256", "version", "status", "confirmation", "items", "promptVersion", "createdAt"],
+      "properties": {
+        "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+        "planId": { "$ref": "common.schema.json#/$defs/planId" },
+        "runId": { "$ref": "common.schema.json#/$defs/runId" },
+        "analysisSha256": { "$ref": "common.schema.json#/$defs/sha256", "description": "所依據報告分析的版本。" },
+        "sourceId": { "$ref": "common.schema.json#/$defs/sourceId" },
+        "sourceManifestSha256": { "$ref": "common.schema.json#/$defs/sha256" },
+        "version": { "$ref": "common.schema.json#/$defs/version" },
+        "status": { "enum": ["draft", "confirmed", "stale"], "description": "stale：來源、分析或範圍已改變，原確認失效。" },
+        "confirmation": { "anyOf": [{ "$ref": "common.schema.json#/$defs/confirmation" }, { "type": "null" }] },
+        "items": {
+          "type": "array", "minItems": 1, "maxItems": 50,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["planItemId", "included", "issueIds", "purpose", "files", "expectedEffect", "tradeoffs"],
+            "properties": {
+              "planItemId": { "$ref": "common.schema.json#/$defs/planItemId" },
+              "included": { "type": "boolean" },
+              "issueIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/issueId" } },
+              "purpose": { "$ref": "common.schema.json#/$defs/text" },
+              "files": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/editablePath" } },
+              "expectedEffect": { "$ref": "common.schema.json#/$defs/text" },
+              "tradeoffs": { "$ref": "common.schema.json#/$defs/text" }
+            }
+          }
+        },
+        "promptVersion": { "$ref": "common.schema.json#/$defs/shortText" },
+        "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "const": "confirmed" } } }, "then": { "properties": { "confirmation": { "type": "object" }, "items": { "contains": { "properties": { "included": { "const": true } } } } } } },
+        { "if": { "properties": { "status": { "const": "draft" } } }, "then": { "properties": { "confirmation": { "type": "null" } } } }
+      ]
+    },
+    "revision": {
+      "title": "Revision",
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "revisionId", "planId", "planVersion", "sourceId", "status", "error", "workingCopyPath", "previewEntry", "originalManifestSha256Before", "originalManifestSha256After", "files", "checks", "createdAt", "finishedAt"],
+      "properties": {
+        "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+        "revisionId": { "$ref": "common.schema.json#/$defs/revisionId" },
+        "planId": { "$ref": "common.schema.json#/$defs/planId" },
+        "planVersion": { "$ref": "common.schema.json#/$defs/version" },
+        "sourceId": { "$ref": "common.schema.json#/$defs/sourceId" },
+        "status": { "enum": ["applying", "checking", "ready", "failed"] },
+        "error": { "anyOf": [{ "type": "null" }, { "type": "object", "additionalProperties": false, "required": ["code", "message"], "properties": { "code": { "enum": ["original_changed", "outside_confirmed_scope", "check_failed", "model_unavailable", "storage_failed", "app_interrupted"] }, "message": { "$ref": "common.schema.json#/$defs/text" } } }] },
+        "workingCopyPath": { "allOf": [{ "$ref": "common.schema.json#/$defs/relativePath" }, { "pattern": "^revisions/rev_[A-Za-z0-9-]+/copy$" }], "description": "相對於產品資料目錄。" },
+        "previewEntry": { "$ref": "common.schema.json#/$defs/relativePath" },
+        "originalManifestSha256Before": { "$ref": "common.schema.json#/$defs/sha256" },
+        "originalManifestSha256After": { "anyOf": [{ "$ref": "common.schema.json#/$defs/sha256" }, { "type": "null" }] },
+        "files": {
+          "type": "array", "maxItems": 200,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["path", "change", "beforeSha256", "afterSha256", "planItemIds", "unifiedDiff"],
+            "properties": {
+              "path": { "$ref": "#/$defs/editablePath" },
+              "change": { "const": "modified", "description": "第一版只修改既有檔案，不新增或刪除。" },
+              "beforeSha256": { "$ref": "common.schema.json#/$defs/sha256" },
+              "afterSha256": { "$ref": "common.schema.json#/$defs/sha256" },
+              "planItemIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/planItemId" } },
+              "unifiedDiff": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["name", "status", "message"],
+            "properties": { "name": { "enum": ["syntax", "resources", "launch", "original_unchanged", "within_scope"] }, "status": { "enum": ["passed", "failed", "skipped"] }, "message": { "$ref": "common.schema.json#/$defs/text" } }
+          }
+        },
+        "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+        "finishedAt": { "anyOf": [{ "$ref": "common.schema.json#/$defs/timestamp" }, { "type": "null" }] }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "const": "ready" } } }, "then": { "properties": { "error": { "type": "null" }, "finishedAt": { "type": "string" }, "originalManifestSha256After": { "type": "string" }, "files": { "minItems": 1 }, "checks": { "minItems": 5, "items": { "properties": { "status": { "const": "passed" } } } } } } },
+        { "if": { "properties": { "status": { "const": "failed" } } }, "then": { "properties": { "error": { "type": "object" } } } }
+      ]
+    }
+  }
+}

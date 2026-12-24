@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "1.0.0",
+  "planId": "pln_demo",
+  "runId": "run_full",
+  "analysisSha256": "ca0faf7f2dab718f1721587c80c7eae98c63955ac3c9fd9031d1811ff3357851",
+  "sourceId": "src_demo",
+  "sourceManifestSha256": "276c0ee78a6d06279c4fb667f2ccac4b5647d0fc578cf09c043c003d5261f7ee",
+  "version": 1,
+  "status": "confirmed",
+  "confirmation": {
+    "confirmedAt": "2026-12-24T04:01:40Z",
+    "contentSha256": "dee0a4cb5826eef44b9aea2f522f33a456188d02644008af5119e2a3781a5de0"
+  },
+  "items": [
+    {
+      "planItemId": "pit_01",
+      "included": true,
+      "issueIds": [
+        "iss_01",
+        "iss_02"
+      ],
+      "purpose": "讓預約按鈕第一次按下就生效。",
+      "files": [
+        "app.js"
+      ],
+      "expectedEffect": "按下後前往確認頁。",
+      "tradeoffs": "無明顯取捨。"
+    },
+    {
+      "planItemId": "pit_02",
+      "included": false,
+      "issueIds": [
+        "iss_01"
+      ],
+      "purpose": "加上處理中樣式。",
+      "files": [
+        "style.css"
+      ],
+      "expectedEffect": "按下後看得到回饋。",
+      "tradeoffs": "多一個狀態要維護。"
+    }
+  ],
+  "promptVersion": "change-plan-0.1.0",
+  "createdAt": "2026-12-24T04:01:00Z"
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectId": "prj_demo",
+  "version": 1,
+  "url": "http://127.0.0.1:4173/",
+  "summary": "示意：社區圖書館網站。主要使用者是想查開放時間、預約活動與查詢借閱紀錄的居民。",
+  "accessConditions": [],
+  "accessCheck": {
+    "status": "reachable",
+    "checkedAt": "2026-12-24T02:00:05Z",
+    "finalUrl": "http://127.0.0.1:4173/",
+    "screenshotPath": "projects/prj_demo/access.png",
+    "message": "網站可以開啟。"
+  },
+  "createdAt": "2026-12-24T02:00:00Z",
+  "updatedAt": "2026-12-24T02:00:05Z"
+}

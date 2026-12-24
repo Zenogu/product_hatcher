@@ -1,0 +1,2158 @@
+{
+  "format": "ux-agent-run",
+  "schemaVersion": "1.0.0",
+  "exportedAt": "2026-12-24T03:02:12Z",
+  "completeness": "partial",
+  "disclaimer": "本報告為 AI 模擬測試結果，不代表真人的注意力、行為分布或完成任務所需時間。",
+  "run": {
+    "schemaVersion": "1.0.0",
+    "runId": "run_stopped",
+    "projectId": "prj_demo",
+    "status": "stopped",
+    "stopReason": "user_stopped",
+    "error": null,
+    "analysisStatus": "not_started",
+    "snapshot": {
+      "project": {
+        "schemaVersion": "1.0.0",
+        "projectId": "prj_demo",
+        "version": 1,
+        "url": "http://127.0.0.1:4173/",
+        "summary": "示意：社區圖書館網站。主要使用者是想查開放時間、預約活動與查詢借閱紀錄的居民。",
+        "accessConditions": [],
+        "accessCheck": null,
+        "createdAt": "2026-12-24T02:00:00Z",
+        "updatedAt": "2026-12-24T02:00:05Z"
+      },
+      "personaSet": {
+        "schemaVersion": "1.0.0",
+        "personaSetId": "pst_demo",
+        "projectId": "prj_demo",
+        "projectVersion": 1,
+        "version": 1,
+        "status": "confirmed",
+        "confirmation": {
+          "confirmedAt": "2026-12-24T02:02:00Z",
+          "contentSha256": "567f8a68ba31bc7bd411df9d280a211fc6260fc90b80ecff2af6d29d7041069b"
+        },
+        "personas": [
+          {
+            "personaId": "per_01",
+            "name": "示意人設一",
+            "goal": "示意目標 1：完成圖書館相關事務。",
+            "productFamiliarity": "low",
+            "operationExperience": "low",
+            "explorationPatience": "low",
+            "strategyRules": [
+              {
+                "situation": "第一眼沒看到相關文字",
+                "behavior": "只嘗試最顯眼的一個入口，再不行就放棄"
+              }
+            ]
+          },
+          {
+            "personaId": "per_02",
+            "name": "示意人設二",
+            "goal": "示意目標 2：完成圖書館相關事務。",
+            "productFamiliarity": "low",
+            "operationExperience": "high",
+            "explorationPatience": "high",
+            "strategyRules": [
+              {
+                "situation": "找不到入口",
+                "behavior": "先捲動看完整頁，再開啟選單"
+              }
+            ]
+          },
+          {
+            "personaId": "per_03",
+            "name": "示意人設三",
+            "goal": "示意目標 3：完成圖書館相關事務。",
+            "productFamiliarity": "high",
+            "operationExperience": "medium",
+            "explorationPatience": "medium",
+            "strategyRules": [
+              {
+                "situation": "看到熟悉的詞",
+                "behavior": "直接點擊，不先讀說明"
+              }
+            ]
+          },
+          {
+            "personaId": "per_04",
+            "name": "示意人設四",
+            "goal": "示意目標 4：完成圖書館相關事務。",
+            "productFamiliarity": "medium",
+            "operationExperience": "low",
+            "explorationPatience": "high",
+            "strategyRules": [
+              {
+                "situation": "按下按鈕沒有反應",
+                "behavior": "重複按同一個按鈕確認"
+              }
+            ]
+          },
+          {
+            "personaId": "per_05",
+            "name": "示意人設五",
+            "goal": "示意目標 5：完成圖書館相關事務。",
+            "productFamiliarity": "medium",
+            "operationExperience": "high",
+            "explorationPatience": "low",
+            "strategyRules": [
+              {
+                "situation": "頁面文字很多",
+                "behavior": "只看標題與按鈕"
+              }
+            ]
+          },
+          {
+            "personaId": "per_06",
+            "name": "示意人設六",
+            "goal": "示意目標 6：完成圖書館相關事務。",
+            "productFamiliarity": "high",
+            "operationExperience": "high",
+            "explorationPatience": "high",
+            "strategyRules": [
+              {
+                "situation": "有多個可能入口",
+                "behavior": "逐一比較後再選擇"
+              }
+            ]
+          }
+        ],
+        "promptVersion": "persona-0.1.0",
+        "createdAt": "2026-12-24T02:01:00Z"
+      },
+      "taskSpecification": {
+        "schemaVersion": "1.0.0",
+        "taskSpecId": "tsp_demo",
+        "projectId": "prj_demo",
+        "projectVersion": 1,
+        "version": 1,
+        "personaSetId": "pst_demo",
+        "personaSetVersion": 1,
+        "status": "confirmed",
+        "confirmation": {
+          "confirmedAt": "2026-12-24T02:04:00Z",
+          "contentSha256": "0e265ed502d25e7ff63605eb484e813683cbc506fe4ca3abb2e49182ae674a4d"
+        },
+        "tasks": [
+          {
+            "taskId": "tsk_01",
+            "name": "查開放時間",
+            "goal": "確認星期六幾點開門。",
+            "personaScope": "all",
+            "startConditions": {
+              "startUrl": "http://127.0.0.1:4173/",
+              "session": "fresh",
+              "login": "not_required",
+              "credentialRef": null,
+              "requiredData": [],
+              "prerequisiteTaskIds": []
+            },
+            "successCriteria": [
+              {
+                "criterionId": "crt_01-1",
+                "description": "畫面上看得到星期六的開放時間",
+                "check": "visible_text",
+                "expected": "星期六 09:00"
+              }
+            ],
+            "maxActions": 30,
+            "noProgressLimit": 3,
+            "allowedScope": {
+              "origins": [
+                "http://127.0.0.1:4173"
+              ],
+              "description": "只在圖書館網站內操作。"
+            },
+            "stopBoundaries": [],
+            "missingConditionHandling": "標示為條件不足並停止此任務。"
+          },
+          {
+            "taskId": "tsk_02",
+            "name": "預約活動",
+            "goal": "預約一場親子活動，在正式送出前停下。",
+            "personaScope": "all",
+            "startConditions": {
+              "startUrl": "http://127.0.0.1:4173/",
+              "session": "fresh",
+              "login": "not_required",
+              "credentialRef": null,
+              "requiredData": [],
+              "prerequisiteTaskIds": []
+            },
+            "successCriteria": [
+              {
+                "criterionId": "crt_02-1",
+                "description": "畫面顯示活動預約的確認頁",
+                "check": "semantic",
+                "expected": null
+              }
+            ],
+            "maxActions": 5,
+            "noProgressLimit": 3,
+            "allowedScope": {
+              "origins": [
+                "http://127.0.0.1:4173"
+              ],
+              "description": "只在圖書館網站內操作。"
+            },
+            "stopBoundaries": [
+              {
+                "boundaryId": "bnd_submit",
+                "description": "不可正式送出預約。",
+                "blockedLabels": [
+                  "確認送出"
+                ]
+              }
+            ],
+            "missingConditionHandling": "標示為條件不足並停止此任務。"
+          },
+          {
+            "taskId": "tsk_03",
+            "name": "查借閱紀錄",
+            "goal": "找出目前借了哪些書。",
+            "personaScope": "all",
+            "startConditions": {
+              "startUrl": "http://127.0.0.1:4173/",
+              "session": "fresh",
+              "login": "not_required",
+              "credentialRef": null,
+              "requiredData": [
+                "帳號內至少有一筆借閱紀錄"
+              ],
+              "prerequisiteTaskIds": []
+            },
+            "successCriteria": [
+              {
+                "criterionId": "crt_03-1",
+                "description": "畫面列出目前借閱的書名",
+                "check": "semantic",
+                "expected": null
+              }
+            ],
+            "maxActions": 30,
+            "noProgressLimit": 3,
+            "allowedScope": {
+              "origins": [
+                "http://127.0.0.1:4173"
+              ],
+              "description": "只在圖書館網站內操作。"
+            },
+            "stopBoundaries": [],
+            "missingConditionHandling": "標示為條件不足並停止此任務。"
+          }
+        ],
+        "promptVersion": "task-0.1.0",
+        "createdAt": "2026-12-24T02:03:00Z"
+      },
+      "limits": {
+        "maxModelTurnsPerAttempt": 60,
+        "maxConsecutiveIdleTurns": 5,
+        "maxInvalidModelOutputs": 3,
+        "maxPreparationActions": 15,
+        "modelRequestTimeoutMs": 120000,
+        "maxModelRetries": 2,
+        "actionTimeoutMs": 10000,
+        "navigationTimeoutMs": 30000,
+        "settleTimeoutMs": 5000,
+        "attemptTimeoutMs": 1200000,
+        "maxConsecutiveExecutionErrors": 3
+      },
+      "browser": {
+        "engine": "chromium",
+        "browserVersion": "fixture",
+        "playwrightVersion": "1.66.1",
+        "headless": true,
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "deviceScaleFactor": 1
+        },
+        "locale": "zh-TW",
+        "timezone": "Asia/Taipei",
+        "colorScheme": "light"
+      },
+      "model": {
+        "provider": "anthropic",
+        "modelId": "claude-opus-5-6",
+        "verification": "candidate",
+        "promptVersions": {
+          "execution": "execution-0.1.0",
+          "judgment": "judgment-0.1.0",
+          "analysis": "analysis-0.1.0"
+        },
+        "toolsVersion": "1.0.0"
+      }
+    },
+    "snapshotSha256": "df860c852aa5508b00db530aaf7d018b946bdd082170af5649f08e85fe29cfb3",
+    "comparison": null,
+    "createdAt": "2026-12-24T03:00:02Z",
+    "startedAt": "2026-12-24T03:00:04Z",
+    "stopRequestedAt": "2026-12-24T03:01:08Z",
+    "endedAt": "2026-12-24T03:01:12Z"
+  },
+  "attempts": [
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-01",
+      "runId": "run_stopped",
+      "personaId": "per_01",
+      "taskId": "tsk_01",
+      "order": 1,
+      "scheduleStatus": "finished",
+      "scheduleReason": null,
+      "outcome": "completed",
+      "outcomeReason": "success_criteria_met",
+      "outcomeMessage": "畫面可見成功條件所述內容。",
+      "startConditionCheck": {
+        "status": "met",
+        "message": "起始頁已開啟。",
+        "evidenceIds": [
+          "evd_stopped-001"
+        ]
+      },
+      "judgment": {
+        "personaClaim": "completed",
+        "criteria": [
+          {
+            "criterionId": "crt_01-1",
+            "verdict": "met",
+            "judgedBy": "executor",
+            "rationale": "畫面可見成功條件所述內容。",
+            "evidenceIds": [
+              "evd_stopped-002"
+            ]
+          }
+        ]
+      },
+      "actionCount": 1,
+      "preparationActionCount": 0,
+      "modelTurnCount": 2,
+      "modelRetryCount": 0,
+      "startedAt": "2026-12-24T03:00:06Z",
+      "endedAt": "2026-12-24T03:00:13Z"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-02",
+      "runId": "run_stopped",
+      "personaId": "per_01",
+      "taskId": "tsk_02",
+      "order": 2,
+      "scheduleStatus": "finished",
+      "scheduleReason": null,
+      "outcome": "not_completed",
+      "outcomeReason": "no_progress_limit_reached",
+      "outcomeMessage": "連續三次按預約，畫面都沒有改變。",
+      "startConditionCheck": {
+        "status": "met",
+        "message": "起始頁已開啟。",
+        "evidenceIds": [
+          "evd_stopped-003"
+        ]
+      },
+      "judgment": {
+        "personaClaim": "none",
+        "criteria": [
+          {
+            "criterionId": "crt_02-1",
+            "verdict": "not_met",
+            "judgedBy": "model",
+            "rationale": "連續三次按預約，畫面都沒有改變。",
+            "evidenceIds": [
+              "evd_stopped-008"
+            ]
+          }
+        ]
+      },
+      "actionCount": 5,
+      "preparationActionCount": 0,
+      "modelTurnCount": 6,
+      "modelRetryCount": 0,
+      "startedAt": "2026-12-24T03:00:15Z",
+      "endedAt": "2026-12-24T03:00:38Z"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-03",
+      "runId": "run_stopped",
+      "personaId": "per_01",
+      "taskId": "tsk_03",
+      "order": 3,
+      "scheduleStatus": "finished",
+      "scheduleReason": null,
+      "outcome": "blocked_precondition",
+      "outcomeReason": "login_required",
+      "outcomeMessage": "查借閱紀錄需要登入，但沒有提供測試帳號。",
+      "startConditionCheck": {
+        "status": "not_met",
+        "message": "查借閱紀錄需要登入，但沒有提供測試帳號。",
+        "evidenceIds": [
+          "evd_stopped-009"
+        ]
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": "2026-12-24T03:00:40Z",
+      "endedAt": "2026-12-24T03:00:43Z"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-04",
+      "runId": "run_stopped",
+      "personaId": "per_02",
+      "taskId": "tsk_01",
+      "order": 4,
+      "scheduleStatus": "finished",
+      "scheduleReason": null,
+      "outcome": "completed",
+      "outcomeReason": "success_criteria_met",
+      "outcomeMessage": "畫面可見成功條件所述內容。",
+      "startConditionCheck": {
+        "status": "met",
+        "message": "起始頁已開啟。",
+        "evidenceIds": [
+          "evd_stopped-010"
+        ]
+      },
+      "judgment": {
+        "personaClaim": "completed",
+        "criteria": [
+          {
+            "criterionId": "crt_01-1",
+            "verdict": "met",
+            "judgedBy": "executor",
+            "rationale": "畫面可見成功條件所述內容。",
+            "evidenceIds": [
+              "evd_stopped-013"
+            ]
+          }
+        ]
+      },
+      "actionCount": 3,
+      "preparationActionCount": 0,
+      "modelTurnCount": 4,
+      "modelRetryCount": 0,
+      "startedAt": "2026-12-24T03:00:45Z",
+      "endedAt": "2026-12-24T03:01:00Z"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-05",
+      "runId": "run_stopped",
+      "personaId": "per_02",
+      "taskId": "tsk_02",
+      "order": 5,
+      "scheduleStatus": "interrupted",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": "使用者停止測試時此任務尚未結束。",
+      "startConditionCheck": {
+        "status": "met",
+        "message": "起始頁已開啟。",
+        "evidenceIds": [
+          "evd_stopped-014"
+        ]
+      },
+      "judgment": null,
+      "actionCount": 1,
+      "preparationActionCount": 0,
+      "modelTurnCount": 2,
+      "modelRetryCount": 0,
+      "startedAt": "2026-12-24T03:01:02Z",
+      "endedAt": "2026-12-24T03:01:10Z"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-06",
+      "runId": "run_stopped",
+      "personaId": "per_02",
+      "taskId": "tsk_03",
+      "order": 6,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-07",
+      "runId": "run_stopped",
+      "personaId": "per_03",
+      "taskId": "tsk_01",
+      "order": 7,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-08",
+      "runId": "run_stopped",
+      "personaId": "per_03",
+      "taskId": "tsk_02",
+      "order": 8,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-09",
+      "runId": "run_stopped",
+      "personaId": "per_03",
+      "taskId": "tsk_03",
+      "order": 9,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-10",
+      "runId": "run_stopped",
+      "personaId": "per_04",
+      "taskId": "tsk_01",
+      "order": 10,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-11",
+      "runId": "run_stopped",
+      "personaId": "per_04",
+      "taskId": "tsk_02",
+      "order": 11,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-12",
+      "runId": "run_stopped",
+      "personaId": "per_04",
+      "taskId": "tsk_03",
+      "order": 12,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-13",
+      "runId": "run_stopped",
+      "personaId": "per_05",
+      "taskId": "tsk_01",
+      "order": 13,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-14",
+      "runId": "run_stopped",
+      "personaId": "per_05",
+      "taskId": "tsk_02",
+      "order": 14,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-15",
+      "runId": "run_stopped",
+      "personaId": "per_05",
+      "taskId": "tsk_03",
+      "order": 15,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-16",
+      "runId": "run_stopped",
+      "personaId": "per_06",
+      "taskId": "tsk_01",
+      "order": 16,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-17",
+      "runId": "run_stopped",
+      "personaId": "per_06",
+      "taskId": "tsk_02",
+      "order": 17,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-18",
+      "runId": "run_stopped",
+      "personaId": "per_06",
+      "taskId": "tsk_03",
+      "order": 18,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    }
+  ],
+  "actions": [
+    {
+      "schemaVersion": "1.0.0",
+      "actionId": "act_stopped-001",
+      "runId": "run_stopped",
+      "personaId": "per_01",
+      "taskId": "tsk_01",
+      "attemptId": "att_stopped-01",
+      "phase": "task",
+      "sequence": 1,
+      "modelTurn": 1,
+      "kind": "click",
+      "target": {
+        "elementId": "e1",
+        "role": "link",
+        "label": "開放時間",
+        "box": {
+          "x": 100,
+          "y": 40,
+          "width": 120,
+          "height": 40
+        }
+      },
+      "params": {
+        "targeting": "element",
+        "requestedPoint": null,
+        "clickCount": 1
+      },
+      "status": "succeeded",
+      "dispatched": true,
+      "stateChanged": true,
+      "sameActionKey": "e3771d17b45bc3d4f0bec8e6d9055bdcc69869e4c7148ad1067ec390cb7f0d72",
+      "noProgressStreak": 0,
+      "url": "http://127.0.0.1:4173/",
+      "urlAfter": "http://127.0.0.1:4173/hours",
+      "beforeEvidenceId": "evd_stopped-001",
+      "afterEvidenceId": "evd_stopped-002",
+      "click": {
+        "point": {
+          "x": 160,
+          "y": 60
+        },
+        "clickCount": 1,
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "deviceScaleFactor": 1
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "image": {
+          "width": 1280,
+          "height": 800
+        },
+        "screenGroupId": "sgr_24bec630016f59b4"
+      },
+      "error": null,
+      "startedAt": "2026-12-24T03:00:09Z",
+      "endedAt": "2026-12-24T03:00:11Z"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "actionId": "act_stopped-002",
+      "runId": "run_stopped",
+      "personaId": "per_01",
+      "taskId": "tsk_02",
+      "attemptId": "att_stopped-02",
+      "phase": "task",
+      "sequence": 1,
+      "modelTurn": 1,
+      "kind": "click",
+      "target": {
+        "elementId": "e2",
+        "role": "button",
+        "label": "選單",
+        "box": {
+          "x": 1100,
+          "y": 40,
+          "width": 100,
+          "height": 40
+        }
+      },
+      "params": {
+        "targeting": "element",
+        "requestedPoint": null,
+        "clickCount": 1
+      },
+      "status": "succeeded",
+      "dispatched": true,
+      "stateChanged": true,
+      "sameActionKey": "a6796ce5b0a96497715a47647023f3d2050a81b329ee5c0a1fbf7e180ba44900",
+      "noProgressStreak": 0,
+      "url": "http://127.0.0.1:4173/",
+      "urlAfter": "http://127.0.0.1:4173/",
+      "beforeEvidenceId": "evd_stopped-003",
+      "afterEvidenceId": "evd_stopped-004",
+      "click": {
+        "point": {
+          "x": 1150,
+          "y": 60
+        },
+        "clickCount": 1,
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "deviceScaleFactor": 1
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "image": {
+          "width": 1280,
+          "height": 800
+        },
+        "screenGroupId": "sgr_24bec630016f59b4"
+      },
+      "error": null,
+      "startedAt": "2026-12-24T03:00:18Z",
+      "endedAt": "2026-12-24T03:00:20Z"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "actionId": "act_stopped-003",
+      "runId": "run_stopped",
+      "personaId": "per_01",
+      "taskId": "tsk_02",
+      "attemptId": "att_stopped-02",
+      "phase": "task",
+      "sequence": 2,
+      "modelTurn": 2,
+      "kind": "click",
+      "target": {
+        "elementId": "e3",
+        "role": "link",
+        "label": "親子活動",
+        "box": {
+          "x": 1000,
+          "y": 100,
+          "width": 200,
+          "height": 40
+        }
+      },
+      "params": {
+        "targeting": "element",
+        "requestedPoint": null,
+        "clickCount": 1
+      },
+      "status": "succeeded",
+      "dispatched": true,
+      "stateChanged": true,
+      "sameActionKey": "174507bb3c82d37bf6f1cabc50da65a04f5c4e7fea23fa285364299437c280c0",
+      "noProgressStreak": 0,
+      "url": "http://127.0.0.1:4173/",
+      "urlAfter": "http://127.0.0.1:4173/events/1",
+      "beforeEvidenceId": "evd_stopped-004",
+      "afterEvidenceId": "evd_stopped-005",
+      "click": {
+        "point": {
+          "x": 1100,
+          "y": 120
+        },
+        "clickCount": 1,
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "deviceScaleFactor": 1
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "image": {
+          "width": 1280,
+          "height": 800
+        },
+        "screenGroupId": "sgr_dfe02455c8a79dfe"
+      },
+      "error": null,
+      "startedAt": "2026-12-24T03:00:22Z",
+      "endedAt": "2026-12-24T03:00:24Z"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "actionId": "act_stopped-004",
+      "runId": "run_stopped",
+      "personaId": "per_01",
+      "taskId": "tsk_02",
+      "attemptId": "att_stopped-02",
+      "phase": "task",
+      "sequence": 3,
+      "modelTurn": 3,
+      "kind": "click",
+      "target": {
+        "elementId": "e4",
+        "role": "button",
+        "label": "預約",
+        "box": {
+          "x": 560,
+          "y": 500,
+          "width": 160,
+          "height": 48
+        }
+      },
+      "params": {
+        "targeting": "element",
+        "requestedPoint": null,
+        "clickCount": 1
+      },
+      "status": "succeeded",
+      "dispatched": true,
+      "stateChanged": false,
+      "sameActionKey": "16fe899ca67fd748acc31bc936f2481466a9ab5811996afa589589555d182fbe",
+      "noProgressStreak": 1,
+      "url": "http://127.0.0.1:4173/events/1",
+      "urlAfter": "http://127.0.0.1:4173/events/1",
+      "beforeEvidenceId": "evd_stopped-005",
+      "afterEvidenceId": "evd_stopped-006",
+      "click": {
+        "point": {
+          "x": 640,
+          "y": 524
+        },
+        "clickCount": 1,
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "deviceScaleFactor": 1
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "image": {
+          "width": 1280,
+          "height": 800
+        },
+        "screenGroupId": "sgr_dd53798fcb0e5c25"
+      },
+      "error": null,
+      "startedAt": "2026-12-24T03:00:26Z",
+      "endedAt": "2026-12-24T03:00:28Z"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "actionId": "act_stopped-005",
+      "runId": "run_stopped",
+      "personaId": "per_01",
+      "taskId": "tsk_02",
+      "attemptId": "att_stopped-02",
+      "phase": "task",
+      "sequence": 4,
+      "modelTurn": 4,
+      "kind": "click",
+      "target": {
+        "elementId": "e4",
+        "role": "button",
+        "label": "預約",
+        "box": {
+          "x": 560,
+          "y": 500,
+          "width": 160,
+          "height": 48
+        }
+      },
+      "params": {
+        "targeting": "element",
+        "requestedPoint": null,
+        "clickCount": 1
+      },
+      "status": "succeeded",
+      "dispatched": true,
+      "stateChanged": false,
+      "sameActionKey": "16fe899ca67fd748acc31bc936f2481466a9ab5811996afa589589555d182fbe",
+      "noProgressStreak": 2,
+      "url": "http://127.0.0.1:4173/events/1",
+      "urlAfter": "http://127.0.0.1:4173/events/1",
+      "beforeEvidenceId": "evd_stopped-006",
+      "afterEvidenceId": "evd_stopped-007",
+      "click": {
+        "point": {
+          "x": 640,
+          "y": 524
+        },
+        "clickCount": 1,
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "deviceScaleFactor": 1
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "image": {
+          "width": 1280,
+          "height": 800
+        },
+        "screenGroupId": "sgr_dd53798fcb0e5c25"
+      },
+      "error": null,
+      "startedAt": "2026-12-24T03:00:30Z",
+      "endedAt": "2026-12-24T03:00:32Z"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "actionId": "act_stopped-006",
+      "runId": "run_stopped",
+      "personaId": "per_01",
+      "taskId": "tsk_02",
+      "attemptId": "att_stopped-02",
+      "phase": "task",
+      "sequence": 5,
+      "modelTurn": 5,
+      "kind": "click",
+      "target": {
+        "elementId": "e4",
+        "role": "button",
+        "label": "預約",
+        "box": {
+          "x": 560,
+          "y": 500,
+          "width": 160,
+          "height": 48
+        }
+      },
+      "params": {
+        "targeting": "element",
+        "requestedPoint": null,
+        "clickCount": 1
+      },
+      "status": "succeeded",
+      "dispatched": true,
+      "stateChanged": false,
+      "sameActionKey": "16fe899ca67fd748acc31bc936f2481466a9ab5811996afa589589555d182fbe",
+      "noProgressStreak": 3,
+      "url": "http://127.0.0.1:4173/events/1",
+      "urlAfter": "http://127.0.0.1:4173/events/1",
+      "beforeEvidenceId": "evd_stopped-007",
+      "afterEvidenceId": "evd_stopped-008",
+      "click": {
+        "point": {
+          "x": 640,
+          "y": 524
+        },
+        "clickCount": 1,
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "deviceScaleFactor": 1
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "image": {
+          "width": 1280,
+          "height": 800
+        },
+        "screenGroupId": "sgr_dd53798fcb0e5c25"
+      },
+      "error": null,
+      "startedAt": "2026-12-24T03:00:34Z",
+      "endedAt": "2026-12-24T03:00:36Z"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "actionId": "act_stopped-007",
+      "runId": "run_stopped",
+      "personaId": "per_02",
+      "taskId": "tsk_01",
+      "attemptId": "att_stopped-04",
+      "phase": "task",
+      "sequence": 1,
+      "modelTurn": 1,
+      "kind": "scroll",
+      "target": null,
+      "params": {
+        "direction": "down",
+        "amountPx": 600
+      },
+      "status": "succeeded",
+      "dispatched": true,
+      "stateChanged": true,
+      "sameActionKey": "e01bf13c90c2540710b66c919c2a48b48e67ef03686eff1f5d416ee83273b839",
+      "noProgressStreak": 0,
+      "url": "http://127.0.0.1:4173/",
+      "urlAfter": "http://127.0.0.1:4173/",
+      "beforeEvidenceId": "evd_stopped-010",
+      "afterEvidenceId": "evd_stopped-011",
+      "click": null,
+      "error": null,
+      "startedAt": "2026-12-24T03:00:48Z",
+      "endedAt": "2026-12-24T03:00:50Z"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "actionId": "act_stopped-008",
+      "runId": "run_stopped",
+      "personaId": "per_02",
+      "taskId": "tsk_01",
+      "attemptId": "att_stopped-04",
+      "phase": "task",
+      "sequence": 2,
+      "modelTurn": 2,
+      "kind": "navigate",
+      "target": null,
+      "params": {
+        "destination": "back"
+      },
+      "status": "succeeded",
+      "dispatched": true,
+      "stateChanged": true,
+      "sameActionKey": "6da629c58be1cfd677975ed94be5e4e01552fdd143b285ca2a8c932baba8f15b",
+      "noProgressStreak": 0,
+      "url": "http://127.0.0.1:4173/",
+      "urlAfter": "http://127.0.0.1:4173/",
+      "beforeEvidenceId": "evd_stopped-011",
+      "afterEvidenceId": "evd_stopped-012",
+      "click": null,
+      "error": null,
+      "startedAt": "2026-12-24T03:00:52Z",
+      "endedAt": "2026-12-24T03:00:54Z"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "actionId": "act_stopped-009",
+      "runId": "run_stopped",
+      "personaId": "per_02",
+      "taskId": "tsk_01",
+      "attemptId": "att_stopped-04",
+      "phase": "task",
+      "sequence": 3,
+      "modelTurn": 3,
+      "kind": "click",
+      "target": {
+        "elementId": "e1",
+        "role": "link",
+        "label": "開放時間",
+        "box": {
+          "x": 100,
+          "y": 40,
+          "width": 120,
+          "height": 40
+        }
+      },
+      "params": {
+        "targeting": "element",
+        "requestedPoint": null,
+        "clickCount": 1
+      },
+      "status": "succeeded",
+      "dispatched": true,
+      "stateChanged": true,
+      "sameActionKey": "e3771d17b45bc3d4f0bec8e6d9055bdcc69869e4c7148ad1067ec390cb7f0d72",
+      "noProgressStreak": 0,
+      "url": "http://127.0.0.1:4173/",
+      "urlAfter": "http://127.0.0.1:4173/hours",
+      "beforeEvidenceId": "evd_stopped-012",
+      "afterEvidenceId": "evd_stopped-013",
+      "click": {
+        "point": {
+          "x": 160,
+          "y": 60
+        },
+        "clickCount": 1,
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "deviceScaleFactor": 1
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "image": {
+          "width": 1280,
+          "height": 800
+        },
+        "screenGroupId": "sgr_24bec630016f59b4"
+      },
+      "error": null,
+      "startedAt": "2026-12-24T03:00:56Z",
+      "endedAt": "2026-12-24T03:00:58Z"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "actionId": "act_stopped-010",
+      "runId": "run_stopped",
+      "personaId": "per_02",
+      "taskId": "tsk_02",
+      "attemptId": "att_stopped-05",
+      "phase": "task",
+      "sequence": 1,
+      "modelTurn": 1,
+      "kind": "click",
+      "target": {
+        "elementId": "e2",
+        "role": "button",
+        "label": "選單",
+        "box": {
+          "x": 1100,
+          "y": 40,
+          "width": 100,
+          "height": 40
+        }
+      },
+      "params": {
+        "targeting": "element",
+        "requestedPoint": null,
+        "clickCount": 1
+      },
+      "status": "succeeded",
+      "dispatched": true,
+      "stateChanged": true,
+      "sameActionKey": "a6796ce5b0a96497715a47647023f3d2050a81b329ee5c0a1fbf7e180ba44900",
+      "noProgressStreak": 0,
+      "url": "http://127.0.0.1:4173/",
+      "urlAfter": "http://127.0.0.1:4173/",
+      "beforeEvidenceId": "evd_stopped-014",
+      "afterEvidenceId": "evd_stopped-015",
+      "click": {
+        "point": {
+          "x": 1150,
+          "y": 60
+        },
+        "clickCount": 1,
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "deviceScaleFactor": 1
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "image": {
+          "width": 1280,
+          "height": 800
+        },
+        "screenGroupId": "sgr_24bec630016f59b4"
+      },
+      "error": null,
+      "startedAt": "2026-12-24T03:01:05Z",
+      "endedAt": "2026-12-24T03:01:07Z"
+    }
+  ],
+  "evidence": [
+    {
+      "schemaVersion": "1.0.0",
+      "evidenceId": "evd_stopped-001",
+      "runId": "run_stopped",
+      "personaId": "per_01",
+      "taskId": "tsk_01",
+      "attemptId": "att_stopped-01",
+      "phase": "task",
+      "kind": "screenshot",
+      "capturedAt": "2026-12-24T03:00:07Z",
+      "resourcePath": "evidence/evd_stopped-001.png",
+      "mediaType": "image/png",
+      "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
+      "byteLength": 4514,
+      "image": {
+        "width": 1280,
+        "height": 800
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      },
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "url": "http://127.0.0.1:4173/",
+      "state": {
+        "pageKey": "http://127.0.0.1:4173/",
+        "openLayers": [],
+        "layoutSha256": "84b8a90b21f8d730bd7fdb5b8754d83d805e2cc776aa0ca3ca4140f5e7f64cba"
+      },
+      "stateKeySha256": "24bec630016f59b419a022b6ac405d7385e3d88093963f257a96696000d70cf1",
+      "progressSha256": "58695d278ec15833c2ff83f37fa90b05fc3418ad22a91b5f26851f54c26be52a",
+      "screenGroupId": "sgr_24bec630016f59b4",
+      "maskedRegionCount": 0
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "evidenceId": "evd_stopped-002",
+      "runId": "run_stopped",
+      "personaId": "per_01",
+      "taskId": "tsk_01",
+      "attemptId": "att_stopped-01",
+      "phase": "task",
+      "kind": "screenshot",
+      "capturedAt": "2026-12-24T03:00:10Z",
+      "resourcePath": "evidence/evd_stopped-002.png",
+      "mediaType": "image/png",
+      "sha256": "6302287f48132866283b02c5fc91f0b0343426f58db0b5cc39b5ca6c0430512c",
+      "byteLength": 4285,
+      "image": {
+        "width": 1280,
+        "height": 800
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      },
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "url": "http://127.0.0.1:4173/hours",
+      "state": {
+        "pageKey": "http://127.0.0.1:4173/hours",
+        "openLayers": [],
+        "layoutSha256": "f4389c4ad4f85b7249539c33edab29119c8c39d2a4f0636d3ecc64182946f3b3"
+      },
+      "stateKeySha256": "31075af7d1df2b70ab76c3df0c47c12e17104259e55fc01f613c2f161f273ef7",
+      "progressSha256": "fc2f8d2abafa347fd7f0fa7e4c8b4149ff1daa42044e46e33eea37b19de73435",
+      "screenGroupId": "sgr_31075af7d1df2b70",
+      "maskedRegionCount": 0
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "evidenceId": "evd_stopped-003",
+      "runId": "run_stopped",
+      "personaId": "per_01",
+      "taskId": "tsk_02",
+      "attemptId": "att_stopped-02",
+      "phase": "task",
+      "kind": "screenshot",
+      "capturedAt": "2026-12-24T03:00:16Z",
+      "resourcePath": "evidence/evd_stopped-003.png",
+      "mediaType": "image/png",
+      "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
+      "byteLength": 4514,
+      "image": {
+        "width": 1280,
+        "height": 800
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      },
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "url": "http://127.0.0.1:4173/",
+      "state": {
+        "pageKey": "http://127.0.0.1:4173/",
+        "openLayers": [],
+        "layoutSha256": "84b8a90b21f8d730bd7fdb5b8754d83d805e2cc776aa0ca3ca4140f5e7f64cba"
+      },
+      "stateKeySha256": "24bec630016f59b419a022b6ac405d7385e3d88093963f257a96696000d70cf1",
+      "progressSha256": "58695d278ec15833c2ff83f37fa90b05fc3418ad22a91b5f26851f54c26be52a",
+      "screenGroupId": "sgr_24bec630016f59b4",
+      "maskedRegionCount": 0
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "evidenceId": "evd_stopped-004",
+      "runId": "run_stopped",
+      "personaId": "per_01",
+      "taskId": "tsk_02",
+      "attemptId": "att_stopped-02",
+      "phase": "task",
+      "kind": "screenshot",
+      "capturedAt": "2026-12-24T03:00:19Z",
+      "resourcePath": "evidence/evd_stopped-004.png",
+      "mediaType": "image/png",
+      "sha256": "4f0e5db05990a0a8e996019307255ae5b7db4f3c54ad7184b3a7cf32eedc2af9",
+      "byteLength": 4645,
+      "image": {
+        "width": 1280,
+        "height": 800
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      },
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "url": "http://127.0.0.1:4173/",
+      "state": {
+        "pageKey": "http://127.0.0.1:4173/",
+        "openLayers": [
+          "選單"
+        ],
+        "layoutSha256": "9b0b50d96969336c71ebda09a8b66d809efb76ca86a6b1cbe659b6dfcb33bb17"
+      },
+      "stateKeySha256": "dfe02455c8a79dfe9f0aecdca67e468169b280243d2f594fd675af7277a8d82f",
+      "progressSha256": "f883a1cb7f164397220a369a8913f8d604e47021eb09f902786bd472096713c7",
+      "screenGroupId": "sgr_dfe02455c8a79dfe",
+      "maskedRegionCount": 0
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "evidenceId": "evd_stopped-005",
+      "runId": "run_stopped",
+      "personaId": "per_01",
+      "taskId": "tsk_02",
+      "attemptId": "att_stopped-02",
+      "phase": "task",
+      "kind": "screenshot",
+      "capturedAt": "2026-12-24T03:00:23Z",
+      "resourcePath": "evidence/evd_stopped-005.png",
+      "mediaType": "image/png",
+      "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
+      "byteLength": 4316,
+      "image": {
+        "width": 1280,
+        "height": 800
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      },
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "url": "http://127.0.0.1:4173/events/1",
+      "state": {
+        "pageKey": "http://127.0.0.1:4173/events/1",
+        "openLayers": [],
+        "layoutSha256": "1c960dd6e8c186cb0e6ba3d0dafd144b5b799f64f7a4524d9429f92a3a45419e"
+      },
+      "stateKeySha256": "dd53798fcb0e5c25f265bb8e829be7b323fdf6b5de7691403167b6fc84714080",
+      "progressSha256": "8f6e29cfb2f0df76f9f90f221edf3a7b4cfc6ba2e409bb0a78a2c031afd78580",
+      "screenGroupId": "sgr_dd53798fcb0e5c25",
+      "maskedRegionCount": 0
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "evidenceId": "evd_stopped-006",
+      "runId": "run_stopped",
+      "personaId": "per_01",
+      "taskId": "tsk_02",
+      "attemptId": "att_stopped-02",
+      "phase": "task",
+      "kind": "screenshot",
+      "capturedAt": "2026-12-24T03:00:27Z",
+      "resourcePath": "evidence/evd_stopped-006.png",
+      "mediaType": "image/png",
+      "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
+      "byteLength": 4316,
+      "image": {
+        "width": 1280,
+        "height": 800
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      },
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "url": "http://127.0.0.1:4173/events/1",
+      "state": {
+        "pageKey": "http://127.0.0.1:4173/events/1",
+        "openLayers": [],
+        "layoutSha256": "1c960dd6e8c186cb0e6ba3d0dafd144b5b799f64f7a4524d9429f92a3a45419e"
+      },
+      "stateKeySha256": "dd53798fcb0e5c25f265bb8e829be7b323fdf6b5de7691403167b6fc84714080",
+      "progressSha256": "8f6e29cfb2f0df76f9f90f221edf3a7b4cfc6ba2e409bb0a78a2c031afd78580",
+      "screenGroupId": "sgr_dd53798fcb0e5c25",
+      "maskedRegionCount": 0
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "evidenceId": "evd_stopped-007",
+      "runId": "run_stopped",
+      "personaId": "per_01",
+      "taskId": "tsk_02",
+      "attemptId": "att_stopped-02",
+      "phase": "task",
+      "kind": "screenshot",
+      "capturedAt": "2026-12-24T03:00:31Z",
+      "resourcePath": "evidence/evd_stopped-007.png",
+      "mediaType": "image/png",
+      "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
+      "byteLength": 4316,
+      "image": {
+        "width": 1280,
+        "height": 800
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      },
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "url": "http://127.0.0.1:4173/events/1",
+      "state": {
+        "pageKey": "http://127.0.0.1:4173/events/1",
+        "openLayers": [],
+        "layoutSha256": "1c960dd6e8c186cb0e6ba3d0dafd144b5b799f64f7a4524d9429f92a3a45419e"
+      },
+      "stateKeySha256": "dd53798fcb0e5c25f265bb8e829be7b323fdf6b5de7691403167b6fc84714080",
+      "progressSha256": "8f6e29cfb2f0df76f9f90f221edf3a7b4cfc6ba2e409bb0a78a2c031afd78580",
+      "screenGroupId": "sgr_dd53798fcb0e5c25",
+      "maskedRegionCount": 0
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "evidenceId": "evd_stopped-008",
+      "runId": "run_stopped",
+      "personaId": "per_01",
+      "taskId": "tsk_02",
+      "attemptId": "att_stopped-02",
+      "phase": "task",
+      "kind": "screenshot",
+      "capturedAt": "2026-12-24T03:00:35Z",
+      "resourcePath": "evidence/evd_stopped-008.png",
+      "mediaType": "image/png",
+      "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
+      "byteLength": 4316,
+      "image": {
+        "width": 1280,
+        "height": 800
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      },
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "url": "http://127.0.0.1:4173/events/1",
+      "state": {
+        "pageKey": "http://127.0.0.1:4173/events/1",
+        "openLayers": [],
+        "layoutSha256": "1c960dd6e8c186cb0e6ba3d0dafd144b5b799f64f7a4524d9429f92a3a45419e"
+      },
+      "stateKeySha256": "dd53798fcb0e5c25f265bb8e829be7b323fdf6b5de7691403167b6fc84714080",
+      "progressSha256": "8f6e29cfb2f0df76f9f90f221edf3a7b4cfc6ba2e409bb0a78a2c031afd78580",
+      "screenGroupId": "sgr_dd53798fcb0e5c25",
+      "maskedRegionCount": 0
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "evidenceId": "evd_stopped-009",
+      "runId": "run_stopped",
+      "personaId": "per_01",
+      "taskId": "tsk_03",
+      "attemptId": "att_stopped-03",
+      "phase": "task",
+      "kind": "screenshot",
+      "capturedAt": "2026-12-24T03:00:41Z",
+      "resourcePath": "evidence/evd_stopped-009.png",
+      "mediaType": "image/png",
+      "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
+      "byteLength": 4514,
+      "image": {
+        "width": 1280,
+        "height": 800
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      },
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "url": "http://127.0.0.1:4173/",
+      "state": {
+        "pageKey": "http://127.0.0.1:4173/",
+        "openLayers": [],
+        "layoutSha256": "84b8a90b21f8d730bd7fdb5b8754d83d805e2cc776aa0ca3ca4140f5e7f64cba"
+      },
+      "stateKeySha256": "24bec630016f59b419a022b6ac405d7385e3d88093963f257a96696000d70cf1",
+      "progressSha256": "58695d278ec15833c2ff83f37fa90b05fc3418ad22a91b5f26851f54c26be52a",
+      "screenGroupId": "sgr_24bec630016f59b4",
+      "maskedRegionCount": 0
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "evidenceId": "evd_stopped-010",
+      "runId": "run_stopped",
+      "personaId": "per_02",
+      "taskId": "tsk_01",
+      "attemptId": "att_stopped-04",
+      "phase": "task",
+      "kind": "screenshot",
+      "capturedAt": "2026-12-24T03:00:46Z",
+      "resourcePath": "evidence/evd_stopped-010.png",
+      "mediaType": "image/png",
+      "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
+      "byteLength": 4514,
+      "image": {
+        "width": 1280,
+        "height": 800
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      },
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "url": "http://127.0.0.1:4173/",
+      "state": {
+        "pageKey": "http://127.0.0.1:4173/",
+        "openLayers": [],
+        "layoutSha256": "84b8a90b21f8d730bd7fdb5b8754d83d805e2cc776aa0ca3ca4140f5e7f64cba"
+      },
+      "stateKeySha256": "24bec630016f59b419a022b6ac405d7385e3d88093963f257a96696000d70cf1",
+      "progressSha256": "58695d278ec15833c2ff83f37fa90b05fc3418ad22a91b5f26851f54c26be52a",
+      "screenGroupId": "sgr_24bec630016f59b4",
+      "maskedRegionCount": 0
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "evidenceId": "evd_stopped-011",
+      "runId": "run_stopped",
+      "personaId": "per_02",
+      "taskId": "tsk_01",
+      "attemptId": "att_stopped-04",
+      "phase": "task",
+      "kind": "screenshot",
+      "capturedAt": "2026-12-24T03:00:49Z",
+      "resourcePath": "evidence/evd_stopped-011.png",
+      "mediaType": "image/png",
+      "sha256": "960f2468c337916d972076ed14c143e720aeb5bdcd547a72fca2695b6f8102ac",
+      "byteLength": 4165,
+      "image": {
+        "width": 1280,
+        "height": 800
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      },
+      "scroll": {
+        "x": 0,
+        "y": 600
+      },
+      "url": "http://127.0.0.1:4173/",
+      "state": {
+        "pageKey": "http://127.0.0.1:4173/",
+        "openLayers": [],
+        "layoutSha256": "2952070d5b3391a9cc9943d9fb5333128402d44b93fdf64c0f94ce6b2ef7b377"
+      },
+      "stateKeySha256": "f6451c4f194ec4ada417840a249e7ced472a6840049d9d6bf6d9b0cb5e17b604",
+      "progressSha256": "8444ed100f317c9a4eadf1e4b63d152b0e8fde0601f2852028d7107577c8f3cf",
+      "screenGroupId": "sgr_f6451c4f194ec4ad",
+      "maskedRegionCount": 0
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "evidenceId": "evd_stopped-012",
+      "runId": "run_stopped",
+      "personaId": "per_02",
+      "taskId": "tsk_01",
+      "attemptId": "att_stopped-04",
+      "phase": "task",
+      "kind": "screenshot",
+      "capturedAt": "2026-12-24T03:00:53Z",
+      "resourcePath": "evidence/evd_stopped-012.png",
+      "mediaType": "image/png",
+      "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
+      "byteLength": 4514,
+      "image": {
+        "width": 1280,
+        "height": 800
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      },
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "url": "http://127.0.0.1:4173/",
+      "state": {
+        "pageKey": "http://127.0.0.1:4173/",
+        "openLayers": [],
+        "layoutSha256": "84b8a90b21f8d730bd7fdb5b8754d83d805e2cc776aa0ca3ca4140f5e7f64cba"
+      },
+      "stateKeySha256": "24bec630016f59b419a022b6ac405d7385e3d88093963f257a96696000d70cf1",
+      "progressSha256": "58695d278ec15833c2ff83f37fa90b05fc3418ad22a91b5f26851f54c26be52a",
+      "screenGroupId": "sgr_24bec630016f59b4",
+      "maskedRegionCount": 0
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "evidenceId": "evd_stopped-013",
+      "runId": "run_stopped",
+      "personaId": "per_02",
+      "taskId": "tsk_01",
+      "attemptId": "att_stopped-04",
+      "phase": "task",
+      "kind": "screenshot",
+      "capturedAt": "2026-12-24T03:00:57Z",
+      "resourcePath": "evidence/evd_stopped-013.png",
+      "mediaType": "image/png",
+      "sha256": "6302287f48132866283b02c5fc91f0b0343426f58db0b5cc39b5ca6c0430512c",
+      "byteLength": 4285,
+      "image": {
+        "width": 1280,
+        "height": 800
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      },
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "url": "http://127.0.0.1:4173/hours",
+      "state": {
+        "pageKey": "http://127.0.0.1:4173/hours",
+        "openLayers": [],
+        "layoutSha256": "f4389c4ad4f85b7249539c33edab29119c8c39d2a4f0636d3ecc64182946f3b3"
+      },
+      "stateKeySha256": "31075af7d1df2b70ab76c3df0c47c12e17104259e55fc01f613c2f161f273ef7",
+      "progressSha256": "fc2f8d2abafa347fd7f0fa7e4c8b4149ff1daa42044e46e33eea37b19de73435",
+      "screenGroupId": "sgr_31075af7d1df2b70",
+      "maskedRegionCount": 0
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "evidenceId": "evd_stopped-014",
+      "runId": "run_stopped",
+      "personaId": "per_02",
+      "taskId": "tsk_02",
+      "attemptId": "att_stopped-05",
+      "phase": "task",
+      "kind": "screenshot",
+      "capturedAt": "2026-12-24T03:01:03Z",
+      "resourcePath": "evidence/evd_stopped-014.png",
+      "mediaType": "image/png",
+      "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
+      "byteLength": 4514,
+      "image": {
+        "width": 1280,
+        "height": 800
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      },
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "url": "http://127.0.0.1:4173/",
+      "state": {
+        "pageKey": "http://127.0.0.1:4173/",
+        "openLayers": [],
+        "layoutSha256": "84b8a90b21f8d730bd7fdb5b8754d83d805e2cc776aa0ca3ca4140f5e7f64cba"
+      },
+      "stateKeySha256": "24bec630016f59b419a022b6ac405d7385e3d88093963f257a96696000d70cf1",
+      "progressSha256": "58695d278ec15833c2ff83f37fa90b05fc3418ad22a91b5f26851f54c26be52a",
+      "screenGroupId": "sgr_24bec630016f59b4",
+      "maskedRegionCount": 0
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "evidenceId": "evd_stopped-015",
+      "runId": "run_stopped",
+      "personaId": "per_02",
+      "taskId": "tsk_02",
+      "attemptId": "att_stopped-05",
+      "phase": "task",
+      "kind": "screenshot",
+      "capturedAt": "2026-12-24T03:01:06Z",
+      "resourcePath": "evidence/evd_stopped-015.png",
+      "mediaType": "image/png",
+      "sha256": "4f0e5db05990a0a8e996019307255ae5b7db4f3c54ad7184b3a7cf32eedc2af9",
+      "byteLength": 4645,
+      "image": {
+        "width": 1280,
+        "height": 800
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      },
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "url": "http://127.0.0.1:4173/",
+      "state": {
+        "pageKey": "http://127.0.0.1:4173/",
+        "openLayers": [
+          "選單"
+        ],
+        "layoutSha256": "9b0b50d96969336c71ebda09a8b66d809efb76ca86a6b1cbe659b6dfcb33bb17"
+      },
+      "stateKeySha256": "dfe02455c8a79dfe9f0aecdca67e468169b280243d2f594fd675af7277a8d82f",
+      "progressSha256": "f883a1cb7f164397220a369a8913f8d604e47021eb09f902786bd472096713c7",
+      "screenGroupId": "sgr_dfe02455c8a79dfe",
+      "maskedRegionCount": 0
+    }
+  ],
+  "analysis": {
+    "schemaVersion": "1.0.0",
+    "runId": "run_stopped",
+    "status": "not_started",
+    "message": "本輪由使用者停止，尚未進行分析。",
+    "promptVersion": null,
+    "modelId": null,
+    "generatedAt": null,
+    "issues": [],
+    "observations": []
+  },
+  "chart": {
+    "metric": "agent_click_density",
+    "filter": {
+      "personaIds": [
+        "per_01",
+        "per_02",
+        "per_03",
+        "per_04",
+        "per_05",
+        "per_06"
+      ],
+      "taskIds": [
+        "tsk_01",
+        "tsk_02",
+        "tsk_03"
+      ]
+    },
+    "groups": [
+      {
+        "screenGroupId": "sgr_24bec630016f59b4",
+        "pageKey": "http://127.0.0.1:4173/",
+        "openLayers": [],
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "deviceScaleFactor": 1
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "representativeEvidenceId": "evd_stopped-001",
+        "clickActionIds": [
+          "act_stopped-001",
+          "act_stopped-002",
+          "act_stopped-009",
+          "act_stopped-010"
+        ],
+        "clickCount": 4,
+        "personaIds": [
+          "per_01",
+          "per_02"
+        ],
+        "taskIds": [
+          "tsk_01",
+          "tsk_02"
+        ]
+      },
+      {
+        "screenGroupId": "sgr_31075af7d1df2b70",
+        "pageKey": "http://127.0.0.1:4173/hours",
+        "openLayers": [],
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "deviceScaleFactor": 1
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "representativeEvidenceId": "evd_stopped-002",
+        "clickActionIds": [],
+        "clickCount": 0,
+        "personaIds": [],
+        "taskIds": []
+      },
+      {
+        "screenGroupId": "sgr_dfe02455c8a79dfe",
+        "pageKey": "http://127.0.0.1:4173/",
+        "openLayers": [
+          "選單"
+        ],
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "deviceScaleFactor": 1
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "representativeEvidenceId": "evd_stopped-004",
+        "clickActionIds": [
+          "act_stopped-003"
+        ],
+        "clickCount": 1,
+        "personaIds": [
+          "per_01"
+        ],
+        "taskIds": [
+          "tsk_02"
+        ]
+      },
+      {
+        "screenGroupId": "sgr_dd53798fcb0e5c25",
+        "pageKey": "http://127.0.0.1:4173/events/1",
+        "openLayers": [],
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "deviceScaleFactor": 1
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "representativeEvidenceId": "evd_stopped-005",
+        "clickActionIds": [
+          "act_stopped-004",
+          "act_stopped-005",
+          "act_stopped-006"
+        ],
+        "clickCount": 3,
+        "personaIds": [
+          "per_01"
+        ],
+        "taskIds": [
+          "tsk_02"
+        ]
+      },
+      {
+        "screenGroupId": "sgr_f6451c4f194ec4ad",
+        "pageKey": "http://127.0.0.1:4173/",
+        "openLayers": [],
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "deviceScaleFactor": 1
+        },
+        "scroll": {
+          "x": 0,
+          "y": 600
+        },
+        "representativeEvidenceId": "evd_stopped-011",
+        "clickActionIds": [],
+        "clickCount": 0,
+        "personaIds": [],
+        "taskIds": []
+      }
+    ],
+    "totals": {
+      "clickCount": 8,
+      "personaCount": 2,
+      "taskCount": 2
+    }
+  },
+  "resources": [
+    {
+      "path": "evidence/evd_stopped-001.png",
+      "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
+      "byteLength": 4514
+    },
+    {
+      "path": "evidence/evd_stopped-002.png",
+      "sha256": "6302287f48132866283b02c5fc91f0b0343426f58db0b5cc39b5ca6c0430512c",
+      "byteLength": 4285
+    },
+    {
+      "path": "evidence/evd_stopped-003.png",
+      "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
+      "byteLength": 4514
+    },
+    {
+      "path": "evidence/evd_stopped-004.png",
+      "sha256": "4f0e5db05990a0a8e996019307255ae5b7db4f3c54ad7184b3a7cf32eedc2af9",
+      "byteLength": 4645
+    },
+    {
+      "path": "evidence/evd_stopped-005.png",
+      "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
+      "byteLength": 4316
+    },
+    {
+      "path": "evidence/evd_stopped-006.png",
+      "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
+      "byteLength": 4316
+    },
+    {
+      "path": "evidence/evd_stopped-007.png",
+      "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
+      "byteLength": 4316
+    },
+    {
+      "path": "evidence/evd_stopped-008.png",
+      "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
+      "byteLength": 4316
+    },
+    {
+      "path": "evidence/evd_stopped-009.png",
+      "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
+      "byteLength": 4514
+    },
+    {
+      "path": "evidence/evd_stopped-010.png",
+      "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
+      "byteLength": 4514
+    },
+    {
+      "path": "evidence/evd_stopped-011.png",
+      "sha256": "960f2468c337916d972076ed14c143e720aeb5bdcd547a72fca2695b6f8102ac",
+      "byteLength": 4165
+    },
+    {
+      "path": "evidence/evd_stopped-012.png",
+      "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
+      "byteLength": 4514
+    },
+    {
+      "path": "evidence/evd_stopped-013.png",
+      "sha256": "6302287f48132866283b02c5fc91f0b0343426f58db0b5cc39b5ca6c0430512c",
+      "byteLength": 4285
+    },
+    {
+      "path": "evidence/evd_stopped-014.png",
+      "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
+      "byteLength": 4514
+    },
+    {
+      "path": "evidence/evd_stopped-015.png",
+      "sha256": "4f0e5db05990a0a8e996019307255ae5b7db4f3c54ad7184b3a7cf32eedc2af9",
+      "byteLength": 4645
+    }
+  ]
+}

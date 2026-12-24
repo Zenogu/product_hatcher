@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/v1/project.schema.json",
+  "title": "Project",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "projectId", "version", "url", "summary", "accessConditions", "accessCheck", "createdAt", "updatedAt"],
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "projectId": { "$ref": "common.schema.json#/$defs/projectId" },
+    "version": { "$ref": "common.schema.json#/$defs/version", "description": "url、summary 或 accessConditions 改變時加一。" },
+    "url": { "$ref": "common.schema.json#/$defs/httpUrl" },
+    "summary": { "$ref": "common.schema.json#/$defs/text" },
+    "accessConditions": {
+      "type": "array", "maxItems": 20,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["kind", "description", "credentialRef"],
+        "properties": {
+          "kind": { "enum": ["login", "test_data", "other"] },
+          "description": { "$ref": "common.schema.json#/$defs/text" },
+          "credentialRef": { "anyOf": [{ "$ref": "common.schema.json#/$defs/credentialRef" }, { "type": "null" }] }
+        }
+      }
+    },
+    "accessCheck": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["status", "checkedAt", "finalUrl", "screenshotPath", "message"],
+          "properties": {
+            "status": { "enum": ["reachable", "unreachable", "login_required", "access_denied", "human_verification_required"] },
+            "checkedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+            "finalUrl": { "anyOf": [{ "$ref": "common.schema.json#/$defs/httpUrl" }, { "type": "null" }] },
+            "screenshotPath": { "anyOf": [{ "$ref": "common.schema.json#/$defs/relativePath" }, { "type": "null" }] },
+            "message": { "$ref": "common.schema.json#/$defs/text" }
+          }
+        }
+      ]
+    },
+    "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "updatedAt": { "$ref": "common.schema.json#/$defs/timestamp" }
+  }
+}

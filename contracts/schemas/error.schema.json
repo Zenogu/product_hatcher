@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/v1/error.schema.json",
+  "title": "ApiError",
+  "description": "所有非 2xx JSON 回應的固定格式。",
+  "type": "object", "additionalProperties": false, "required": ["error"],
+  "properties": {
+    "error": {
+      "type": "object", "additionalProperties": false, "required": ["code", "message", "retryable", "requestId", "details"],
+      "properties": {
+        "code": { "$ref": "#/$defs/code" },
+        "message": { "$ref": "common.schema.json#/$defs/text", "description": "可直接顯示的繁體中文；不含金鑰、密碼、堆疊或絕對路徑。" },
+        "retryable": { "type": "boolean" },
+        "requestId": { "$ref": "common.schema.json#/$defs/shortText" },
+        "details": { "type": "array", "maxItems": 50, "items": { "type": "object", "additionalProperties": false, "required": ["path", "message"], "properties": { "path": { "type": "string", "description": "JSON Pointer。" }, "message": { "$ref": "common.schema.json#/$defs/text" } } } }
+      }
+    }
+  },
+  "$defs": {
+    "code": { "enum": ["validation_failed", "not_found", "request_not_allowed", "api_key_missing", "api_key_rejected", "model_unavailable", "model_quota_exceeded", "model_output_invalid", "site_unreachable", "login_required", "access_denied", "human_verification_required", "version_conflict", "persona_set_not_confirmed", "task_spec_not_confirmed", "task_spec_needs_review", "run_already_active", "run_not_active", "run_not_finished", "analysis_not_available", "source_unsupported", "source_changed", "plan_not_confirmed", "plan_stale", "revision_not_ready", "export_failed", "storage_failed", "internal_error"] }
+  }
+}

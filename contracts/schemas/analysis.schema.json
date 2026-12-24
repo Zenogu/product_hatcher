@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/v1/analysis.schema.json",
+  "title": "Analysis",
+  "description": "模型分析的結果。證據檢查未通過的問題必須降為待驗證觀察。",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "runId", "status", "message", "promptVersion", "modelId", "generatedAt", "issues", "observations"],
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "runId": { "$ref": "common.schema.json#/$defs/runId" },
+    "status": { "$ref": "common.schema.json#/$defs/analysisStatus" },
+    "message": { "anyOf": [{ "$ref": "common.schema.json#/$defs/text" }, { "type": "null" }] },
+    "promptVersion": { "anyOf": [{ "$ref": "common.schema.json#/$defs/shortText" }, { "type": "null" }] },
+    "modelId": { "anyOf": [{ "$ref": "common.schema.json#/$defs/shortText" }, { "type": "null" }] },
+    "generatedAt": { "anyOf": [{ "$ref": "common.schema.json#/$defs/timestamp" }, { "type": "null" }] },
+    "issues": { "type": "array", "items": { "$ref": "#/$defs/issue" } },
+    "observations": { "type": "array", "items": { "$ref": "#/$defs/observation" } }
+  },
+  "if": { "properties": { "status": { "const": "completed" } } },
+  "then": { "properties": { "generatedAt": { "type": "string" }, "promptVersion": { "type": "string" }, "modelId": { "type": "string" } } },
+  "else": { "properties": { "issues": { "maxItems": 0 }, "observations": { "maxItems": 0 } } },
+  "$defs": {
+    "attemptIds": { "type": "array", "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/attemptId" } },
+    "evidenceIds": { "type": "array", "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/evidenceId" } },
+    "issue": {
+      "title": "Issue",
+      "type": "object", "additionalProperties": false,
+      "required": ["issueId", "severity", "title", "description", "impact", "affectedAttemptIds", "reproductionSteps", "evidenceIds", "recommendation"],
+      "properties": {
+        "issueId": { "$ref": "common.schema.json#/$defs/issueId" },
+        "severity": { "$ref": "common.schema.json#/$defs/severity" },
+        "title": { "$ref": "common.schema.json#/$defs/shortText" },
+        "description": { "$ref": "common.schema.json#/$defs/text" },
+        "impact": { "$ref": "common.schema.json#/$defs/text" },
+        "affectedAttemptIds": { "allOf": [{ "$ref": "#/$defs/attemptIds" }, { "minItems": 1 }], "description": "受影響 Persona 與任務由此推導，不另存一份。" },
+        "reproductionSteps": {
+          "type": "array", "minItems": 1, "maxItems": 50,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["text", "actionId"],
+            "properties": { "text": { "$ref": "common.schema.json#/$defs/text" }, "actionId": { "$ref": "common.schema.json#/$defs/actionId" } }
+          }
+        },
+        "evidenceIds": { "allOf": [{ "$ref": "#/$defs/evidenceIds" }, { "minItems": 1 }] },
+        "recommendation": { "$ref": "common.schema.json#/$defs/text" }
+      }
+    },
+    "observation": {
+      "title": "Observation",
+      "description": "待驗證觀察：僅屬推測，沒有等級。",
+      "type": "object", "additionalProperties": false,
+      "required": ["observationId", "title", "description", "whyUnverified", "relatedAttemptIds", "evidenceIds", "recommendation"],
+      "properties": {
+        "observationId": { "$ref": "common.schema.json#/$defs/observationId" },
+        "title": { "$ref": "common.schema.json#/$defs/shortText" },
+        "description": { "$ref": "common.schema.json#/$defs/text" },
+        "whyUnverified": { "$ref": "common.schema.json#/$defs/text" },
+        "relatedAttemptIds": { "$ref": "#/$defs/attemptIds" },
+        "evidenceIds": { "$ref": "#/$defs/evidenceIds" },
+        "recommendation": { "anyOf": [{ "$ref": "common.schema.json#/$defs/text" }, { "type": "null" }] }
+      }
+    }
+  }
+}

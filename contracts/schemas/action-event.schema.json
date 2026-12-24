@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/v1/action-event.schema.json",
+  "title": "ActionEvent",
+  "description": "一次動作嘗試。每一筆 phase=task 的事件不論成敗都計一次操作。",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "actionId", "runId", "personaId", "taskId", "attemptId", "phase", "sequence", "modelTurn", "kind", "target", "params", "status", "dispatched", "stateChanged", "sameActionKey", "noProgressStreak", "url", "urlAfter", "beforeEvidenceId", "afterEvidenceId", "click", "error", "startedAt", "endedAt"],
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "actionId": { "$ref": "common.schema.json#/$defs/actionId" },
+    "runId": { "$ref": "common.schema.json#/$defs/runId" },
+    "personaId": { "$ref": "common.schema.json#/$defs/personaId" },
+    "taskId": { "$ref": "common.schema.json#/$defs/taskId" },
+    "attemptId": { "$ref": "common.schema.json#/$defs/attemptId" },
+    "phase": { "enum": ["preparation", "task"] },
+    "sequence": { "type": "integer", "minimum": 1, "description": "同一 attempt、同一 phase 內從 1 連續遞增。" },
+    "modelTurn": { "type": "integer", "minimum": 0, "description": "產生此動作的模型回合；0 表示執行器在準備階段自行執行。" },
+    "kind": { "$ref": "common.schema.json#/$defs/actionKind" },
+    "target": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object", "additionalProperties": false, "required": ["elementId", "role", "label", "box"],
+          "properties": {
+            "elementId": { "anyOf": [{ "$ref": "common.schema.json#/$defs/elementId" }, { "type": "null" }] },
+            "role": { "type": ["string", "null"], "maxLength": 60 },
+            "label": { "type": ["string", "null"], "maxLength": 500, "description": "畫面上實際可見的文字；沒有可見文字則為 null。" },
+            "box": { "anyOf": [{ "$ref": "common.schema.json#/$defs/box" }, { "type": "null" }] }
+          }
+        }
+      ]
+    },
+    "params": { "type": "object" },
+    "status": { "enum": ["in_progress", "succeeded", "failed", "rejected", "unknown"], "description": "rejected：執行器規則攔下；unknown：已送出但無法確認結果。in_progress 只存在執行期紀錄。" },
+    "dispatched": { "type": "boolean", "description": "輸入是否確實送達瀏覽器。" },
+    "stateChanged": { "type": ["boolean", "null"], "description": "progressSha256 前後是否不同；無法判定時為 null。" },
+    "sameActionKey": { "$ref": "common.schema.json#/$defs/sha256" },
+    "noProgressStreak": { "type": "integer", "minimum": 0 },
+    "url": { "$ref": "common.schema.json#/$defs/httpUrl" },
+    "urlAfter": { "anyOf": [{ "$ref": "common.schema.json#/$defs/httpUrl" }, { "type": "null" }] },
+    "beforeEvidenceId": { "$ref": "common.schema.json#/$defs/evidenceId" },
+    "afterEvidenceId": { "anyOf": [{ "$ref": "common.schema.json#/$defs/evidenceId" }, { "type": "null" }] },
+    "click": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object", "additionalProperties": false, "required": ["point", "clickCount", "viewport", "scroll", "image", "screenGroupId"],
+          "properties": {
+            "point": { "$ref": "common.schema.json#/$defs/point" },
+            "clickCount": { "enum": [1, 2] },
+            "viewport": { "$ref": "common.schema.json#/$defs/viewport" },
+            "scroll": { "$ref": "common.schema.json#/$defs/scroll" },
+            "image": { "$ref": "evidence.schema.json#/$defs/image" },
+            "screenGroupId": { "$ref": "common.schema.json#/$defs/screenGroupId" }
+          }
+        }
+      ]
+    },
+    "error": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object", "additionalProperties": false, "required": ["code", "message"],
+          "properties": {
+            "code": { "enum": ["target_not_found", "target_not_visible", "target_obscured", "target_disabled", "target_not_editable", "option_not_found", "no_dialog", "action_timeout", "navigation_failed", "origin_not_allowed", "stop_boundary", "sensitive_input_not_allowed", "browser_error", "interrupted"] },
+            "message": { "$ref": "common.schema.json#/$defs/text" }
+          }
+        }
+      ]
+    },
+    "startedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "endedAt": { "anyOf": [{ "$ref": "common.schema.json#/$defs/timestamp" }, { "type": "null" }] }
+  },
+  "allOf": [
+    { "if": { "properties": { "kind": { "const": "click" } } }, "then": { "properties": { "params": { "$ref": "#/$defs/clickParams" } } }, "else": { "properties": { "click": { "type": "null" } } } },
+    { "if": { "properties": { "kind": { "const": "click" }, "dispatched": { "const": true } } }, "then": { "properties": { "click": { "type": "object" } } } },
+    { "if": { "properties": { "kind": { "const": "click" }, "dispatched": { "const": false } } }, "then": { "properties": { "click": { "type": "null" } } } },
+    { "if": { "properties": { "kind": { "const": "type_text" } } }, "then": { "properties": { "params": { "$ref": "#/$defs/typeTextParams" } } } },
+    { "if": { "properties": { "kind": { "const": "press_key" } } }, "then": { "properties": { "params": { "$ref": "#/$defs/pressKeyParams" } } } },
+    { "if": { "properties": { "kind": { "const": "scroll" } } }, "then": { "properties": { "params": { "$ref": "#/$defs/scrollParams" } } } },
+    { "if": { "properties": { "kind": { "const": "hover" } } }, "then": { "properties": { "params": { "$ref": "#/$defs/hoverParams" } } } },
+    { "if": { "properties": { "kind": { "const": "select_option" } } }, "then": { "properties": { "params": { "$ref": "#/$defs/selectOptionParams" } } } },
+    { "if": { "properties": { "kind": { "const": "navigate" } } }, "then": { "properties": { "params": { "$ref": "#/$defs/navigateParams" } } } },
+    { "if": { "properties": { "kind": { "const": "respond_dialog" } } }, "then": { "properties": { "params": { "$ref": "#/$defs/respondDialogParams" } } } },
+    { "if": { "properties": { "status": { "const": "rejected" } } }, "then": { "properties": { "dispatched": { "const": false } } } },
+    { "if": { "properties": { "status": { "enum": ["succeeded", "unknown"] } } }, "then": { "properties": { "dispatched": { "const": true } } } },
+    { "if": { "properties": { "status": { "const": "succeeded" } } }, "then": { "properties": { "error": { "type": "null" }, "afterEvidenceId": { "type": "string" }, "endedAt": { "type": "string" }, "stateChanged": { "type": "boolean" } } } },
+    { "if": { "properties": { "status": { "enum": ["failed", "rejected", "unknown"] } } }, "then": { "properties": { "error": { "type": "object" }, "endedAt": { "type": "string" } } } }
+  ],
+  "$defs": {
+    "requestedPoint": { "anyOf": [{ "$ref": "common.schema.json#/$defs/point" }, { "type": "null" }], "description": "targeting=point 時為模型指定的點；element 時為 null。" },
+    "clickParams": { "type": "object", "additionalProperties": false, "required": ["targeting", "requestedPoint", "clickCount"], "properties": { "targeting": { "enum": ["element", "point"] }, "requestedPoint": { "$ref": "#/$defs/requestedPoint" }, "clickCount": { "enum": [1, 2] } } },
+    "typeTextParams": {
+      "type": "object", "additionalProperties": false, "required": ["sensitive", "text", "credentialRef", "credentialField", "clearFirst"],
+      "properties": {
+        "sensitive": { "type": "boolean" },
+        "text": { "type": ["string", "null"], "maxLength": 2000 },
+        "credentialRef": { "anyOf": [{ "$ref": "common.schema.json#/$defs/credentialRef" }, { "type": "null" }] },
+        "credentialField": { "enum": ["username", "password", null] },
+        "clearFirst": { "type": "boolean" }
+      },
+      "if": { "properties": { "sensitive": { "const": true } } },
+      "then": { "properties": { "text": { "type": "null" } } },
+      "else": { "properties": { "text": { "type": "string" }, "credentialRef": { "type": "null" }, "credentialField": { "type": "null" } } }
+    },
+    "pressKeyParams": { "type": "object", "additionalProperties": false, "required": ["key"], "properties": { "key": { "enum": ["Enter", "Tab", "Shift+Tab", "Escape", "Space", "Backspace", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown", "Home", "End"] } } },
+    "scrollParams": { "type": "object", "additionalProperties": false, "required": ["direction", "amountPx"], "properties": { "direction": { "enum": ["up", "down", "left", "right"] }, "amountPx": { "type": "integer", "minimum": 1, "maximum": 3200 } } },
+    "hoverParams": { "type": "object", "additionalProperties": false, "required": ["targeting", "requestedPoint"], "properties": { "targeting": { "enum": ["element", "point"] }, "requestedPoint": { "$ref": "#/$defs/requestedPoint" } } },
+    "selectOptionParams": { "type": "object", "additionalProperties": false, "required": ["optionLabel"], "properties": { "optionLabel": { "$ref": "common.schema.json#/$defs/shortText" } } },
+    "navigateParams": { "type": "object", "additionalProperties": false, "required": ["destination"], "properties": { "destination": { "enum": ["back", "reload", "start_page", "previous_tab"] } } },
+    "respondDialogParams": { "type": "object", "additionalProperties": false, "required": ["response", "text"], "properties": { "response": { "enum": ["accept", "dismiss"] }, "text": { "type": ["string", "null"], "maxLength": 2000 } } }
+  }
+}

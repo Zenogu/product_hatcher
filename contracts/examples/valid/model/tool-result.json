@@ -1,0 +1,62 @@
+{
+  "ok": false,
+  "actionStatus": "failed",
+  "errorCode": "target_obscured",
+  "message": "目標被其他內容擋住。",
+  "actionsRemaining": 29,
+  "observation": {
+    "observationIndex": 1,
+    "address": "http://127.0.0.1:4173/",
+    "viewport": {
+      "width": 1280,
+      "height": 800,
+      "deviceScaleFactor": 1
+    },
+    "scroll": {
+      "x": 0,
+      "y": 0
+    },
+    "canScroll": {
+      "up": false,
+      "down": true,
+      "left": false,
+      "right": false
+    },
+    "elements": [
+      {
+        "elementId": "e1",
+        "role": "link",
+        "visibleLabel": "開放時間",
+        "box": {
+          "x": 100,
+          "y": 40,
+          "width": 120,
+          "height": 40
+        },
+        "enabled": true,
+        "states": [],
+        "value": null,
+        "options": null
+      },
+      {
+        "elementId": "e2",
+        "role": "clickable",
+        "visibleLabel": null,
+        "box": {
+          "x": 1100,
+          "y": 40,
+          "width": 100,
+          "height": 40
+        },
+        "enabled": true,
+        "states": [],
+        "value": null,
+        "options": null
+      }
+    ],
+    "visibleText": "社區圖書館\n開放時間",
+    "visibleTextTruncated": false,
+    "dialog": null,
+    "openTabs": 1
+  }
+}

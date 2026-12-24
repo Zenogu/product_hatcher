@@ -1,0 +1,14 @@
+{
+  "criteria": [
+    {
+      "criterionId": "crt_01-1",
+      "verdict": "met",
+      "rationale": "畫面可見星期六 09:00。",
+      "evidenceIds": [
+        "evd_full-002"
+      ]
+    }
+  ],
+  "blockedReason": null,
+  "blockedRationale": null
+}

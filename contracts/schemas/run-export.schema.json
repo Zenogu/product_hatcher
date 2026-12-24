@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/v1/run-export.schema.json",
+  "title": "RunExport",
+  "description": "匯出包內的 run.json；離線報告使用同一份資料。",
+  "type": "object", "additionalProperties": false,
+  "required": ["format", "schemaVersion", "exportedAt", "completeness", "disclaimer", "run", "attempts", "actions", "evidence", "analysis", "chart", "resources"],
+  "properties": {
+    "format": { "const": "ux-agent-run" },
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "exportedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "completeness": { "enum": ["full", "partial"], "description": "只要有 interrupted 或 not_run 的 attempt 就是 partial。" },
+    "disclaimer": { "const": "本報告為 AI 模擬測試結果，不代表真人的注意力、行為分布或完成任務所需時間。" },
+    "run": { "allOf": [{ "$ref": "run.schema.json" }, { "properties": { "status": { "enum": ["stopped", "completed", "failed"] } } }] },
+    "attempts": { "type": "array", "minItems": 18, "maxItems": 30, "items": { "$ref": "task-attempt.schema.json", "properties": { "scheduleStatus": { "enum": ["finished", "interrupted", "not_run"] } } } },
+    "actions": { "type": "array", "items": { "$ref": "action-event.schema.json", "properties": { "status": { "enum": ["succeeded", "failed", "rejected", "unknown"] } } } },
+    "evidence": { "type": "array", "items": { "$ref": "evidence.schema.json" } },
+    "analysis": { "$ref": "analysis.schema.json" },
+    "chart": { "$ref": "chart.schema.json", "description": "全部 Persona、全部任務的統計，供核對。" },
+    "resources": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["path", "sha256", "byteLength"],
+        "properties": { "path": { "$ref": "common.schema.json#/$defs/relativePath" }, "sha256": { "$ref": "common.schema.json#/$defs/sha256" }, "byteLength": { "type": "integer", "minimum": 1 } }
+      }
+    }
+  }
+}

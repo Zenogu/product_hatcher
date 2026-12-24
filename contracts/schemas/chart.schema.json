@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/v1/chart.schema.json",
+  "title": "ChartData",
+  "description": "由 Evidence 與 ActionEvent 推導；計算規則見 docs/architecture/evidence-and-charts.md。",
+  "type": "object", "additionalProperties": false,
+  "required": ["metric", "filter", "groups", "totals"],
+  "properties": {
+    "metric": { "const": "agent_click_density" },
+    "filter": {
+      "type": "object", "additionalProperties": false, "required": ["personaIds", "taskIds"],
+      "properties": {
+        "personaIds": { "type": "array", "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/personaId" } },
+        "taskIds": { "type": "array", "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/taskId" } }
+      },
+      "description": "實際選取的完整清單；全選就列出全部，空陣列表示什麼都沒選。"
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["screenGroupId", "pageKey", "openLayers", "viewport", "scroll", "representativeEvidenceId", "clickActionIds", "clickCount", "personaIds", "taskIds"],
+        "properties": {
+          "screenGroupId": { "$ref": "common.schema.json#/$defs/screenGroupId" },
+          "pageKey": { "$ref": "common.schema.json#/$defs/httpUrl" },
+          "openLayers": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/shortText" } },
+          "viewport": { "$ref": "common.schema.json#/$defs/viewport" },
+          "scroll": { "$ref": "common.schema.json#/$defs/scroll" },
+          "representativeEvidenceId": { "$ref": "common.schema.json#/$defs/evidenceId" },
+          "clickActionIds": { "type": "array", "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/actionId" } },
+          "clickCount": { "type": "integer", "minimum": 0 },
+          "personaIds": { "type": "array", "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/personaId" } },
+          "taskIds": { "type": "array", "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/taskId" } }
+        }
+      }
+    },
+    "totals": {
+      "type": "object", "additionalProperties": false, "required": ["clickCount", "personaCount", "taskCount"],
+      "properties": { "clickCount": { "type": "integer", "minimum": 0 }, "personaCount": { "type": "integer", "minimum": 0, "maximum": 6 }, "taskCount": { "type": "integer", "minimum": 0, "maximum": 5 } }
+    }
+  }
+}

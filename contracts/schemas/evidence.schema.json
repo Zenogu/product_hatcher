@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/v1/evidence.schema.json",
+  "title": "Evidence",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "evidenceId", "runId", "personaId", "taskId", "attemptId", "phase", "kind", "capturedAt", "resourcePath", "mediaType", "sha256", "byteLength", "image", "viewport", "scroll", "url", "state", "stateKeySha256", "progressSha256", "screenGroupId", "maskedRegionCount"],
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "evidenceId": { "$ref": "common.schema.json#/$defs/evidenceId" },
+    "runId": { "$ref": "common.schema.json#/$defs/runId" },
+    "personaId": { "$ref": "common.schema.json#/$defs/personaId" },
+    "taskId": { "$ref": "common.schema.json#/$defs/taskId" },
+    "attemptId": { "$ref": "common.schema.json#/$defs/attemptId" },
+    "phase": { "enum": ["preparation", "task"] },
+    "kind": { "const": "screenshot" },
+    "capturedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "resourcePath": { "allOf": [{ "$ref": "common.schema.json#/$defs/relativePath" }, { "pattern": "^evidence/.+\\.png$" }] },
+    "mediaType": { "const": "image/png" },
+    "sha256": { "$ref": "common.schema.json#/$defs/sha256" },
+    "byteLength": { "type": "integer", "minimum": 1 },
+    "image": { "$ref": "#/$defs/image" },
+    "viewport": { "$ref": "common.schema.json#/$defs/viewport" },
+    "scroll": { "$ref": "common.schema.json#/$defs/scroll" },
+    "url": { "$ref": "common.schema.json#/$defs/httpUrl" },
+    "state": {
+      "type": "object", "additionalProperties": false, "required": ["pageKey", "openLayers", "layoutSha256"],
+      "properties": {
+        "pageKey": { "$ref": "common.schema.json#/$defs/httpUrl" },
+        "openLayers": { "type": "array", "maxItems": 20, "items": { "$ref": "common.schema.json#/$defs/shortText" }, "description": "目前開啟的彈窗、選單等，依畫面由下到上。" },
+        "layoutSha256": { "$ref": "common.schema.json#/$defs/sha256", "description": "可見互動元素（角色、文字、位置）與可見文字的雜湊，不含欄位值。" }
+      }
+    },
+    "stateKeySha256": { "$ref": "common.schema.json#/$defs/sha256" },
+    "progressSha256": { "$ref": "common.schema.json#/$defs/sha256" },
+    "screenGroupId": { "$ref": "common.schema.json#/$defs/screenGroupId" },
+    "maskedRegionCount": { "type": "integer", "minimum": 0 }
+  },
+  "$defs": {
+    "image": {
+      "type": "object", "additionalProperties": false, "required": ["width", "height"],
+      "properties": { "width": { "const": 1280 }, "height": { "const": 800 } }
+    }
+  }
+}
