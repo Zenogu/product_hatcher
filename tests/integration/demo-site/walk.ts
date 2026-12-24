@@ -9,6 +9,8 @@ import { loadExpected, type Case, type Expectation, type Step } from "../../../d
 import { DEMO_ACCOUNTS, startDemoSite, type DemoSite, type SiteId } from "../../../demo-site/server.ts";
 
 export const CONTEXT = { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, locale: "zh-TW", timezoneId: "Asia/Taipei", colorScheme: "light" } as const;
+/** 等待畫面的上限；電腦忙碌時才會用到，條件成立就立刻繼續。 */
+export const WAIT = 20_000;
 export const scenarioDir = (site: SiteId) => fileURLToPath(new URL(`../../../demo-site/scenarios/${site}/`, import.meta.url));
 
 /** 複製某個情境到暫存資料夾並修改；原始檔不會被動到。 */
@@ -114,7 +116,7 @@ export async function walk({ browser, expect, expectation, item, screenshot }: W
       if (step.action === "scroll") {
         await page.mouse.move(640, 400);
         await page.mouse.wheel(0, step.deltaY!);
-        await expect.poll(() => page.evaluate(() => Math.round(scrollY)), { message: where }).toBe(scroll.y + step.deltaY!);
+        await expect.poll(() => page.evaluate(() => Math.round(scrollY)), { message: where, timeout: WAIT }).toBe(scroll.y + step.deltaY!);
         seen.push({ scroll });
       } else {
         const target = (step.frame ? page.frameLocator(step.frame) : page).locator(step.selector!);
@@ -136,7 +138,7 @@ export async function walk({ browser, expect, expectation, item, screenshot }: W
         else {
           const count = received.length;
           await page.mouse.click(point.x, point.y);
-          await expect.poll(() => received.length, { message: where }).toBe(count + 1);
+          await expect.poll(() => received.length, { message: where, timeout: WAIT }).toBe(count + 1);
           expect(Math.abs(received[count]!.x - inFrame.x) <= 1 && Math.abs(received[count]!.y - inFrame.y) <= 1, `${where}：頁面收到的位置`).toBe(true);
           if (step.action === "type") await page.keyboard.type(step.text!);
         }
@@ -144,14 +146,15 @@ export async function walk({ browser, expect, expectation, item, screenshot }: W
         if (failure) { await failure; return { steps: seen, text: textBefore, screens, requests: site.requests }; }
         if (hangs) {
           const next = item.setup.faults!.map((f) => (typeof f === "string" ? "sports/courses.html" : f.path))[0]!;
-          await expect.poll(() => site.requests.some((r) => r.path === next), { message: where }).toBe(true);
+          await expect.poll(() => site.requests.some((r) => r.path === next), { message: where, timeout: WAIT }).toBe(true);
           await new Promise((resolve) => setTimeout(resolve, 1000));
           expect(pathOf(), where).toBe(step.page);
           return { steps: seen, text: textBefore, screens, requests: site.requests };
         }
       }
-      if (step.after?.page) await expect.poll(pathOf, { message: where, timeout: 10_000 }).toBe(step.after.page);
-      if (step.after?.visible) await expect.poll(() => visibleText(page), { message: where, timeout: 5000 }).toSatisfy((text: string) => step.after!.visible!.every((t) => text.includes(t)));
+      if (step.after?.page) await expect.poll(pathOf, { message: where, timeout: WAIT }).toBe(step.after.page);
+      if (step.after?.page) await page.waitForLoadState("load");
+      if (step.after?.visible) await expect.poll(() => visibleText(page), { message: where, timeout: WAIT }).toSatisfy((text: string) => step.after!.visible!.every((t) => text.includes(t)));
       if (step.after?.unchanged || step.after?.pixelsOnly) {
         await new Promise((resolve) => setTimeout(resolve, 300));
         expect((await page.screenshot()).equals(before), where).toBe(!!step.after.unchanged);
@@ -159,8 +162,11 @@ export async function walk({ browser, expect, expectation, item, screenshot }: W
       }
     }
 
-    if (item.end.page) await expect.poll(pathOf).toBe(item.end.page);
-    if (item.end.visible.length) await expect.poll(() => visibleText(page), { timeout: 12_000 }).toSatisfy((text: string) => item.end.visible.every((t) => text.includes(t)));
+    if (item.end.page) {
+      await expect.poll(pathOf, { timeout: WAIT }).toBe(item.end.page);
+      await page.waitForLoadState("load");
+    }
+    if (item.end.visible.length) await expect.poll(() => visibleText(page), { timeout: WAIT }).toSatisfy((text: string) => item.end.visible.every((t) => text.includes(t)));
     const text = page.url().startsWith(site.origin) ? await visibleText(page) : "";
     for (const hidden of item.end.notVisible ?? []) expect(text).not.toContain(hidden);
     await checkLayout();

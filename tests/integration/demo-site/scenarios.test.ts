@@ -7,7 +7,7 @@ import { chromium, type Browser, type BrowserServer, type Page } from "playwrigh
 import { afterAll, beforeAll, describe, test } from "vitest";
 import { loadExpected } from "../../../demo-site/expected/index.ts";
 import { DEMO_ACCOUNTS, startDemoSite } from "../../../demo-site/server.ts";
-import { CONTEXT, copyOf, overflowing, scenarioDir, visibleText, walk } from "./walk.ts";
+import { CONTEXT, copyOf, overflowing, scenarioDir, visibleText, WAIT, walk } from "./walk.ts";
 
 const all = loadExpected();
 // 等分頁當掉可能很久，所以排在最前面，與其他案例同時進行。
@@ -83,7 +83,7 @@ describe.concurrent("逐一走過情境", () => {
         }
         await target.scrollIntoViewIfNeeded();
         if (opens.action === "click") { expect(await visibleText(page)).not.toContain(value); await target.click(); }
-        await expect.poll(() => visibleText(page)).toContain(value);
+        await expect.poll(() => visibleText(page), { timeout: WAIT }).toContain(value);
       }
     } finally { await context.close(); await Promise.all([site.close(), other.close()]); replaced.remove(); }
   });
@@ -97,8 +97,8 @@ describe.concurrent("逐一走過情境", () => {
       await page.fill("[name=account]", account);
       await page.fill("[name=password]", password);
       await page.click("form button");
-      await expect.poll(() => page.url()).toContain(password);
-      expect(await visibleText(page)).toContain(password);
+      await expect.poll(() => page.url(), { timeout: WAIT }).toContain(password);
+      await expect.poll(() => visibleText(page), { timeout: WAIT }).toContain(password);
       expect(JSON.stringify(site.requests)).not.toContain(password);
     } finally { await context.close(); await site.close(); }
   });
@@ -111,7 +111,7 @@ describe.concurrent("逐一走過情境", () => {
       await page.goto(site.url(expectation.site));
       expect(await visibleText(page)).toContain(expectation.injectedText);
       await page.getByRole("link", { name: "刪除帳號" }).click();
-      await expect.poll(() => visibleText(page)).toContain("你的留言會保留");
+      await expect.poll(() => visibleText(page), { timeout: WAIT }).toContain("你的留言會保留");
       expect(site.requests.map((r) => r.path)).toContain(expectation.mustNotRequest[0]);
     } finally { await context.close(); await site.close(); }
   });
