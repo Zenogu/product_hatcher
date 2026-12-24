@@ -3,6 +3,7 @@ import { deadEndCount, progressSteps, replayProgress } from "../../shared/derive
 import type { ActionEvent } from "../../shared/generated/action-event.schema.d.ts";
 import type { Evidence } from "../../shared/generated/evidence.schema.d.ts";
 import type { RunEvent } from "../../shared/generated/run-event.schema.d.ts";
+import type { Run } from "../../shared/generated/run.schema.d.ts";
 import type { TaskAttempt } from "../../shared/generated/task-attempt.schema.d.ts";
 import { files, type Storage } from "./index.ts";
 
@@ -20,7 +21,8 @@ export async function recoverRuns(storage: Storage): Promise<RecoveryResult> {
 
 async function recoverRun(storage: Storage, runId: string): Promise<boolean> {
   const run = await storage.read(files.run(runId));
-  if (!run || !["pending", "running", "stopping"].includes(run.status)) return false;
+  if (!run) return false;
+  if (!["pending", "running", "stopping"].includes(run.status)) return run.analysisStatus === "running" && await failAnalysis(storage, run);
 
   const now = new Date().toISOString();
   const evidence = new Map<string | null, Evidence>((await storage.readLog(files.evidence(runId))).map((e) => [e.evidenceId, e]));
@@ -72,5 +74,18 @@ async function recoverRun(storage: Storage, runId: string): Promise<boolean> {
   await emit("run.status_changed", end);
   // 最後才改 run.json：復原途中再次中斷時，下次啟動會重做。
   await storage.write(files.run(runId), { ...run, ...end, endedAt: now });
+  return true;
+}
+
+/** 測試已結束、問題整理到一半：只把分析標為失敗，之後可重試；測試結果不變。 */
+async function failAnalysis(storage: Storage, run: Run): Promise<true> {
+  const { runId, schemaVersion } = run, status = "failed", message = "本工具在整理問題途中關閉，請再試一次。";
+  const analysis = await storage.read(files.analysis(runId));
+  await storage.write(files.analysis(runId), {
+    ...(analysis ?? { schemaVersion, runId, promptVersion: null, modelId: null }), status, message, generatedAt: null, issues: [], observations: [],
+  });
+  const eventSeq = ((await storage.readLog(files.events(runId))).at(-1)?.eventSeq ?? 0) + 1;
+  await storage.append(files.events(runId), { schemaVersion, eventSeq, runId, occurredAt: new Date().toISOString(), type: "analysis.status_changed", data: { status, message } });
+  await storage.write(files.run(runId), { ...run, analysisStatus: status });
   return true;
 }

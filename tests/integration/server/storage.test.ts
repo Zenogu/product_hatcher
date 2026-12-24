@@ -195,6 +195,17 @@ describe.concurrent("啟動復原", () => {
     await s.close();
   });
 
+  test("整理問題途中關閉：分析標為失敗、可重試，測試結果不變", async ({ expect, onTestFinished }) => {
+    const s = await openStorage(tempDir(onTestFinished));
+    await s.write(files.run(RUN), { ...full.run, analysisStatus: "running" });
+    expect(await recoverRuns(s)).toEqual({ recovered: [RUN], failed: [] });
+    expect(await s.read(files.run(RUN))).toEqual({ ...full.run, analysisStatus: "failed" });
+    expect(await s.read(files.analysis(RUN))).toMatchObject({ status: "failed", issues: [] });
+    expect(await s.readLog(files.events(RUN))).toMatchObject([{ eventSeq: 1, type: "analysis.status_changed", data: { status: "failed" } }]);
+    expect(await recoverRuns(s)).toEqual({ recovered: [], failed: [] });
+    await s.close();
+  });
+
   test("一個 Run 損壞時照實回報，其他 Run 仍復原", async ({ expect, onTestFinished }) => {
     const dir = tempDir(onTestFinished), { b } = crashed(), s = await openStorage(dir);
     await s.write(files.run(b.run.runId), b.run); // 還沒寫 attempts 就當掉
