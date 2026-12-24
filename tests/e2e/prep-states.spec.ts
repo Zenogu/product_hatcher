@@ -21,7 +21,7 @@ async function open(page: Page, path: string, change: Partial<Data>, handlers: H
   const data: Data = { project: project(), personas: null, tasks: null, runs: null, ...change }, seen = watch(page);
   const orMissing = (value: unknown) => (value ? ok(value) : contractError("not_found"));
   const api = await mockApi(page, {
-    getSettings: () => ok(SETTINGS.saved), listCredentials: () => ok({ items: [] }), getProject: () => ok(data.project), getPersonaSet: () => orMissing(data.personas), getTaskSpec: () => orMissing(data.tasks),
+    getSettings: () => ok(SETTINGS.saved), listProjects: () => ok({ items: [] }), listCredentials: () => ok({ items: [] }), getProject: () => ok(data.project), getPersonaSet: () => orMissing(data.personas), getTaskSpec: () => orMissing(data.tasks), listChanges: () => ok({ items: [] }),
     listRuns: () => orMissing(data.runs && { items: data.runs }), getAccessScreenshot: () => ({ status: 200, png: PNG }), ...handlers,
   });
   await page.goto(path);
@@ -199,7 +199,7 @@ test("專案不存在", async ({ page }) => {
 
 test("讀取中與讀不到資料", async ({ page }) => {
   let answer = () => {}, failing = true;
-  await mockApi(page, { getProject: async () => { await new Promise<void>((resolve) => { answer = resolve; }); return failing ? "offline" : ok(project()); }, getPersonaSet: () => contractError("not_found"), getSettings: () => ok(SETTINGS.saved), listCredentials: () => ok({ items: [] }), getAccessScreenshot: () => ({ status: 200, png: PNG }) });
+  await mockApi(page, { getProject: async () => { await new Promise<void>((resolve) => { answer = resolve; }); return failing ? "offline" : ok(project()); }, getPersonaSet: () => contractError("not_found"), getSettings: () => ok(SETTINGS.saved), listProjects: () => ok({ items: [] }), listCredentials: () => ok({ items: [] }), getAccessScreenshot: () => ({ status: 200, png: PNG }) });
   await page.goto(`${AT}/site`);
   await expect(main(page).getByRole("heading", { name: "讀取中" })).toBeVisible();
   await checkLayout(page, "project-loading");
@@ -404,7 +404,7 @@ test("缺少測試帳號：不能確認，可新增帳號或改成不需登入",
   s.done();
 });
 
-test("任務確認：版本衝突不送出第二次；確認後說明還不能開始測試", async ({ page }) => {
+test("任務確認：版本衝突不送出第二次；確認後可以開始測試", async ({ page }) => {
   let conflict = true;
   const s = await open(page, `${AT}/tasks`, { personas: CONFIRMED, tasks: SPEC }, { confirmTasks: () => { if (conflict) return contractError("version_conflict"); s.data.tasks = tasks({ version: 3, status: "confirmed" }); return ok(s.data.tasks); } });
   await page.getByRole("button", { name: "確認說明書" }).click();
@@ -415,8 +415,8 @@ test("任務確認：版本衝突不送出第二次；確認後說明還不能�
   s.data.tasks = tasks({ version: 3 });
   await page.getByRole("button", { name: "載入最新內容" }).click();
   await page.getByRole("button", { name: "確認說明書" }).click();
-  await expect(decision(page).getByRole("button", { name: "開始測試" })).toBeDisabled();
-  await expect(decision(page)).toContainText("執行測試的功能尚未開放");
+  await expect(decision(page).getByRole("button", { name: "開始測試" })).toBeEnabled();
+  await expect(decision(page)).toContainText("費用由你的 Claude 帳號支付");
   await expect(decision(page)).toContainText("共 18 次");
   await checkLayout(page, "task-confirmed");
   await page.getByRole("button", { name: "修改任務" }).click();

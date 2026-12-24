@@ -1,5 +1,5 @@
 // 用真的 Chromium 與示範站跑完整的任務迴圈；模型是照已知步驟回答的假伺服器。一次跑一個情境。
-import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 import { loadExpected, type Case, type Step } from "../../../demo-site/expected/index.ts";
 import { DEMO_ACCOUNTS, startDemoSite, type DemoSite } from "../../../demo-site/server.ts";
 import { createTaskBrowser, type TaskBrowser, type ToolCall } from "../../../src/server/browser/index.ts";
@@ -25,7 +25,8 @@ afterEach(() => release());
 afterAll(async () => {
   await Promise.all(closing);
   await site?.close();
-  expect(await ownBrowsers(), "殘留的 Chromium 程序").toEqual([]);
+  // 子程序可能比主程序晚一點結束；最後仍必須一個都不剩。
+  await vi.waitFor(async () => expect(await ownBrowsers(), "殘留的 Chromium 程序").toEqual([]), { timeout: 20_000, interval: 500 });
 }, 120_000);
 
 const sees = (view: View, text: string) => quoteFound(text, [{ visibleText: view.observation.visibleText }]);
@@ -92,7 +93,7 @@ describe("示範站", () => {
     const verdicts = Object.fromEntries((a.judgment?.criteria ?? []).map((c) => [c.criterionId.slice(4), c.verdict]));
     // 照劇本的 Persona 不會先試其他方法，放棄時可能被標為太早；其餘欄位必須與預期完全相同。
     const actual = { scheduleStatus: a.scheduleStatus, scheduleReason: a.scheduleReason, stopReason: a.stopReason, criteria: verdicts, blockedReason: a.judgment?.blockedReason ?? null, outcome: a.outcome, outcomeReason: a.outcomeReason, reviewReasons: a.reviewReasons.filter((r) => r !== "early_give_up") };
-    expect(item.results).toContainEqual(actual);
+    expect(item.results, String(result.error)).toContainEqual(actual); // 失敗時顯示原始錯誤
     const saved = await w.audit(result), sent = JSON.stringify(ai.requests);
     onlyAppends(ai.decisions);
     expect(result.endsRun).toBeNull();

@@ -20,7 +20,7 @@ export function watch(page: Page) {
 /** 有沒有水平捲動、文字被裁掉，或互不包含的文字、按鈕、欄位疊在一起。有對話框時只看對話框裡面。 */
 export const layoutProblems = (page: Page) => page.evaluate(() => {
   const root = document.querySelector("dialog[open]") ?? document.body, name = (e: Element) => `${e.tagName}.${e.className} ${(e.textContent ?? "").slice(0, 20)}`;
-  const visible = (e: Element) => !e.closest(".sr-only") && e.checkVisibility() && getComputedStyle(e).opacity !== "0";
+  const visible = (e: Element) => !e.closest(".sr-only, .uxt-report .sr") && e.checkVisibility() && getComputedStyle(e).opacity !== "0";
   const all = [...root.querySelectorAll("*")].filter(visible);
   const overflow = [document.documentElement, ...all].filter((e) => e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline").map((e) => `超出 ${name(e)}`);
   const items = all.filter((e) => e.matches("button, a, input, select, textarea, .tag") || [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()));

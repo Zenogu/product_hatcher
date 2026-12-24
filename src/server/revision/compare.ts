@@ -9,7 +9,7 @@ import { PreviewPageError, type CaptureFailure, type OpenPreviewPage, type Previ
 const MAX_PAGES = 8, SCROLL_STEP = 800, MAX_POSITIONS = 5;
 const VIEWPORT = { width: 1280, height: 800, deviceScaleFactor: 1 } as const;
 /** 開啟一頁加上全部截圖的上限；瀏覽器函式沒有回應時也不會一直等。 */
-export const PAGE_TIMEOUT_MS = 60_000;
+export const PAGE_TIMEOUT_MS = 120_000;
 
 export type Page = { path: string; role: PageComparison["role"]; planItemIds: string[] };
 type Changed = Pick<Revision["files"][number], "path" | "planItemIds">;
