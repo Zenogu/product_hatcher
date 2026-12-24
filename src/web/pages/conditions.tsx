@@ -123,7 +123,7 @@ function RemoveConditionDialog({ facts, index, onClose, onSaved, onStale }: Form
   const stale = error?.code === "version_conflict";
   const remove = () => run(async () => onSaved(await saveConditions(facts, facts.project.accessConditions.filter((_, i) => i !== index), onStale)));
   return (
-    <ConfirmDialog title={`要移除這項${KIND[condition.kind]}條件嗎？`} confirm={stale ? "關閉" : "移除"} busy={busy} onClose={onClose} onConfirm={() => (stale ? onClose() : void remove())}>
+    <ConfirmDialog title="要移除這項條件嗎？" confirm={stale ? "關閉" : "移除"} busy={busy} onClose={onClose} onConfirm={() => (stale ? onClose() : void remove())}>
       {error && <Problem error={error} />}
       {facts.personas && <Reconfirm />}
       <p>{condition.description}</p>
