@@ -38,7 +38,7 @@
 | R6 | `npx playwright test acceptance-key --workers=1` | 2 項通過 |
 | R7 | `npx playwright test full-flow export change-flow prep-flow --workers=2` | 17 項通過 |
 | R8 | `npx vitest run --project browser --maxWorkers=2` | 231 項通過、1 項逾時，另有 1 個檔案收尾逾時 |
-| R9 | 單獨重跑 R8 逾時的兩個檔案 | 待填 |
+| R9 | `npx vitest run --project browser --maxWorkers=1 tests/integration/demo-site/scenarios.test.ts tests/integration/revision/sites/browser.test.ts`（單獨重跑 R8 逾時的兩個檔案） | 2 個檔案、53 項通過 |
 
 沒有執行完整的 `npm run check`；依分工由協調者在合併後執行。
 
