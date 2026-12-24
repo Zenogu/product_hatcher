@@ -24,7 +24,7 @@ export default defineConfig(({ mode }) => {
       testTimeout: 15_000,
       ...(live ? { include: ["tests/live/**/*.test.ts"] } : { projects: [
         { extends: true as const, test: { name: "code", include: ["tests/{unit,integration}/**/*.test.ts"], exclude: BROWSER } },
-        { extends: true as const, test: { name: "browser", include: BROWSER, hookTimeout: 90_000, maxWorkers: 2, sequence: { groupOrder: 1 } } },
+        { extends: true as const, test: { name: "browser", include: BROWSER, globalSetup: "./scripts/browser-turn.mjs", hookTimeout: 90_000, maxWorkers: 2, sequence: { groupOrder: 1 } } },
       ] }),
       env: { UXT_DATA_DIR: join(temp, "data"), UXT_SECRETS_DIR: join(temp, "secrets"), ...(!live && { ANTHROPIC_API_KEY: "", UXT_ALLOW_PAID: "", UXT_MAX_USD: "" }) },
     },

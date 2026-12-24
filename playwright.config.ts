@@ -20,6 +20,9 @@ const baseURL = `http://127.0.0.1:${port}`;
 export default defineConfig({
   testDir: "tests/e2e",
   outputDir: "test-results",
+  // 同時最多 3 個瀏覽器；電腦過載時會逾時誤判。
+  workers: 3,
+  globalSetup: "./scripts/browser-turn.mjs",
   globalTeardown: "./tests/e2e/global-teardown.ts",
   forbidOnly: true,
   reporter: "list",

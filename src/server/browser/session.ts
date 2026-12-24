@@ -101,7 +101,7 @@ export async function createSession(options: SessionOptions = {}): Promise<Brows
     throw setupError(error);
   }
 
-  let closing: Promise<void> | null = null, watch: NodeJS.Timeout | undefined;
+  let ready = false, closing: Promise<void> | null = null, watch: NodeJS.Timeout | undefined;
   const running = () => pid !== undefined && alive(pid);
   const processes = async () => (await control!.send("SystemInfo.getProcessInfo")).processInfo;
   const close = () => closing ??= (async () => {
@@ -110,7 +110,8 @@ export async function createSession(options: SessionOptions = {}): Promise<Brows
     fail(new BrowserError("interrupted"));
     // Chromium 正常關閉在忙碌的電腦上可能要 10 秒以上；設定檔本來就用完即丟，所以直接結束程序。
     if (pid !== undefined) {
-      const children = running() && browser.isConnected() ? await Promise.race([processes().then((list) => list.map((p) => p.id), () => null), sleep(1_000).then(() => null)]) : null;
+      // 還在啟動時會陸續開新的子程序，問到的清單可能不完整，所以改用較慢但完整的方式。
+      const children = ready && running() && browser.isConnected() ? await Promise.race([processes().then((list) => list.map((p) => p.id), () => null), sleep(1_000).then(() => null)]) : null;
       await killBrowser(pid, children);
     }
     // 之後 Playwright 會刪除暫存設定檔。程序已經結束，就不必等它。
@@ -173,6 +174,7 @@ export async function createSession(options: SessionOptions = {}): Promise<Brows
     await step("permissions", context.grantPermissions([]), LAUNCH_TIMEOUT); // 定位、通知、相機等一律拒絕
     context.on("page", track);
     await step("new page", context.newPage(), LAUNCH_TIMEOUT);
+    ready = true;
   } catch (error) {
     await close();
     throw setupError(error);
