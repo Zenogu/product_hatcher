@@ -56,6 +56,7 @@ export async function startFake(screens: Screens, override: Override = () => nul
   const requests: Seen[] = [], cached = new Map<string, number>();
   const server = createServer(async (request, response) => {
     let text = "";
+    request.setEncoding("utf8"); // 中文字可能被切在兩個封包之間，要由串流統一解碼。
     for await (const chunk of request) text += chunk;
     const seen = { body: JSON.parse(text), authorization: request.headers.authorization ?? request.headers["x-api-key"]?.toString() };
     const { body } = seen, index = requests.push(seen) - 1;

@@ -116,7 +116,7 @@ export function Retest({ page, state, base, back, from }: Props) {
               <div><dt>人設</dt><dd>第 {check.personaSetVersion} 版・{PEOPLE} 位，內容不變</dd></div>
               <div><dt>任務</dt><dd>第 {check.taskSpecVersion} 版・{check.tasks.length} 個，成功條件不變</dd></div>
               <div><dt>測試位置</dt><dd>由本工具提供的本機預覽，不能自行指定網址</dd></div>
-              <div><dt>正式網站</dt><dd>這一輪不會連過去，避免測到舊版</dd></div>
+              <div><dt>正式網站</dt><dd>點連結不會前往，避免測到舊版；頁面若寫死正式網址的樣式、程式、圖片或資料，仍會從那裡讀取</dd></div>
               <Fresh />
             </dl>
           </Card>

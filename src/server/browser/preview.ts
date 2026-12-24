@@ -1,4 +1,5 @@
 // 靜態修改的前後截圖：開啟本機預覽的一頁，只看、不操作（static-change.md「怎麼拍才公平」、ADR-0002、ADR-0004）。
+import type { Request } from "playwright";
 import { isProductAddress } from "../../shared/derive.ts";
 import type { PageComparison } from "../../shared/generated/change.schema.d.ts";
 import { BrowserError, StepTimeout } from "./errors.ts";
@@ -54,11 +55,15 @@ export async function openPreviewPage(url: string, { signal, blockedPorts = [], 
   try {
     const { page } = engine.current();
     page.on("pageerror", (error) => errors.push(error.message));
-    // 被擋下的請求已經記過；其餘等到有結果才記。
-    page.on("requestfinished", (r) => { void r.response().then((response) => requests.push({ url: r.url(), resourceType: r.resourceType(), outcome: (response?.status() ?? 200) >= 400 ? "failed" : "ok" }), () => {}); });
+    // 被擋下的請求已經記過；其餘等到有結果才記，每個請求一筆。
+    const recorded = new Set<Request>();
+    const record = (r: Request, outcome: PreviewRequest["outcome"]) => { if (!recorded.has(r)) { recorded.add(r); requests.push({ url: r.url(), resourceType: r.resourceType(), outcome }); } };
+    // 收到錯誤狀態就記為失敗：網頁不讀取內容時，瀏覽器不會送出「請求結束」。
+    page.on("response", (response) => { if (response.status() >= 400) record(response.request(), "failed"); });
+    page.on("requestfinished", (r) => record(r, "ok"));
     page.on("requestfailed", (r) => {
       const reason = r.failure()?.errorText ?? "";
-      if (!reason.includes("ERR_BLOCKED_BY_CLIENT") && !requests.some((x) => x.outcome === "blocked" && x.url === r.url())) requests.push({ url: r.url(), resourceType: r.resourceType(), outcome: reason.includes("ERR_ABORTED") ? "ok" : "failed" });
+      if (!reason.includes("ERR_BLOCKED_BY_CLIENT") && !requests.some((x) => x.outcome === "blocked" && x.url === r.url())) record(r, reason.includes("ERR_ABORTED") ? "ok" : "failed");
     });
     // WebSocket 可以寫入資料，所以只允許連到預覽自己。
     await engine.context.routeWebSocket((address) => address.host !== own.host, (socket) => { block({ url: socket.url(), resourceType: "websocket" }); void socket.close(); });
