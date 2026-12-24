@@ -313,16 +313,17 @@ export async function createTaskBrowser({ signal, blockedPorts, previewPort, lim
       if (destination === "reload") return () => page.reload(options);
       if (destination === "start_page") return () => page.goto(scope.startUrl, options);
       const { currentIndex, entries } = await step("history", (await tab.cdp).send("Page.getNavigationHistory")), entry = entries[currentIndex - 1];
-      if (!entry || !/^https?:/.test(entry.url) || !allowed.has(new URL(entry.url).origin)) throw new Refused("navigation_failed", { text: NO_PREVIOUS_PAGE });
+      if (!entry || (tab === firstTab && currentIndex <= firstEntry) || !/^https?:/.test(entry.url) || !allowed.has(new URL(entry.url).origin)) throw new Refused("navigation_failed", { text: NO_PREVIOUS_PAGE });
       return () => page.goBack(options);
     }
 
     /** 整頁換頁還沒收到回應時繼續等，最多到換頁時限；逾時就停止載入。 */
     async function follow(deadline: number): Promise<boolean> {
+      const opening = Date.now() + limits.settleTimeoutMs;
       for (;;) {
         const tab = current();
         if (blocked) tab.leaving = null;
-        if (!tab.leaving || tab.dialog) return true;
+        if (tab.dialog || (!tab.leaving && !(Date.now() < opening && await engine.opening()))) return true;
         if (Date.now() >= deadline) {
           tab.leaving = null;
           await step("stop loading", (await tab.cdp).send("Page.stopLoading"));
@@ -468,12 +469,19 @@ export async function createTaskBrowser({ signal, blockedPorts, previewPort, lim
       try { return await work(); } finally { busy = false; }
     }
 
+    // 「上一頁」不可回到前一個任務的頁面。
+    let firstTab: Tab | null = null, firstEntry = 0;
+
     // 起始頁。沿用工作階段時，先關掉前一個任務留下的對話框與其他分頁。
     for (const tab of [...engine.tabs]) { await tab.dialog?.dismiss().catch(() => {}); tab.dialog = null; }
     for (const tab of engine.tabs.slice(0, -1)) await step("close tab", tab.page.close());
     const opened = await film(() => engine.open(scope.startUrl)), first = opened.observation ? engine.last() : null;
     const saved = first && await save(first, "task");
     seen = first;
+    if (first && !first.observation.dialog) {
+      firstTab = first.tab;
+      firstEntry = (await step("history", (await first.tab.cdp).send("Page.getNavigationHistory"))).currentIndex;
+    }
     const outside = blocked > 0 && !opened.observation;
     const access: AccessResult = { ...opened.access, finalUrl: opened.access.finalUrl && safeUrl(opened.access.finalUrl, scope.redact), ...(outside && { status: "unreachable", message: "這個網址會轉到操作範圍以外的網站。" }) };
     return {

@@ -4,8 +4,8 @@ import { debuglog } from "node:util";
 import { chromium, type Browser, type BrowserContext, type CDPSession, type Dialog, type Page, type Request } from "playwright";
 import type { ModelObservation } from "../../shared/generated/observation.schema.d.ts";
 import { isProductAddress } from "../../shared/derive.ts";
-import { classifyAccess, classifyFailure, type AccessResult } from "./access.ts";
-import { BrowserError } from "./errors.ts";
+import { classifyAccess, classifyFailure, isTimeout, type AccessResult } from "./access.ts";
+import { BrowserError, StepTimeout } from "./errors.ts";
 import { startGate } from "./gate.ts";
 import type { Noise } from "./noise.ts";
 import { snapshot, VIEWPORT, type Snapshot, type View } from "./snapshot.ts";
@@ -139,7 +139,7 @@ export async function createEngine(options: EngineOptions = {}) {
   /** 每一步都有時間上限，並在當掉或取消時立刻結束。 */
   async function step<T>(name: string, work: Promise<T>, ms = STEP_TIMEOUT): Promise<T> {
     let timer: NodeJS.Timeout | undefined;
-    const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new BrowserError("browser_tool_failed", new Error(`timeout: ${name}`))), ms); });
+    const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new BrowserError("browser_tool_failed", new StepTimeout(name))), ms); });
     try { return await Promise.race([work, fatal, late]); } finally { clearTimeout(timer); }
   }
 
@@ -185,6 +185,14 @@ export async function createEngine(options: EngineOptions = {}) {
       tab.leaving = null;
       tab.main = { status: r.status(), challenge: r.headers()["cf-mitigated"] === "challenge" };
     });
+  }
+
+  let control: CDPSession | null = null;
+  /** 瀏覽器已建立、但還沒準備好的新分頁；忙碌時可能晚幾秒才出現在 tabs。 */
+  async function opening(): Promise<boolean> {
+    control ??= await step("control", browser.newBrowserCDPSession());
+    const { targetInfos } = await step("targets", control.send("Target.getTargets"));
+    return targetInfos.filter((t) => t.type === "page").length > tabs.length;
   }
 
   /** 在整個瀏覽器攔截，新分頁的第一個請求與轉址後的請求都不會漏掉。 */
@@ -266,7 +274,7 @@ export async function createEngine(options: EngineOptions = {}) {
     }
   }
 
-  let last: Look | null = null;
+  let last: Look | null = null, timedOut = false;
   async function look(): Promise<Look> { return last = await observeNow(); }
   async function observeNow(): Promise<Look> {
     for (let switched = 0; ; switched++) {
@@ -296,9 +304,11 @@ export async function createEngine(options: EngineOptions = {}) {
   }
 
   return {
-    tabs, view, downloads, context, current, step, failure, look, dialogOpened, sampleIntervalMs, navigationTimeoutMs,
+    tabs, view, downloads, context, opening, current, step, failure, look, dialogOpened, sampleIntervalMs, navigationTimeoutMs,
     /** open() 最後看到的畫面。 */
     last: () => last,
+    /** 最近一次 open() 沒有拿到網頁，是因為等太久。 */
+    timedOut: () => timedOut,
     async open(url: string): Promise<OpenResult> {
       let target: URL;
       try { target = new URL(url); } catch (error) { throw new BrowserError("url_not_allowed", error); }
@@ -306,11 +316,13 @@ export async function createEngine(options: EngineOptions = {}) {
       const checkedAt = () => new Date().toISOString();
       const nothing = (error: unknown): OpenResult => {
         debug("no page: %s", error);
+        timedOut = isTimeout(error);
         return { access: { ...classifyFailure(error), checkedAt: checkedAt(), finalUrl: null }, observation: null, screenshot: null, settled: true };
       };
 
       const start = current();
       start.main = null;
+      timedOut = false;
       try {
         const visit = start.page.goto(target.href, { waitUntil: "domcontentloaded", timeout: navigationTimeoutMs });
         visit.catch(() => {});

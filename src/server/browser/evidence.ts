@@ -22,7 +22,8 @@ export function safeUrl(raw: string, redact: Redact): string {
   const text = redact(decoded) === decoded ? rest : redact(decoded);
   const hash = text.indexOf("#"), escape = (s: string) => s.replace(/%(?![0-9a-f]{2})/gi, "%25").replace(/[^\x21-\x7e]+|["<>\\^`{|}[\]#]/gu, (c) => (c.isWellFormed() ? encodeURIComponent(c) : "%EF%BF%BD"));
   const out = head + (hash < 0 ? escape(text) : `${escape(text.slice(0, hash))}#${escape(text.slice(hash + 1))}`);
-  return out.slice(0, 4096).replace(/%[0-9a-f]?$/i, "");
+  // 截斷時不留下半個字的編碼。
+  return out.length <= 4096 ? out : out.slice(0, 4096).replace(/%[0-9a-f]?$/i, "").replace(/%[c-f][0-9a-f](%[89ab][0-9a-f])*$/i, "");
 }
 
 const short = (text: string | null) => { const s = cut(text?.trim() ?? "", 200); return s || null; };
