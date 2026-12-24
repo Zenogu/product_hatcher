@@ -12,6 +12,7 @@ test("每個畫面的網址都能還原成同一個畫面", () => {
     ...PAGES.map((page) => ({ page, projectId: "prj_demo-1" })),
     ...(["run", "report", "change"] as const).map((page) => ({ page, projectId: "prj_demo-1", runId: "run_a1" })),
     { page: "report", projectId: "prj_demo-1", runId: "run_a1", part: "export" },
+    { page: "report", projectId: "prj_demo-1", runId: "run_a1", part: "retest" },
     ...["pln_1", "rev_1", "rev_1/again", "rev_1/test", "rev_1/done"].map((part) => ({ page: "change" as const, projectId: "prj_demo-1", runId: "run_a1", part })),
   ];
   for (const route of routes) expect(parseRoute(pathTo(route))).toEqual(route);
@@ -19,7 +20,7 @@ test("每個畫面的網址都能還原成同一個畫面", () => {
   expect(parseRoute("/settings/")).toEqual({ page: "settings" });
 });
 
-test.each(["/nope", "/projects", "/projects/x", "/projects/prj_1/unknown", "/projects/prj_1/toString", "/projects/prj_1/personas/run_1", "/projects/prj_1/run/abc", "/projects/prj_1/run/run_1/export", "/projects/prj_1/report/run_1/pln_1", "/projects/prj_1/change/run_1/pln_1/done", "/projects/prj_1/change/run_1/rev_1/x", "/toString", "/projects/prj_%2e%2e/run"])("不認得的網址 %s", (path) => {
+test.each(["/nope", "/projects", "/projects/x", "/projects/prj_1/unknown", "/projects/prj_1/toString", "/projects/prj_1/personas/run_1", "/projects/prj_1/run/abc", "/projects/prj_1/run/run_1/export", "/projects/prj_1/run/run_1/retest", "/projects/prj_1/report/run_1/pln_1", "/projects/prj_1/change/run_1/pln_1/done", "/projects/prj_1/change/run_1/rev_1/x", "/toString", "/projects/prj_%2e%2e/run"])("不認得的網址 %s", (path) => {
   expect(parseRoute(path)).toEqual({ page: "not-found" });
 });
 

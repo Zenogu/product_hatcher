@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import type { PlanView } from "../../shared/generated/api.schema.d.ts";
 import type { Revision } from "../../shared/generated/change.schema.d.ts";
-import { ApiFailure, isUncertain } from "../api/client.ts";
+import type { ApiFailure } from "../api/client.ts";
 import { useAction } from "../api/use-action.ts";
 import { useApi } from "../api/use-api.ts";
 import { Button, LinkButton } from "../components/button.tsx";
@@ -10,20 +10,18 @@ import { Card } from "../components/card.tsx";
 import { DecisionCard, QuietCard } from "../components/decision.tsx";
 import { PageHead } from "../components/layout.tsx";
 import { Notice } from "../components/notice.tsx";
-import { COST, NoKeyNotice, ProjectFrame } from "../components/project.tsx";
-import { Failed, Loading, Working } from "../components/states.tsx";
+import { COST, ProjectFrame } from "../components/project.tsx";
+import { Failed, Working } from "../components/states.tsx";
 import { Tag } from "../components/tag.tsx";
-import { activeRun } from "../flow.ts";
-import { formatTime } from "../format.ts";
-import { navigate } from "../navigation.ts";
 import { pathTo } from "../routes.ts";
 import { AgainForm, PlanJobGate, type Ready } from "./change.tsx";
-import { captureUrl, checkRevisionTest, createRun, downloadRevision, getPlan, getRevision, openPreview } from "./change-api.ts";
+import { captureUrl, downloadRevision, getPlan, getRevision, openPreview } from "./change-api.ts";
 import { changePath, Checks, FileDiff, IssueLinks, Pending, reportPath } from "./change-parts.tsx";
 import { FAILURE, issueNumbers, limitLabel, NOT_CAPTURED, type Numbered, originalText } from "./change-text.ts";
 import { DownloadProblem } from "./report.tsx";
+import { Retest } from "./retest.tsx";
 
-const POLL = 1500, PEOPLE = 6;
+const POLL = 1500;
 type Items = PlanView["changePlan"]["items"];
 type Props = { place: Ready; revision: Revision; items: Items };
 
@@ -43,7 +41,7 @@ export function RevisionPages({ place, revisionId, sub }: { place: Ready; revisi
   if (working) return <Progress {...props} error={error} reload={reload} />;
   if (revision.status === "failed") return <FailedRevision {...props} />;
   if (sub === "again") return <Again {...props} />;
-  if (sub === "test") return <Retest {...props} />;
+  if (sub === "test") return <Retest page="change" state={place.state} base={place.report} from={revisionId} back={changePath(place, revisionId)} />;
   return sub === "done" ? <Done {...props} /> : <Result {...props} />;
 }
 
@@ -226,55 +224,4 @@ function Again({ place, revision }: Props) {
     </ProjectFrame>
   );
   return <PlanJobGate place={place}>{(job) => <AgainForm place={place} job={job} revision={{ id: revision.revisionId, number: revision.revisionNumber }} sourceId={revision.sourceId} needsReason back={back} />}</PlanJobGate>;
-}
-
-// ---- 用修改版重新測試 ----
-
-const TESTABLE = { ready: <Tag tone="ok" icon="check">沒發現限制</Tag>, limited: <Tag tone="warn" icon="warning">有限制</Tag>, cannot_run: <Tag tone="bad" icon="cross">不能測</Tag> };
-function Retest({ place, revision }: Props) {
-  const { data: check, error, reload } = useApi(`test:${revision.revisionId}`, (signal) => checkRevisionTest(revision.revisionId, signal)), { busy, error: failed, run } = useAction();
-  const { projectId, state } = place, back = changePath(place, revision.revisionId), active = activeRun(state.facts!.runs), name = `修改版第 ${revision.revisionNumber} 版`;
-  const start = () => void run(async () => {
-    const { run: next } = await createRun({ target: { kind: "revision", revisionId: revision.revisionId }, projectId, personaSetVersion: check!.personaSetVersion, taskSpecVersion: check!.taskSpecVersion, limits: null, baseRunId: check!.baseRunId });
-    navigate(pathTo({ page: "run", projectId, runId: next.runId }));
-  });
-  const aside = !check ? <QuietCard title="正在確認能不能測"><p>由程式檢查，不會使用 Claude。</p></QuietCard>
-    : !check.canStart ? <DecisionCard title="換一種方式？" actions={<LinkButton primary to={back}>回對照頁</LinkButton>}><p>目前還沒有使用 Claude，也沒有建立新的一輪。</p></DecisionCard>
-    : active ? <DecisionCard title="先處理執行中的測試" actions={<><LinkButton to={back}>取消</LinkButton><LinkButton primary to={pathTo({ page: "run", projectId, runId: active.runId })}>查看執行中的測試</LinkButton></>}><p>一次只能跑一輪。</p></DecisionCard>
-    : <DecisionCard title="用修改版開始新的一輪？" actions={<><LinkButton to={back}>取消</LinkButton><Button primary busy={busy} onClick={start}>開始測試</Button></>}>
-        <ul><li>會送到 Claude API：專案簡介、人設、任務、測試畫面截圖與畫面上的文字。</li><li>測試與跑完後的分析都會使用 Claude。{COST}</li><li>共 {PEOPLE * check.tasks.length} 次，可隨時停止。</li></ul>
-      </DecisionCard>;
-  const key = failed?.code === "api_key_missing";
-  return (
-    <ProjectFrame page="change" state={state} aside={aside}>
-      <PageHead title="重新測試" tag={<Tag tone="outline">{name}</Tag>} sub="另開新的一輪，舊報告會保留" />
-      {error && <Failed title="無法確認能不能測" error={error} onRetry={reload} />}
-      {key && <NoKeyNotice>開始測試需要金鑰。修改版不受影響。</NoKeyNotice>}
-      {failed && !key && <Notice tone="warn" title={isUncertain(failed) ? "沒有收到結果，不確定是否已開始測試" : "沒有開始測試"} live="alert"><p>{failed.message}{isUncertain(failed) && "恢復後請先到專案總覽查看有沒有新的一輪，不要直接再按一次。"}</p></Notice>}
-      {check && !check.canStart && <Notice tone="bad" title="這個修改版無法照原任務測試"><p>{PEOPLE} 位人設要做相同的任務，所以只要有一個任務找不到起始頁，或所有任務都無法執行，就不能開始。</p></Notice>}
-      <Card title="每個任務能不能在預覽裡測">
-        {!check ? !error && <Loading label="檢查各任務" /> : <>
-          <table className="history">
-            <thead><tr><th scope="col">任務</th><th scope="col">從哪一頁開始</th><th scope="col">檢查結果</th></tr></thead>
-            <tbody>{check.tasks.map((t, i) => <tr key={t.taskId}><td>{i + 1}. {t.name}</td><td>{t.startPagePath ?? t.startUrl}</td><td>{TESTABLE[t.status]}{t.previewLimits.map((code) => <small key={code}>{limitLabel(code)}</small>)}</td></tr>)}</tbody>
-          </table>
-          <p className="footnote">由程式檢查，沒有使用 Claude。沒有列出限制，不代表一定能正常運作。</p>
-        </>}
-      </Card>
-      {check && !check.canStart && <Card title="可以怎麼做"><ul className="bullets"><li>自行把修改版放到測試站，再用那個網址測試。改網址後，人設與任務都要重新確認。</li><li>不重新測試，直接到此結束。修改版仍可下載。</li></ul></Card>}
-      {check?.canStart && <>
-        <Notice tone="warn" title="預覽和正式網站不完全相同"><p>不能登入；連到外部服務的功能可能失敗。因此沒完成的項目會標示「需人工複核」，不會直接當成介面問題。</p></Notice>
-        <Card title="這一輪的設定">
-          <dl className="facts">
-            <div><dt>沿用哪一輪</dt><dd>{formatTime(place.report.run.createdAt)} 的測試</dd></div>
-            <div><dt>人設</dt><dd>第 {check.personaSetVersion} 版・{PEOPLE} 位，內容不變</dd></div>
-            <div><dt>任務</dt><dd>第 {check.taskSpecVersion} 版・{check.tasks.length} 個，成功條件不變</dd></div>
-            <div><dt>測試位置</dt><dd>由本工具提供的本機預覽，不能自行指定網址</dd></div>
-            <div><dt>正式網站</dt><dd>這一輪不會連過去，避免測到舊版</dd></div>
-            <div><dt>測試環境</dt><dd>全新的瀏覽器；不會告訴 AI 上次的結果或改了什麼</dd></div>
-          </dl>
-        </Card>
-      </>}
-    </ProjectFrame>
-  );
 }

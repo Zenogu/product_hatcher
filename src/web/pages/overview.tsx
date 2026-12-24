@@ -50,8 +50,10 @@ export function OverviewPage({ projectId }: { projectId: string }) {
 function NextStep({ state, facts }: { state: ProjectState; facts: LoadedFacts }) {
   const working = { access: state.jobs.access?.state === "running", personas: state.jobs.personas?.state === "running", tasks: state.jobs.tasks?.state === "running" };
   const { text, page } = projectStatus(facts, working);
-  if (page === "run") return <QuietCard title="有一輪測試正在執行"><p>查看進度的頁面尚未開放。</p></QuietCard>;
+  if (page === "run") return <DecisionCard title="有一輪測試正在執行" actions={<LinkButton primary to={pathTo({ page, projectId: state.projectId })}>看進度</LinkButton>}><p>可以查看進度，也可以隨時停止。</p></DecisionCard>;
   if (Object.values(working).some(Boolean)) return <QuietCard title={text}><p>完成後會保存在這個專案。</p></QuietCard>;
+  const last = page === "tasks" && facts.tasks?.taskSpecification.status === "confirmed" && facts.runs.filter((r) => r.completeness !== null).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+  if (last) return <DecisionCard title="要再測一次嗎？" actions={<LinkButton primary to={pathTo({ page: "report", projectId: state.projectId, runId: last.runId, part: "retest" })}>準備重新測試</LinkButton>}><p>另開新的一輪，舊報告會保留。開始前會先讓你選要測什麼。</p></DecisionCard>;
   const label = { site: "前往網址與簡介", personas: "前往受測人設", tasks: "前往測試任務" }[page as "site" | "personas" | "tasks"];
   return <DecisionCard title={text} actions={<LinkButton primary to={pathTo({ page, projectId: state.projectId })}>{label}</LinkButton>}><p>從這裡繼續下一步。</p></DecisionCard>;
 }
@@ -65,7 +67,7 @@ const COUNTS = { completed: "完成", not_completed: "未完成", blocked_precon
 const History = ({ runs }: { runs: readonly RunSummary[] }) => (
   <>
     <table className="history">
-      <thead><tr><th scope="col">時間與測試對象</th><th scope="col">狀態</th><th scope="col">各項結果</th><th scope="col">問題</th></tr></thead>
+      <thead><tr><th scope="col">時間與測試對象</th><th scope="col">狀態</th><th scope="col">各項結果</th><th scope="col">問題</th><th scope="col"><span className="sr-only">查看</span></th></tr></thead>
       <tbody>
         {runs.map((run) => (
           <tr key={run.runId}>
@@ -74,11 +76,14 @@ const History = ({ runs }: { runs: readonly RunSummary[] }) => (
             <td>{(Object.keys(COUNTS) as (keyof typeof COUNTS)[]).filter((key) => run.counts[key] > 0).map((key) => `${COUNTS[key]} ${run.counts[key]}`).join("・")}
               {run.needsReviewCount > 0 && <small>其中 {run.needsReviewCount} 項需人工複核</small>}</td>
             <td>{run.issueCount === null ? "尚未分析" : `${run.issueCount} 個`}</td>
+            <td>{run.completeness === null
+              ? <LinkButton small to={pathTo({ page: "run", projectId: run.projectId, runId: run.runId })}>看進度<span className="sr-only">：{formatTime(run.createdAt)}</span></LinkButton>
+              : <LinkButton small to={pathTo({ page: "report", projectId: run.projectId, runId: run.runId })}>看報告<span className="sr-only">：{formatTime(run.createdAt)}</span></LinkButton>}</td>
           </tr>
         ))}
       </tbody>
     </table>
-    <p className="footnote">「已跑完」只表示所有項目都跑過，不代表任務都成功。查看報告的頁面尚未開放。</p>
+    <p className="footnote">「已跑完」只表示所有項目都跑過，不代表任務都成功。</p>
   </>
 );
 

@@ -18,6 +18,7 @@ import { Tag } from "../components/tag.tsx";
 import { hasNavigated } from "../navigation.ts";
 import { pathTo } from "../routes.ts";
 import { analyzeRun, downloadReport, evidenceUrl, getReport } from "./change-api.ts";
+import { Retest } from "./retest.tsx";
 import "./change.css";
 
 const ANALYSIS_POLL = 2000;
@@ -33,10 +34,10 @@ export function ReportPage({ projectId, runId, part }: { projectId: string; runI
       <Card title="報告"><Empty title="還沒有報告" action={<LinkButton to={pathTo({ page: "overview", projectId })}>回專案總覽</LinkButton>}>至少一輪測試結束後，才會有報告。</Empty></Card>
     </ProjectFrame>
   );
-  return <RunReport key={id} state={state} runId={id} exporting={part === "export"} />;
+  return <RunReport key={id} state={state} runId={id} part={part} />;
 }
 
-function RunReport({ state, runId, exporting }: { state: ProjectState; runId: string; exporting: boolean }) {
+function RunReport({ state, runId, part }: { state: ProjectState; runId: string; part: string | undefined }) {
   const { projectId } = state, { data, error, loading, reload, setData } = useApi(`report:${runId}`, (signal) => getReport(runId, signal));
   const running = data?.analysis.status === "running";
   // 分析在後端進行，這裡只查詢狀態；讀取失敗也會繼續查，恢復連線後自動更新。
@@ -46,7 +47,7 @@ function RunReport({ state, runId, exporting }: { state: ProjectState; runId: st
     return () => clearTimeout(timer);
   }, [running, loading]);
 
-  const title = exporting ? "匯出報告" : "測試報告";
+  const title = part === "export" ? "匯出報告" : part === "retest" ? "重新測試" : "測試報告";
   if (!data || data.run.projectId !== projectId) return (
     <ProjectFrame page="report" state={state}>
       <PageHead title={title} />
@@ -55,7 +56,8 @@ function RunReport({ state, runId, exporting }: { state: ProjectState; runId: st
         : error ? <Failed title="讀不到這份報告" error={error} onRetry={reload} /> : <Card title="讀取中"><Loading label="讀取報告" /></Card>}
     </ProjectFrame>
   );
-  return exporting ? <ExportView state={state} data={data} /> : <ReportView state={state} data={data} error={error} reload={reload} onAnalysis={(analysis) => { setData({ ...data, analysis }); state.reload(); }} />;
+  if (part === "retest") return <Retest page="report" state={state} base={data} back={pathTo({ page: "overview", projectId })} />;
+  return part === "export" ? <ExportView state={state} data={data} /> : <ReportView state={state} data={data} error={error} reload={reload} onAnalysis={(analysis) => { setData({ ...data, analysis }); state.reload(); }} />;
 }
 
 type ViewProps = { state: ProjectState; data: RunExport; error: ApiFailure | null; reload: () => void; onAnalysis: (analysis: RunExport["analysis"]) => void };
