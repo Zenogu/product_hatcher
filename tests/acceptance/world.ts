@@ -115,7 +115,7 @@ export async function startClaude({ plays, easy = EASY }: { plays: Play[]; easy?
     request.setEncoding("utf8"); // 中文字可能被切在兩個封包之間，要由串流統一解碼。
     for await (const chunk of request) raw += chunk;
     const fail = (status: number, type: string) => { response.writeHead(status, { "content-type": "application/json", "request-id": "req_fake" }).end(JSON.stringify({ type: "error", error: { type, message: "x" }, request_id: "req_fake" })); };
-    if (state.mode === "rejected" || request.headers["x-api-key"] !== KEY) return fail(401, "authentication_error");
+    if (state.mode === "rejected" || request.headers.authorization !== `Bearer ${KEY}`) return fail(401, "authentication_error");
     if (request.method === "GET") return void response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ type: "model", id: "claude-opus-5-6", display_name: "fake", created_at: "2026-01-01T00:00:00Z" }));
     if (state.mode === "quota") return fail(402, "billing_error");
     try {
