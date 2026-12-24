@@ -39,3 +39,27 @@ export function projectFlow({ project, personas, tasks, runs }: ProjectFacts, ru
     done: pick({ site: reachable, personas: personasConfirmed, tasks: tasksConfirmed, run: ended, report: analyzed.length > 0 }),
   };
 }
+
+type Working = { access: boolean; personas: boolean; tasks: boolean };
+const ACCESS_STATUS = {
+  unreachable: "網址打不開", login_required: "起始頁需要登入", access_denied: "網站拒絕存取", human_verification_required: "網站要求真人驗證",
+} as const;
+const ACTIVE: readonly RunSummary["status"][] = ["pending", "running", "stopping"];
+export const activeRun = (runs: readonly RunSummary[]) => runs.find((run) => ACTIVE.includes(run.status)) ?? null;
+
+/** 專案名稱下的一句狀態，以及總覽要帶使用者去的頁面。 */
+export function projectStatus({ project, personas, tasks, runs }: ProjectFacts, working: Working): { text: string; page: ProjectPage } {
+  const check = project?.accessCheck;
+  if (working.access) return { text: "檢查網址中", page: "site" };
+  if (working.personas) return { text: "產生人設中", page: "personas" };
+  if (working.tasks) return { text: "產生任務中", page: "tasks" };
+  if (activeRun(runs)) return { text: "測試中", page: "run" };
+  if (!check) return { text: "等你檢查網址", page: "site" };
+  if (check.status !== "reachable") return { text: ACCESS_STATUS[check.status], page: "site" };
+  if (!personas) return { text: "等你產生人設", page: "site" };
+  if (personas.personaSet.status !== "confirmed") return { text: "等你確認人設", page: "personas" };
+  if (!tasks) return { text: "等你產生任務", page: "tasks" };
+  if (tasks.taskSpecification.status === "needs_review") return { text: "任務需重新確認", page: "tasks" };
+  if (tasks.taskSpecification.status !== "confirmed") return { text: "等你確認任務", page: "tasks" };
+  return { text: "人設與任務已確認", page: "tasks" };
+}

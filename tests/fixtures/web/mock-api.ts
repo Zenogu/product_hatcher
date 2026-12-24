@@ -2,7 +2,7 @@
 import type { Page, Route } from "@playwright/test";
 import { checked, commonErrors, findEndpoint } from "./contract.ts";
 
-type Reply = { status: number; body?: unknown };
+type Reply = { status: number; body?: unknown; /** 圖片端點 */ png?: Buffer };
 /** 鍵是 endpoints.v1.json 的 id。回傳 "offline" 表示後端沒有啟動。 */
 export type Handlers = Record<string, (body: never) => Reply | "offline" | Promise<Reply | "offline">>;
 
@@ -23,6 +23,10 @@ export async function mockApi(page: Page, handlers: Handlers) {
 
     const reply = await handler(body as never);
     if (reply === "offline") return route.abort("connectionrefused");
+    if (reply.png) {
+      if (endpoint.response !== "binary") problems.push(`${endpoint.id} 不是圖片端點`);
+      return route.fulfill({ status: 200, contentType: "image/png", body: reply.png });
+    }
     if (reply.status >= 400) {
       const { error } = checked<{ error: { code: string } }>("error.schema.json", reply.body);
       // not_found 也代表端點還沒有實作，任何路徑都可能發生。
