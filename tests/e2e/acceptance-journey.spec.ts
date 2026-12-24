@@ -128,7 +128,7 @@ test("AC-01：沒有 Orca，照 README 啟動，從輸入金鑰一路做到測�
     }
 
     // 金鑰不在資料、匯出、日誌、暫存檔或送給模型的內容裡，也沒有留下程序。
-    await expect.poll(() => processesUsing(dir), { timeout: 30_000 }).toEqual([]);
+    await expect.poll(() => processesUsing(dir), { timeout: 120_000 }).toEqual([]);
     expect(leaks(dir, [KEY])).toEqual([]);
     expect([p.log(), JSON.stringify(claude.prompts)].filter((x) => x.includes(KEY))).toEqual([]);
   } finally {

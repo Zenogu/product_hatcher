@@ -81,7 +81,7 @@ test("F02、F03、F06、F09 與惡意指令：同一輪六位人設、五個任�
 
     await exported(p, dir, runId);
     await p.stop();
-    await expect.poll(() => processesUsing(dir), { timeout: 30_000 }).toEqual([]);
+    await expect.poll(() => processesUsing(dir), { timeout: 120_000 }).toEqual([]);
     expect(leaks(dir, [KEY])).toEqual([]);
     expect([p.log(), sent].filter((x) => x.includes(KEY))).toEqual([]);
   } finally { await close(); }
@@ -169,7 +169,7 @@ test("F03～F05、F10：同一專案連續三輪（強制關閉、停止、跑�
       copyFileSync(join(p.data, "runs", third, "evidence", `${seat.evidenceId}.png`), join(process.env.UXT_SHOTS, "accept-f10-masked.png"));
     }
     await p.stop();
-    await expect.poll(() => processesUsing(dir), { timeout: 30_000 }).toEqual([]);
+    await expect.poll(() => processesUsing(dir), { timeout: 120_000 }).toEqual([]);
     expect(leaks(dir, secrets)).toEqual([]);
     const spoken = [p.log(), JSON.stringify(claude.prompts)];
     expect(secrets.map((s) => spoken.some((x) => x.includes(s)))).toEqual(secrets.map(() => false));

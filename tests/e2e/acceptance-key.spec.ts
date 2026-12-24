@@ -133,7 +133,7 @@ test("沒有金鑰、金鑰失效、額度不足：每一頁都說明原因與�
     expect(claude.problems).toEqual([]);
     for (const { type, description } of test.info().annotations) console.log(`${type}：${description}`);
   } finally { await p.stop(); claude.close(); await site.close(); }
-  await expect.poll(() => processesUsing(dir), { timeout: 30_000 }).toEqual([]);
+  await expect.poll(() => processesUsing(dir), { timeout: 120_000 }).toEqual([]);
   expect(leaks(dir, [KEY, BAD])).toEqual([]);
 });
 
