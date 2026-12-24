@@ -95,6 +95,6 @@ Remove-Item Env:UXT_ALLOW_PAID, Env:UXT_MAX_USD
 npx vitest run --config tests/live/fake/vitest.config.ts
 ```
 
-使用真正的 Chromium、示範站與本機假 Claude，涵蓋完整流程、費用計算、超過上限、各種失敗與中止。**`npm run check` 目前不包含這一組**，改動 `tests/live/` 後要另外執行。
+使用真正的 Chromium、示範站與本機假 Claude，涵蓋完整流程、費用計算、超過上限、各種失敗與中止。`npm run check` 也會執行這一組。
 
 單價改變時，修改 `tests/live/pricing.ts` 的 `PRICES` 與查閱日期，以及本頁。
