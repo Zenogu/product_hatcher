@@ -16,7 +16,7 @@ const dialog = (page: Page) => page.getByRole("dialog");
 async function open(page: Page, { settings = SETTINGS.none, accounts = [] as Credential[], path = "/settings", ...handlers }: { settings?: Settings; accounts?: Credential[]; path?: string } & { handlers?: Handlers } = {}) {
   const state = { settings, accounts };
   const api = await mockApi(page, {
-    getSettings: () => ok(state.settings), listCredentials: () => ok({ items: state.accounts }),
+    getSettings: () => ok(state.settings), listCredentials: () => ok({ items: state.accounts }), listProjects: () => ok({ items: [] }),
     setApiKey: () => ok((state.settings = SETTINGS.saved)), deleteApiKey: () => ok((state.settings = SETTINGS.none)),
     createCredential: ({ label }: { label: string }) => { const made = { credentialRef: `cred_${state.accounts.length + 1}`, label }; state.accounts = [...state.accounts, made]; return ok(made, 201); },
     deleteCredential: () => { state.accounts = state.accounts.slice(1); return ok(undefined, 204); },
