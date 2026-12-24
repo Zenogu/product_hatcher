@@ -52,6 +52,8 @@ function NextStep({ state, facts }: { state: ProjectState; facts: LoadedFacts })
   const { text, page } = projectStatus(facts, working);
   if (page === "run") return <DecisionCard title="有一輪測試正在執行" actions={<LinkButton primary to={pathTo({ page, projectId: state.projectId })}>看進度</LinkButton>}><p>可以查看進度，也可以隨時停止。</p></DecisionCard>;
   if (Object.values(working).some(Boolean)) return <QuietCard title={text}><p>完成後會保存在這個專案。</p></QuietCard>;
+  const last = page === "tasks" && facts.tasks?.taskSpecification.status === "confirmed" && facts.runs.filter((r) => r.completeness !== null).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+  if (last) return <DecisionCard title="要再測一次嗎？" actions={<LinkButton primary to={pathTo({ page: "report", projectId: state.projectId, runId: last.runId, part: "retest" })}>準備重新測試</LinkButton>}><p>另開新的一輪，舊報告會保留。開始前會先讓你選要測什麼。</p></DecisionCard>;
   const label = { site: "前往網址與簡介", personas: "前往受測人設", tasks: "前往測試任務" }[page as "site" | "personas" | "tasks"];
   return <DecisionCard title={text} actions={<LinkButton primary to={pathTo({ page, projectId: state.projectId })}>{label}</LinkButton>}><p>從這裡繼續下一步。</p></DecisionCard>;
 }

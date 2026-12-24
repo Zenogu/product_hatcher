@@ -34,7 +34,7 @@ async function open(page: Page, view: RunView, handlers: Handlers = {}, path = R
   events.from(view.lastEventSeq);
   const api = await mockApi(page, {
     getSettings: () => ok(SETTINGS.saved), listCredentials: () => ok({ items: [] }), listProjects: () => ok({ items: [project()] }), getProject: () => ok(project()), getPersonaSet: () => ok(personas({ status: "confirmed" })),
-    getTaskSpec: () => ok(tasks({ status: "confirmed" })), listRuns: () => ok({ items: data.runs }), getRun: () => ok(data.view), getEvidenceImage: () => ({ status: 200, png: PNG }), ...handlers,
+    getTaskSpec: () => ok(tasks({ status: "confirmed" })), listRuns: () => ok({ items: data.runs }), getRun: () => ok(data.view), getEvidenceImage: () => ({ status: 200, png: PNG }), getReport: () => ok(reports.example("run_full")), listChanges: () => ok({ items: [] }), ...handlers,
   });
   await page.goto(path);
   await expect(title(page)).toBeVisible();
@@ -257,9 +257,9 @@ test("斷線：保留最後狀態、不能停止；恢復後繼續", async ({ pa
 });
 
 const ERRORS = [
-  ["quota", "run_failed", "model_quota_exceeded", "請到 Claude 主控台確認額度。", "Claude 額度不足", "回到測試任務"],
+  ["quota", "run_failed", "model_quota_exceeded", "請到 Claude 主控台確認額度。", "Claude 額度不足", "準備重新測試"],
   ["auth", "run_failed", "model_auth_failed", "金鑰無效或沒有權限。", "Claude 金鑰無效", "前往 Claude 設定"],
-  ["site", "run_failed", "site_unreachable", "連續三項都連不上網站。", "網站無法連線", "回到測試任務"],
+  ["site", "run_failed", "site_unreachable", "連續三項都連不上網站。", "網站無法連線", "準備重新測試"],
 ] as const;
 for (const [name, stopReason, code, message, heading, next] of ERRORS) {
   test(`整輪中止：${heading}`, async ({ page }) => {
