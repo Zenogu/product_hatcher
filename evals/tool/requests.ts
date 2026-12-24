@@ -107,7 +107,7 @@ export function issueRecord(c: EvalCase, model: Pick<Model, "modelId" | "prompts
 function withCaseText(request: ModelRequest, prompt: Parameters<typeof renderPrompt>[0], inputs: Record<string, unknown>): ModelRequest {
   const { system, user } = renderPrompt(prompt, inputs, asIs), [first, ...rest] = request.messages;
   const content = typeof first!.content === "string" ? user : first!.content.map((block, i) => (i === 0 && block.type === "text" ? { ...block, text: user } : block));
-  return { ...request, system, messages: [{ ...first!, content }, ...rest] };
+  return { ...request, system, messages: [{ ...first!, content } as Anthropic.MessageParam, ...rest] };
 }
 
 /** 和產品相同：模型先要求觀察，才在工具結果中看到第一個畫面；之後每個操作各有一筆結果。 */
@@ -145,7 +145,7 @@ export async function productJudgeRequest(c: EvalCase, model: Model): Promise<Mo
 function prepCaseRequest(c: EvalCase, model: Model): ModelRequest {
   const promptId = c.prompt as "persona-generation" | "task-specification";
   const request = prepRequest(promptId, model.prompts.get(promptId)!.text, { ...c.input, start_page_observation: fullObservation(c.input.start_page_observation) }, Buffer.alloc(0), asIs);
-  return { ...request, messages: request.messages.map((m) => ({ ...m, content: (m.content as Anthropic.ContentBlockParam[]).filter((b) => b.type !== "image") })) };
+  return { ...request, messages: request.messages.map((m) => ({ ...m, content: (m.content as Anthropic.ContentBlockParam[]).filter((b) => b.type !== "image") }) as Anthropic.MessageParam) };
 }
 
 const CHANGE_DEFAULTS = { previous_changes: [], user_adjustment: null };

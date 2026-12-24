@@ -35,7 +35,7 @@ export function personasOf(ruleCaseId: string): PersonasForTasks {
   return (source.input.strategies as unknown[][]).map((values, i) => ({
     name: `示意人設 ${i + 1}`, goal: "使用這個網站完成自己的事務", productFamiliarity: "medium", operationExperience: "medium", explorationPatience: "medium",
     strategy: Object.fromEntries(catalog.fields.map((f, n) => [f.field, values[n]])),
-  })) as PersonasForTasks;
+  })) as unknown as PersonasForTasks;
 }
 
 function expand(c: EvalCase): EvalCase {
