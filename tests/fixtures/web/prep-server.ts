@@ -8,6 +8,7 @@ import { registerHooks } from "node:module";
 import type { AddressInfo } from "node:net";
 import type { OpenedPage, OpenPage } from "../../../src/server/prep/index.ts";
 import { samplePng } from "./png.ts";
+import * as brain from "./run-brain.ts";
 
 const example = (path: string) => JSON.parse(readFileSync(new URL(`../../../contracts/examples/valid/${path}`, import.meta.url), "utf8"));
 export type Control = {
@@ -15,8 +16,16 @@ export type Control = {
   access: OpenedPage["access"]["status"];
   /** 之後每次呼叫 Claude 的結果；hold 會等到改成別的值才回覆。 */
   claude: "ok" | "invalid" | "quota" | "hold";
+  /** 產生哪一組任務；library 可以在示範站的圖書館真的執行。 */
+  tasks: "example" | "library";
+  /** 執行測試時，從設定起第幾個任務做完第一次操作後停住，直到改成別的值。 */
+  holdAttempt: number | null;
+  /** 是否先不回覆問題分析。 */
+  holdAnalysis: boolean;
 };
-const control: Control = { access: "reachable", claude: "ok" }, seen = { opened: [] as string[], prompts: 0 };
+const control: Control = { access: "reachable", claude: "ok", tasks: "example", holdAttempt: null, holdAnalysis: false };
+/** attempts：從上次設定 holdAttempt 起開始了幾個任務。 */
+const seen = { opened: [] as string[], prompts: 0, attempts: 0, analyses: 0, problems: [] as string[] };
 
 const screenshot = samplePng();
 const openPage: OpenPage = async (url) => {
@@ -46,13 +55,37 @@ const claude = createServer(async (request, response) => {
   let text = "";
   for await (const chunk of request) text += chunk;
   const json = (status: number, body: unknown) => response.writeHead(status, { "content-type": "application/json", "request-id": "req_fake", "retry-after-ms": "2" }).end(JSON.stringify(body));
-  if (request.url === "/control") { Object.assign(control, JSON.parse(text)); return json(200, seen); }
+  if (request.url === "/control") {
+    const change = JSON.parse(text) as Partial<Control>;
+    if (change.holdAttempt) seen.attempts = 0;
+    Object.assign(control, change);
+    return json(200, seen);
+  }
   seen.prompts++;
   while (control.claude === "hold") await new Promise((resolve) => setTimeout(resolve, 20));
   if (control.claude === "quota") return json(402, { type: "error", error: { type: "billing_error", message: "x" }, request_id: "req_fake" });
-  const personas = JSON.stringify(JSON.parse(text).output_config.format.schema).includes("strategySummary");
-  const content = control.claude === "invalid" ? "{" : JSON.stringify(personas ? personaDraft() : taskDraft());
-  return json(200, { id: "msg_1", type: "message", role: "assistant", model: "claude-opus-5-6", content: [{ type: "text", text: content }], stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } });
+  const body = JSON.parse(text), message = (content: object, stop_reason: string) => json(200, { id: "msg_1", type: "message", role: "assistant", model: "claude-opus-5-6", content: [content], stop_reason, stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } });
+  /** 對方已經放棄這個請求時（例如按了停止）不再等。 */
+  const waitWhile = async (test: () => boolean) => { while (test() && !response.destroyed) await new Promise((resolve) => setTimeout(resolve, 20)); };
+  try {
+    if (brain.isDecision(body)) {
+      const turn = brain.turnOf(body), attempt = turn === 1 ? ++seen.attempts : seen.attempts;
+      if (turn === 3) await waitWhile(() => control.holdAttempt === attempt);
+      return message({ type: "tool_use", id: `toolu_${seen.prompts}`, ...brain.decide(body) }, "tool_use");
+    }
+    if (brain.isJudgment(body)) return message({ type: "text", text: JSON.stringify(brain.judge(body)) }, "end_turn");
+    if (brain.isAnalysis(body)) {
+      seen.analyses++;
+      await waitWhile(() => control.holdAnalysis);
+      return message({ type: "text", text: JSON.stringify(brain.analyze(body)) }, "end_turn");
+    }
+  } catch (error) {
+    seen.problems.push(String(error)); // 由測試檢查；劇本對不上畫面時不可默默通過
+    return json(400, { type: "error", error: { type: "invalid_request_error", message: "x" }, request_id: "req_fake" });
+  }
+  const personas = JSON.stringify(body.output_config.format.schema).includes("strategySummary");
+  const content = control.claude === "invalid" ? "{" : JSON.stringify(personas ? personaDraft() : control.tasks === "library" ? brain.libraryTasks() : taskDraft());
+  return message({ type: "text", text: content }, "end_turn");
 }).listen(0, "127.0.0.1");
 await once(claude, "listening");
 const claudeUrl = `http://127.0.0.1:${(claude.address() as AddressInfo).port}`;
@@ -67,5 +100,5 @@ const app = await buildApp({ config: { ...loadConfig(), port, modelBaseUrl: clau
 await app.listen({ host: "127.0.0.1", port });
 
 // 父程序結束或關閉連線時一起結束，不留下程序。
-process.once("disconnect", () => { claude.closeAllConnections(); claude.close(); control.claude = "ok"; void app.close().finally(() => process.exit(0)); });
+process.once("disconnect", () => { claude.closeAllConnections(); claude.close(); Object.assign(control, { claude: "ok", holdAttempt: null, holdAnalysis: false }); void app.close().finally(() => process.exit(0)); });
 process.send!({ url: `http://127.0.0.1:${port}`, control: `${claudeUrl}/control` });
