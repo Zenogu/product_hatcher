@@ -108,6 +108,9 @@ export function createRuns({ port, storage, secrets, model, prep, revisions, ana
   }
   async function prepareRun(request: CreateRunRequest): Promise<RunView> {
     if (closing.signal.aborted) throw new ApiError("internal_error");
+    // 畫面可能已經看到結束，但最後的事件還在寫；等它寫完，不誤報還有測試在執行。
+    const ending = current();
+    if (ending?.ending) await ending.done;
     if (current()) throw new ApiError("run_already_active");
     const { snapshot, comparison, preview } = await setUp({ storage, secrets, model, prep, revisions }, request), runId = `run_${randomUUID()}`;
     const run: Run = {

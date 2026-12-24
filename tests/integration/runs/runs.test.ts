@@ -1,7 +1,7 @@
 // 六位人設 × 三個任務的排程、快照、開始前的檢查與進度事件。瀏覽器與 Claude 都是假的，其餘是真正的後端。
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { createTaskBrowser } from "../../../src/server/browser/index.ts";
-import { example } from "../server/helpers.ts";
+import { example, failure } from "../server/helpers.ts";
 import { gate, normal, ORIGIN, pages, PERSONAS, PROJECT, start, taskSpec, tally, type Turn } from "./helpers.ts";
 
 const launch = vi.hoisted(() => vi.fn<typeof createTaskBrowser>());
@@ -129,6 +129,20 @@ describe("快照與開始前的檢查", () => {
     expect(made.find((m) => m.status === 409)!.code).toBe("run_already_active");
     expect(made.find((m) => m.status === 201)!.body).toMatchObject({ run: { status: "pending" }, progress: { stage: "waiting", counts: { pending: 18 } }, lastEventSeq: 0 });
     expect(t.runFolders()).toHaveLength(1);
+  });
+
+  test("一看到結束就馬上再開始，不會被剛結束的那一輪擋住", async () => {
+    const t = await start(launch, { decide: () => (r) => failure(402, "billing_error")(r, null as never) }), codes: number[] = [];
+    let runId = await t.create();
+    for (let i = 0; i < 15; i++) {
+      while ((await t.get(runId)).run.status !== "failed");
+      const next = await t.call("POST", "/runs", t.request());
+      codes.push(next.status);
+      if (next.status !== 201) break;
+      runId = next.body.run.runId;
+    }
+    expect(codes).toEqual(Array(15).fill(201));
+    await t.ended(runId);
   });
 
   test("重測會建立新的一輪，並列出和上一輪不同的設定", async () => {
