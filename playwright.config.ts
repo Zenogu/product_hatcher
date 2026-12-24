@@ -25,6 +25,8 @@ export default defineConfig({
   globalSetup: "./scripts/browser-turn.mjs",
   globalTeardown: "./tests/e2e/global-teardown.ts",
   forbidOnly: true,
+  // 每次存檔都等資料真的寫入磁碟；電腦忙碌時實測會超過預設的 5 秒。
+  expect: { timeout: 15_000 },
   reporter: "list",
   use: { baseURL, channel: "chromium", viewport: { width: 1280, height: 800 }, locale: "zh-TW", timezoneId: "Asia/Taipei" },
   webServer: {

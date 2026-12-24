@@ -1,19 +1,18 @@
 // 0003「留待實測」T22 的兩項：自製靜態網站的網址對應，以及預覽中各種請求實際連到哪裡。真正的預覽伺服器與瀏覽器，不連外部網站。
 import { join } from "node:path";
-import { afterAll, expect, onTestFinished, test, vi } from "vitest";
+import { afterAll, expect, onTestFinished, test } from "vitest";
 import { createTaskBrowser, openPreviewPage } from "../../../../src/server/browser/index.ts";
 import { comparePages, previewLimits } from "../../../../src/server/revision/compare.ts";
 import { absoluteLinks } from "../../../../src/server/revision/inspect.ts";
 import { createPreview } from "../../../../src/server/revision/preview.ts";
 import { scan } from "../../../../src/server/revision/scan.ts";
 import { effectiveOrigins, previewPage, PREVIEW_ORIGIN } from "../../../../src/shared/derive.ts";
-import { ownBrowsers, serve } from "../../browser/support.ts";
+import { noBrowsersLeft, serve } from "../../browser/support.ts";
 import { tempDir } from "../../server/helpers.ts";
 import { writeSite } from "../helpers.ts";
 
 const LONG = { timeout: 240_000 };
-// 程序被結束後，Windows 可能還會列出一小段時間。
-afterAll(async () => { await vi.waitFor(async () => expect(await ownBrowsers(), "殘留的 Chromium 程序").toEqual([]), { timeout: 20_000, interval: 500 }); }, 120_000);
+afterAll(noBrowsersLeft, 120_000);
 
 const page = (body: string, head = "") => `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>測試站</title><link rel="icon" href="data:,">${head}</head><body>${body}</body></html>`;
 async function preview(files: Record<string, string>) {

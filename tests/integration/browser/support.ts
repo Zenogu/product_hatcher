@@ -5,7 +5,7 @@ import { createServer, type RequestListener } from "node:http";
 import type { AddressInfo, Socket } from "node:net";
 import { promisify } from "node:util";
 import { inflateSync } from "node:zlib";
-import { onTestFinished } from "vitest";
+import { expect, onTestFinished, vi } from "vitest";
 
 export async function serve(handler: RequestListener, host = "127.0.0.1") {
   const server = createServer(handler), sockets = new Set<Socket>();
@@ -59,6 +59,8 @@ export async function ownBrowsers(): Promise<{ pid: number; type: string }[]> {
   for (let size = 0; size !== mine.size;) { size = mine.size; for (const p of all) if (mine.has(p.parent)) mine.add(p.pid); }
   return all.filter((p) => mine.has(p.pid) && p.name === "chrome.exe" && alive(p.pid)).map(({ pid, type }) => ({ pid, type }));
 }
+/** 關閉後，漏掉的子程序會因為主程序不在而自己結束；電腦忙碌時實測超過 20 秒，所以多等一會。一直留著才算失敗。 */
+export const noBrowsersLeft = () => vi.waitFor(async () => expect(await ownBrowsers(), "殘留的 Chromium 程序").toEqual([]), { timeout: 90_000, interval: 1000 });
 export const alive = (pid: number) => { try { process.kill(pid, 0); return true; } catch { return false; } };
 
 const { browserTurn }: { browserTurn: (kind: string) => Promise<() => void | Promise<void>> } = await import(new URL("../../../scripts/browser-turn.mjs", import.meta.url).href);

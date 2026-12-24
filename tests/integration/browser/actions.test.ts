@@ -1,7 +1,7 @@
 // 每種操作的送出方式、結果與界線。測試頁會把真正收到的事件回報給伺服器，不只看執行器自己的紀錄。
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { createTaskBrowser, type TaskBrowser } from "../../../src/server/browser/index.ts";
-import { ownBrowsers, serve } from "./support.ts";
+import { noBrowsersLeft, serve } from "./support.ts";
 import { audit, begin, LIMITS, shownToModel, type Setup, type Task } from "./task-support.ts";
 
 const at = (x: number, y: number, w = 200, h = 40) => `position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;`;
@@ -44,8 +44,8 @@ beforeAll(async () => {
 afterAll(async () => {
   await browser?.close();
   await Promise.all([site?.close(), other?.close()]);
-  expect(await ownBrowsers(), "殘留的 Chromium 程序").toEqual([]);
-}, 60_000);
+  await noBrowsersLeft();
+}, 120_000);
 const open = (path: string, more: Partial<Setup> = {}): Promise<Task> => { hits = []; outside = []; return begin(browser, { startUrl: site.origin + path, ...more }); };
 const check = (task: Task) => { audit(expect, task); expect(shownToModel(task)).not.toContain(site.origin); };
 const point = (x: number, y: number) => ({ elementId: null, x, y, clickCount: 1 });

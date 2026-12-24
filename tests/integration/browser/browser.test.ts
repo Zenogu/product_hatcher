@@ -1,10 +1,10 @@
 // 真正的 Chromium。各測試互不相依、同時執行，但同時最多兩個瀏覽器。
-import { afterAll, beforeAll, describe, expect as globalExpect, test, type ExpectStatic } from "vitest";
+import { afterAll, beforeAll, describe, test, type ExpectStatic } from "vitest";
 import { createSession, openAndObserve, type OpenResult, type SessionOptions } from "../../../src/server/browser/index.ts";
 import type { ModelObservation } from "../../../src/shared/generated/observation.schema.d.ts";
 import { validator } from "../../../src/shared/contracts.ts";
 import { PAGES } from "./pages.ts";
-import { alive, colorBox, decodePng, limiter, ownBrowsers, serve } from "./support.ts";
+import { alive, colorBox, decodePng, limiter, noBrowsersLeft, ownBrowsers, serve } from "./support.ts";
 
 const slots = limiter(2), RED: [number, number, number] = [255, 0, 0];
 const valid = validator<ModelObservation>("observation.schema.json"), validProject = validator("project.schema.json#/properties/accessCheck");
@@ -30,10 +30,9 @@ beforeAll(async () => {
   });
 });
 afterAll(async () => {
-  const left = await ownBrowsers();
   await Promise.all([site.close(), forbidden.close()]);
-  globalExpect(left, "殘留的 Chromium 程序").toEqual([]);
-}, 30_000);
+  await noBrowsersLeft();
+}, 120_000);
 
 const visit = (path: string, options: SessionOptions = {}): Promise<OpenResult> => slots(1, () => openAndObserve(path.startsWith("http") ? path : site.origin + path, options));
 /** 互不影響的頁面共用一個工作階段，省下重複啟動瀏覽器的時間。 */

@@ -7,7 +7,7 @@ import { afterAll, expect, onTestFinished, test, vi } from "vitest";
 import { startDemoSite, type DemoSiteOptions } from "../../../demo-site/server.ts";
 import type { createTaskBrowser } from "../../../src/server/browser/index.ts";
 import { scan } from "../../../src/server/revision/scan.ts";
-import { ownBrowsers, previewPortsTurn, serve } from "../browser/support.ts";
+import { noBrowsersLeft, previewPortsTurn, serve } from "../browser/support.ts";
 import { revisedCopy, scenarioDir } from "../demo-site/walk.ts";
 import { example } from "../server/helpers.ts";
 import { click, done, look, start as startWorld, statuses, tally, type Reply, type StartOptions, type TaskChange, type Turn } from "./helpers.ts";
@@ -16,7 +16,7 @@ const { createTaskBrowser: real } = await import("../../../src/server/browser/in
 const start = (options: StartOptions) => startWorld(vi.fn<typeof createTaskBrowser>(), { open: real, ...options });
 const LONG = 240_000; // 電腦忙碌時才會用到，條件成立就立刻繼續
 async function demo(options?: DemoSiteOptions) { const site = await startDemoSite(options); onTestFinished(() => site.close()); return site; }
-afterAll(async () => { expect(await ownBrowsers(), "殘留的 Chromium 程序").toEqual([]); }, 120_000);
+afterAll(noBrowsersLeft, 120_000);
 
 const shows = (expected: string, i: number): Pick<TaskChange, "successCriteria"> => ({ successCriteria: [{ criterionId: `crt_${i}`, description: `看到「${expected}」`, check: "visible_text", expected }] as never });
 /** 第一個任務要操作；後兩個沿用同一個瀏覽器，只看首頁。 */

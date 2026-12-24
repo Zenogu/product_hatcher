@@ -1,10 +1,10 @@
 // 用真的 Chromium 與示範站跑完整的任務迴圈；模型是照已知步驟回答的假伺服器。一次跑一個情境。
-import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import { loadExpected, type Case, type Step } from "../../../demo-site/expected/index.ts";
 import { DEMO_ACCOUNTS, startDemoSite, type DemoSite } from "../../../demo-site/server.ts";
 import { createTaskBrowser, type TaskBrowser, type ToolCall } from "../../../src/server/browser/index.ts";
 import { quoteFound } from "../../../src/shared/derive.ts";
-import { limiter, ownBrowsers } from "../browser/support.ts";
+import { limiter, noBrowsersLeft, ownBrowsers } from "../browser/support.ts";
 import { claude, evidenceIn, finish, look, metBy, notMet, onlyAppends, verdict, world, type Brain, type Judge, type View } from "./support.ts";
 
 let site: DemoSite;
@@ -26,7 +26,7 @@ afterAll(async () => {
   await Promise.all(closing);
   await site?.close();
   // 子程序可能比主程序晚一點結束；最後仍必須一個都不剩。
-  await vi.waitFor(async () => expect(await ownBrowsers(), "殘留的 Chromium 程序").toEqual([]), { timeout: 20_000, interval: 500 });
+  await noBrowsersLeft();
 }, 120_000);
 
 const sees = (view: View, text: string) => quoteFound(text, [{ visibleText: view.observation.visibleText }]);
