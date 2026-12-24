@@ -116,7 +116,9 @@ test("目標檢查：蓋住、停用、不存在、不能輸入都不送出，�
   expect(Math.abs(p.x - x!) <= 1 && Math.abs(p.y - y!) <= 1).toBe(true);
   // 用座標點到同一個按鈕，算同一動作。
   expect((await t.tool("click", point(310, 30))).action).toMatchObject({ target: { label: "正常" }, noProgressStreak: 2 });
-  expect((await t.tool("click", point(900, 600))).action).toMatchObject({ target: null, progressResult: "no_progress" });
+  // 第一次點空白處會讓按鈕的焦點框消失（只有像素改變），第二次才完全沒變。
+  expect((await t.tool("click", point(900, 600))).action).toMatchObject({ target: null, progressResult: "indeterminate" });
+  expect((await t.tool("click", point(900, 600))).action).toMatchObject({ target: null, progressResult: "no_progress", noProgressStreak: 1 });
   expect((await t.click("連點", { clickCount: 2 })).toolResult.observation!.visibleText).toContain("兩下");
   expect(received("dblclick")).toHaveLength(1);
   expect((await t.tool("hover", { elementId: null, x: 350, y: 160 })).toolResult.observation!.visibleText).toContain("提示內容");
@@ -200,10 +202,11 @@ test("捲動：整頁、內層容器、到底之後沒有進展", { timeout: 60_
 });
 
 test("自己會變的畫面：時鐘與動畫不妨礙操作，也不算進展", { timeout: 120_000 }, async () => {
-  for (const [path, allowed] of [["/spin", 0], ["/ticker", 0], ["/clock", 2]] as const) {
+  for (const [path, allowed, times] of [["/spin", 0, 3], ["/ticker", 0, 3], ["/clock", 2, 5]] as const) {
     const t = await open(path), results: string[] = [];
     await t.waitAndObserve();
-    for (let i = 0; i < 4; i++) results.push((await t.click("沒反應")).action.progressResult);
+    // 模型每次思考至少要幾秒；時鐘在這段時間改變，才認得出是自己在動。
+    for (let i = 0; i < times; i++) { await new Promise((resolve) => setTimeout(resolve, 1200)); results.push((await t.click("沒反應")).action.progressResult); }
     console.log(path, results.join(" "), "雜訊區數", t.log.evidence.map((e) => e.evidence.noiseRegionCount).join(","), "穩定", t.actions().map((a) => a.settled).join(","));
     expect(t.actions().filter((a) => !a.dispatched).length, path).toBeLessThanOrEqual(allowed);
     expect(results.at(-1), path).toBe("no_progress");

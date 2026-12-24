@@ -281,7 +281,8 @@ export async function createTaskBrowser({ signal, blockedPorts, previewPort, lim
         if (stopped() || focus.prefix !== where.prefix || !focus.chain.some((l) => l.at === where.at)) throw new Refused("target_not_editable");
         await keyboard.press(params.clearFirst ? "ControlOrMeta+a" : "Control+End");
         if (params.clearFirst) await keyboard.press("Backspace");
-        if (text.length > TYPE_LIMIT) return keyboard.insertText(text);
+        // 帳號密碼一次填入：逐字輸入時網頁可能中途移走焦點，後半段會跑到別的欄位。
+        if (params.sensitive || text.length > TYPE_LIMIT) return keyboard.insertText(text);
         // 換行用貼入的方式，不會變成按 Enter 送出表單。
         for (const char of text) { if (stopped()) return; await (/[\r\n]/.test(char) ? keyboard.insertText(char) : keyboard.type(char)); }
       } };
@@ -313,16 +314,17 @@ export async function createTaskBrowser({ signal, blockedPorts, previewPort, lim
       if (destination === "reload") return () => page.reload(options);
       if (destination === "start_page") return () => page.goto(scope.startUrl, options);
       const { currentIndex, entries } = await step("history", (await tab.cdp).send("Page.getNavigationHistory")), entry = entries[currentIndex - 1];
-      if (!entry || !/^https?:/.test(entry.url) || !allowed.has(new URL(entry.url).origin)) throw new Refused("navigation_failed", { text: NO_PREVIOUS_PAGE });
+      if (!entry || (tab === firstTab && currentIndex <= firstEntry) || !/^https?:/.test(entry.url) || !allowed.has(new URL(entry.url).origin)) throw new Refused("navigation_failed", { text: NO_PREVIOUS_PAGE });
       return () => page.goBack(options);
     }
 
     /** 整頁換頁還沒收到回應時繼續等，最多到換頁時限；逾時就停止載入。 */
     async function follow(deadline: number): Promise<boolean> {
+      const opening = Date.now() + limits.settleTimeoutMs;
       for (;;) {
         const tab = current();
         if (blocked) tab.leaving = null;
-        if (!tab.leaving || tab.dialog) return true;
+        if (tab.dialog || (!tab.leaving && !(Date.now() < opening && await engine.opening()))) return true;
         if (Date.now() >= deadline) {
           tab.leaving = null;
           await step("stop loading", (await tab.cdp).send("Page.stopLoading"));
@@ -386,7 +388,7 @@ export async function createTaskBrowser({ signal, blockedPorts, previewPort, lim
           fail(error.code, error.rejected ? "rejected" : "failed", error.text);
           if (error.code === "stop_boundary") stopReason = "stop_boundary_reached";
         } else if (error instanceof BrowserError) await crashed(error);
-        else if (current().page.isClosed() || current().leaving) fail("target_not_visible"); // 確認到一半換頁
+        else if (current().page.isClosed() || current().leaving || /context was destroyed|detached|not attached/i.test(String(error))) fail("target_not_visible"); // 確認到一半換頁或頁框重新載入
         else throw error;
       }
 
@@ -468,12 +470,19 @@ export async function createTaskBrowser({ signal, blockedPorts, previewPort, lim
       try { return await work(); } finally { busy = false; }
     }
 
+    // 「上一頁」不可回到前一個任務的頁面。
+    let firstTab: Tab | null = null, firstEntry = 0;
+
     // 起始頁。沿用工作階段時，先關掉前一個任務留下的對話框與其他分頁。
     for (const tab of [...engine.tabs]) { await tab.dialog?.dismiss().catch(() => {}); tab.dialog = null; }
     for (const tab of engine.tabs.slice(0, -1)) await step("close tab", tab.page.close());
     const opened = await film(() => engine.open(scope.startUrl)), first = opened.observation ? engine.last() : null;
     const saved = first && await save(first, "task");
     seen = first;
+    if (first && !first.observation.dialog) {
+      firstTab = first.tab;
+      firstEntry = (await step("history", (await first.tab.cdp).send("Page.getNavigationHistory"))).currentIndex;
+    }
     const outside = blocked > 0 && !opened.observation;
     const access: AccessResult = { ...opened.access, finalUrl: opened.access.finalUrl && safeUrl(opened.access.finalUrl, scope.redact), ...(outside && { status: "unreachable", message: "這個網址會轉到操作範圍以外的網站。" }) };
     return {
