@@ -52,6 +52,10 @@ describe("各種報告狀態", () => {
     expect(text(variants.analysisFailed)).toContain("目前連不上 Claude。");
     expect(text(variants.analysisFailed)).toContain("沒有補寫任何結論");
     expect(text(variants.noIssues)).toContain("這一輪沒有找到有證據支持的問題");
+    const dropped = cases.noIssues();
+    dropped.analysis.message = "AI 另外提出 2 項內容，沒有列出。";
+    expect(text(dropped)).toContain(dropped.analysis.message);
+    expect(text(variants.noIssues)).not.toContain("有些 AI 提出的內容沒有列出");
     for (const v of [variants.analyzing, variants.analysisFailed]) expect(text(v)).not.toContain("沒有找到有證據支持的問題");
     expect(text(variants.partialAnalyzed)).toContain("只依已完成的部分分析");
     expect(text(variants.partialAnalyzed)).toContain("問題清單（1）");
