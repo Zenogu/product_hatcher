@@ -62,4 +62,4 @@
 | N5 回合與重試 | 操作上限 × 2 ＋ 10；空轉第 3 次提醒、第 5 次停止；格式錯誤 3；重試 2。T07 實測 |
 | N6 任務間瀏覽器狀態 | 依 `startConditions.session` |
 | N7 起始條件檢查 | 程式先檢查；其餘列入 `unverified`，由判定步驟看畫面 |
-| N8 提前停止範圍 | 維持最小 2：設 1 會讓任何一次失誤就停止。低於 `switchAfter` 時以 `strategy_limit_conflict` 提醒 |
+| N8 提前停止範圍 | 維持最小 2：設 1 會讓任何一次失誤就停止。低於或等於 `switchAfter` 時以 `strategy_limit_conflict` 提醒 |
