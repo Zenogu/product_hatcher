@@ -21,7 +21,7 @@ function Gallery() {
   const close = () => setOpen(null);
   return (
     <ProjectLayout page="personas" projectId="prj_demo" name="契約測試假資料：很長的專案名稱用來確認換行不會破版" status="等你確認人設" saved="尚未儲存"
-      flow={{ open: new Set(["overview", "site", "personas"]), done: new Set(["site"]) }}
+      flow={{ open: new Set(["overview", "site", "personas", "run"]), done: new Set(["site"]) }}
       aside={<>
         <DecisionCard title="用這 6 位人設？" actions={<><Button>全部重新產生</Button><Button primary onClick={() => setOpen("confirm")}>確認並產生任務</Button></>}>
           <ul><li>確認後，才會依這些人設產生測試任務。</li><li>任務會由 Claude 產生，費用由你的帳號支付。</li></ul>

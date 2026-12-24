@@ -6,12 +6,14 @@ import { checkLayout, watch } from "./helpers.ts";
 
 test.describe.configure({ mode: "parallel" });
 
-const STEP: Record<string, string | null> = { overview: null, site: "網址與簡介", personas: "受測人設", tasks: "測試任務", run: "執行測試", report: "查看報告", change: "修改介面（選用）" };
+const STEP = { run: "執行測試", report: "查看報告", change: "修改介面（選用）" };
 
-for (const [page_, title] of Object.entries(PROJECT_PAGES)) {
+const NOT_OPEN = ["run", "report", "change"] as const;
+for (const page_ of NOT_OPEN) {
+  const title = PROJECT_PAGES[page_];
   test(`直接開啟「${title}」：步驟與選單正確，標示尚未開放`, async ({ page }) => {
     const seen = watch(page), api = await mockApi(page, {});
-    const path = page_ === "overview" ? "/projects/prj_demo" : `/projects/prj_demo/${page_}`;
+    const path = `/projects/prj_demo/${page_}`;
     await page.goto(path);
     for (const again of [false, true]) {
       if (again) await page.reload();
@@ -21,9 +23,9 @@ for (const [page_, title] of Object.entries(PROJECT_PAGES)) {
       await expect(page.getByRole("main")).toContainText("這一頁還在開發中");
       await expect(page.locator(".nav li [aria-current=page]")).toContainText(title);
       await expect(page.locator(".nav li a")).toHaveCount(0);
-      await expect(page.locator(".nav .closed")).toHaveCount(8);
+      await expect(page.locator(".nav .closed")).toHaveCount(7);
       const step = page.locator("[aria-current=step]");
-      if (STEP[page_]) await expect(step).toHaveText(STEP[page_]!); else await expect(step).toHaveCount(0);
+      await expect(step).toHaveText(STEP[page_]);
       await expect(page.locator(".steps .done")).toHaveCount(0); // 沒有資料就不假裝已完成
     }
     await checkLayout(page, `not-open-${page_}`);
@@ -52,7 +54,7 @@ test("不認得的網址有清楚說明，並可回到所有專案", async ({ pa
 test("上一頁、下一頁、重新整理；換頁後焦點移到新標題", async ({ page }) => {
   await mockApi(page, { getSettings: () => ok(SETTINGS.none) });
   const title = page.getByRole("heading", { level: 1 });
-  await page.goto("/projects/prj_demo/tasks");
+  await page.goto("/projects/prj_demo/run");
   await page.getByRole("link", { name: "Claude 設定" }).click();
   await expect(page).toHaveURL("/settings");
   await expect(title).toBeFocused();
@@ -63,14 +65,14 @@ test("上一頁、下一頁、重新整理；換頁後焦點移到新標題", as
   await page.reload();
   await expect(title).toHaveText("連接你的 Claude 帳號");
   await page.goBack();
-  await expect(title).toHaveText("測試任務");
+  await expect(title).toHaveText("執行測試");
   await page.goForward();
   await expect(title).toHaveText("連接你的 Claude 帳號");
 });
 
 test("按住 Ctrl 點連結會開新分頁，原頁不變", async ({ page, context }) => {
-  await page.goto("/projects/prj_demo/tasks");
+  await page.goto("/projects/prj_demo/run");
   const [opened] = await Promise.all([context.waitForEvent("page"), page.getByRole("link", { name: "Claude 設定" }).click({ modifiers: ["Control"] })]);
   await expect(opened).toHaveURL("/settings");
-  await expect(page).toHaveURL("/projects/prj_demo/tasks");
+  await expect(page).toHaveURL("/projects/prj_demo/run");
 });

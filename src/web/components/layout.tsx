@@ -19,7 +19,7 @@ export const PageLayout = ({ saved, children }: { saved?: Saved; children: React
 );
 
 /** 已經做好的專案頁面。完成一頁就加一個，選單才會變成連結。 */
-const BUILT: readonly ProjectPage[] = [];
+const BUILT: readonly ProjectPage[] = ["overview", "site", "personas", "tasks"];
 
 type ProjectLayoutProps = {
   page: ProjectPage;
@@ -58,7 +58,7 @@ export function ProjectLayout({ page, projectId, name, status, flow, saved, asid
       <div className="shell">
         <nav className="nav" aria-label="專案選單">
           <small>目前專案</small>
-          <span className="nav-new"><Icon name="plus" />新增專案<Closed /></span>
+          <Link className="nav-new" to={pathTo({ page: "new-project" })}><Icon name="plus" />新增專案</Link>
           <div className="nav-project">
             <Link to={pathTo({ page: "projects" })} aria-label="回到所有專案"><Icon name="back" /></Link>
             <div><b>{name}</b><span>{status}</span></div>

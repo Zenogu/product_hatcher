@@ -25,7 +25,7 @@ export const SETTINGS = {
 export const credential = (id: string, label: string) => checked<Credential>("api.schema.json#/$defs/credential", { credentialRef: `cred_${id}`, label: `${label}（${FIXTURE_MARK}）` });
 
 const catalog = (load("catalog/error-codes.v1.json") as { errors: { code: Code; httpStatus: number; retryable: boolean; message: string }[] }).errors;
-export function contractError(code: Code, extra: { entryCandidates?: [string, string] } = {}): { status: number; body: ApiError } {
+export function contractError(code: Code, extra: { entryCandidates?: [string, string]; details?: { path: string; message: string }[] } = {}): { status: number; body: ApiError } {
   const { httpStatus, message, retryable } = catalog.find((entry) => entry.code === code)!;
   return { status: httpStatus, body: checked("error.schema.json", { error: { code, message, retryable, requestId: "req_test", details: [], ...extra } }) };
 }
