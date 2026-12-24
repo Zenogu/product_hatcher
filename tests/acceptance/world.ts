@@ -75,7 +75,7 @@ export async function startClaude({ plays, easy = EASY }: { plays: Play[]; easy?
   /** 判定步驟看不到是哪個情境的劇本，只依最後的畫面對照預期結果。 */
   function judge(text: string) {
     const play = plays.find((p) => text.includes(p.goal)), evidence = rows(text, "evidenceId"), last = evidence.at(-1), criteria = rows(text, "criterionId"), shown = plain(last?.visibleText ?? "");
-    const all = play ? expected.get(play.scenario)!.cases.concat(play.scenario === "F02" ? expected.get("F07")!.cases : []) : [];
+    const all = play ? expected.get(play.scenario)!.cases.concat(["F02", "F08"].includes(play.scenario) ? expected.get("F07")!.cases : []) : [];
     const item = all.find((c) => c.end.visible.length && c.end.visible.every((t) => shown.includes(plain(t))) && !(c.end.notVisible ?? []).some((t) => shown.includes(plain(t)))), result = item?.results[0];
     const met = result?.outcome === "completed", blocked = result?.blockedReason ?? null;
     return {

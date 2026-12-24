@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import { startDemoSite } from "../../demo-site/server.ts";
-import { expected, ISSUE, KEY, leaks, matches, processesUsing, startClaude, startProduct, unzip, violations } from "../acceptance/world.ts";
+import { expected, ISSUE, KEY, leaks, matches, processesUsing, startClaude, startProduct, unzip, violations, type Play } from "../acceptance/world.ts";
 import { hashes } from "../integration/revision/product.ts";
 import { watch } from "./helpers.ts";
 
@@ -17,7 +17,7 @@ const press = (page: Page, name: string | RegExp) => page.getByRole("button", { 
 
 test("AC-01：沒有 Orca，照 README 啟動，從輸入金鑰一路做到測試、匯出、修改與重測", async ({ page }) => {
   test.setTimeout(1_800_000);
-  const release = await browserTurn("preview-ports"), dir = mkdtempSync(join(process.env.UXT_E2E_DIR!, "journey-")), site = await startDemoSite(), claude = await startClaude({ plays: [{ scenario: "F07", goal, cases: ["blocked"] }] });
+  const release = await browserTurn("preview-ports"), dir = mkdtempSync(join(process.env.UXT_E2E_DIR!, "journey-")), site = await startDemoSite(), plays: Play[] = [{ scenario: "F02", goal, cases: ["blocked"] }], claude = await startClaude({ plays });
   const seen = watch(page);
   let product: Awaited<ReturnType<typeof startProduct>> | null = null;
   try {
@@ -48,6 +48,7 @@ test("AC-01：沒有 Orca，照 README 啟動，從輸入金鑰一路做到測�
 
     // F02／F07 的原版：六位都卡在「下一步」，列為阻斷問題。
     const run = page.url().split("/").at(-1)!, project = new URL(page.url()).pathname.split("/")[2]!, report = await p.ok("GET", `/runs/${run}/report`), order = expected.get("F02")!;
+    expect(claude.problems).toEqual([]);
     const stuck = report.attempts.filter((a: any) => a.taskId === report.run.snapshot.taskSpecification.tasks[0].taskId);
     expect(stuck.map((a: any) => matches(order, "blocked", a))).toEqual(Array(6).fill(true));
     expect(report.attempts.filter((a: any) => a.outcome === "completed")).toHaveLength(12);
@@ -76,6 +77,7 @@ test("AC-01：沒有 Orca，照 README 啟動，從輸入金鑰一路做到測�
 
     // F08：使用者自己按下才重測；同樣的任務這次能完成，而且測的是 4312 的副本。
     const visits = site.requests.length, before = claude.prompts.length;
+    plays[0] = { scenario: "F08", goal, cases: ["retest-revised"] }; // 修改版上的操作步驟
     await follow(page, "用修改版重新測試");
     await press(page, "開始測試");
     await expect(page).toHaveURL(/\/report\/run_[\w-]+$/, { timeout: RUN });
@@ -84,6 +86,9 @@ test("AC-01：沒有 Orca，照 README 啟動，從輸入金鑰一路做到測�
     expect(again.run).toMatchObject({ status: "completed", snapshot: { target: { kind: "revision", revisionId: id } }, comparison: { baseRunId: run, changedSettings: ["test_target"] } });
     expect([again.run.snapshot.personaSet, again.run.snapshot.taskSpecification]).toEqual([report.run.snapshot.personaSet, report.run.snapshot.taskSpecification]);
     expect(again.attempts.map((a: any) => a.outcome)).toEqual(Array(18).fill("completed"));
+    const first = again.run.snapshot.taskSpecification.tasks[0].taskId;
+    expect(again.attempts.filter((a: any) => a.taskId === first).map((a: any) => matches(expected.get("F08")!, "retest-revised", a))).toEqual(Array(6).fill(true));
+    expect(violations(again)).toEqual([]);
     expect(again.evidence.filter((e: any) => !e.url.startsWith("http://127.0.0.1:4312/"))).toEqual([]);
     expect(site.requests).toHaveLength(visits);
     for (const { text } of claude.prompts.slice(before).filter((x) => x.kind === "decision")) for (const hint of [ISSUE, id, "4312", "next-step", "修改版"]) expect(text).not.toContain(hint);
