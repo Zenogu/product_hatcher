@@ -89,6 +89,16 @@ describe("整理規則", () => {
     const rows = invalidRows(variants.stopped.attempts);
     expect(rows.map((r) => [r.result, r.attempts.length])).toEqual([["blocked_precondition", 1], ["interrupted", 1], ["not_run", 13]]);
   });
+  test("問題編號標在出問題的操作上，不是重現步驟開頭的正常操作", () => {
+    const data = cases.example("run_full"), report = indexReport(data), issue = report.issues[0]!;
+    const click = (id: string) => report.actionById.get(id)!.click;
+    expect(report.anchorOf(issue)).toEqual(click(issue.relatedActionIds[0]!));
+    expect(report.anchorOf(issue)).not.toEqual(click(issue.reproductionSteps[0]!.actionId));
+    const noClick = report.attempts.flatMap((a) => report.actionsOf(a.attemptId, "task")).find((a) => !a.click)!;
+    expect(report.anchorOf({ ...issue, relatedActionIds: [noClick.actionId] })).toEqual(click(issue.reproductionSteps[0]!.actionId));
+    expect(report.anchorOf({ ...issue, relatedActionIds: [noClick.actionId], reproductionSteps: [{ text: "x", actionId: noClick.actionId }] })).toBeNull();
+  });
+
   test("畫面名稱不重複，且篩選後不變", () => {
     const data = cases.example("run_full");
     for (const e of data.evidence) { e.pageTitle = "同名"; e.scroll = { x: 0, y: 0 }; e.state.openLayers = []; }
