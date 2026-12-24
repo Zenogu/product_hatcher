@@ -25,6 +25,14 @@ import { pathTo } from "../routes.ts";
 import { analyzeRun, evidenceImageUrl, getReport, stopRun } from "./run-api.ts";
 
 const TITLE = "執行測試";
+/** 整輪中止時要做什麼。後端給的說明只是原因名稱，和標題相同。 */
+const TO_FIX: Record<string, string> = {
+  model_auth_failed: "金鑰無效或沒有權限，請更換金鑰。",
+  model_quota_exceeded: "請到 Claude 主控台確認額度。",
+  model_unavailable: "請檢查這台電腦的網路。",
+  site_unreachable: "請先用一般瀏覽器確認網站能不能開啟。",
+  storage_failed: "請確認磁碟還有空間，而且資料夾可以寫入。",
+};
 
 /** 沒有指定 runId 時看最近一輪。 */
 export function RunPage({ projectId, runId }: { projectId: string; runId?: string | undefined }) {
@@ -142,7 +150,7 @@ function RunStatus({ feed, view, state }: { feed: RunFeed; view: RunView; state:
 
       {lost && <Notice tone="warn" title="進度暫時無法更新"><p>正在重新連線。{analyzing ? "分析" : "測試"}可能仍在執行，下面是最後收到的狀態。</p></Notice>}
       {phase === "failed" && <Notice tone="bad" title={cause}>
-        {!interrupted && run.error && <p>{run.error.message}</p>}
+        {!interrupted && run.error && TO_FIX[run.error.code] && <p>{TO_FIX[run.error.code]}</p>}
         <p>到目前為止的紀錄都已保存。沒有做完的項目，狀態列在下表。</p>
       </Notice>}
 

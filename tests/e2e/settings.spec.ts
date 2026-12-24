@@ -53,7 +53,7 @@ test("首次設定：空白時不能送出，成功後到專案清單", async ({
   await keyField(page).fill(`  ${KEY} `);
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL("/");
-  await expect(page.getByRole("main")).toContainText("已連接");
+  await expect(page.getByRole("main")).toContainText("儲存時通過驗證");
   expect(api.calls.find((c) => c.id === "setApiKey")!.body).toEqual({ apiKey: KEY }); // 前後空白已去掉
   expect(api.problems).toEqual([]);
   expect(seen).toMatchObject({ problems: [], failedLoads: [], external: [] });
@@ -121,7 +121,7 @@ for (const { name, reply, title, text } of FAILURES) {
 test("已設定：重新整理後仍正確，可更換金鑰並按上一頁返回", async ({ page }) => {
   const seen = watch(page);
   const { api } = await open(page, { settings: SETTINGS.saved, accounts: [credential("a", "一般讀者"), credential("b", "館員帳號，名稱特別長用來確認換行不會把刪除按鈕擠出畫面".repeat(2))] });
-  await expect(page.getByRole("main")).toContainText("已連接");
+  await expect(page.getByRole("main")).toContainText("儲存時通過驗證");
   await expect(page.getByRole("main")).toContainText("已加密存在這台電腦");
   await checkLayout(page, "key-saved");
   await page.getByRole("link", { name: "更換金鑰" }).click();
@@ -135,7 +135,7 @@ test("已設定：重新整理後仍正確，可更換金鑰並按上一頁返�
   await save(page).click();
   await expect(page).toHaveURL("/settings");
   await page.reload();
-  await expect(page.getByRole("main")).toContainText("已連接");
+  await expect(page.getByRole("main")).toContainText("儲存時通過驗證");
   expect(api.problems).toEqual([]);
   expect(seen).toMatchObject({ problems: [], failedLoads: [], external: [] });
 });
@@ -187,7 +187,7 @@ test("移除失敗：留在對話框說明，沒有假裝成功", async ({ page 
   await expect(dialog(page).getByRole("alert")).toContainText("金鑰沒有移除");
   await checkLayout(page, "key-delete-failed");
   await dialog(page).getByRole("button", { name: "取消" }).click();
-  await expect(page.getByRole("main")).toContainText("已連接");
+  await expect(page.getByRole("main")).toContainText("儲存時通過驗證");
 });
 
 test("新增測試帳號：必填、送出中不可關閉、完成後焦點回到按鈕", async ({ page }) => {
@@ -267,7 +267,7 @@ test("讀不到設定、讀不到帳號清單、端點不存在：各自說明",
   await checkLayout(page, "settings-backend-down");
   settings = () => ok(SETTINGS.saved);
   await page.getByRole("button", { name: "再試一次" }).click();
-  await expect(page.getByRole("main")).toContainText("已連接"); // 清單壞掉不影響金鑰狀態
+  await expect(page.getByRole("main")).toContainText("儲存時通過驗證"); // 清單壞掉不影響金鑰狀態
   await expect(page.getByRole("alert")).toContainText("還沒有這項功能");
   await expect(page.getByRole("button", { name: "再試一次" })).toHaveCount(0); // 不可重試就不顯示
   await expect(page.getByRole("button", { name: "新增測試帳號" })).toBeDisabled();

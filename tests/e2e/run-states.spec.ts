@@ -258,17 +258,17 @@ test("斷線：保留最後狀態、不能停止；恢復後繼續", async ({ pa
 
 const ERRORS = [
   ["quota", "run_failed", "model_quota_exceeded", "請到 Claude 主控台確認額度。", "Claude 額度不足", "準備重新測試"],
-  ["auth", "run_failed", "model_auth_failed", "金鑰無效或沒有權限。", "Claude 金鑰無效", "前往 Claude 設定"],
-  ["site", "run_failed", "site_unreachable", "連續三項都連不上網站。", "網站無法連線", "準備重新測試"],
+  ["auth", "run_failed", "model_auth_failed", "金鑰無效或沒有權限，請更換金鑰。", "Claude 金鑰無效", "前往 Claude 設定"],
+  ["site", "run_failed", "site_unreachable", "請先用一般瀏覽器確認網站能不能開啟。", "網站無法連線", "準備重新測試"],
 ] as const;
-for (const [name, stopReason, code, message, heading, next] of ERRORS) {
+for (const [name, stopReason, code, advice, heading, next] of ERRORS) {
   test(`整輪中止：${heading}`, async ({ page }) => {
-    const error = { code, message }, before = runView(), after = runView({ status: "failed", now: "error", run: { stopReason, error } }), s = await open(page, before);
+    const error = { code, message: heading }, before = runView(), after = runView({ status: "failed", now: "error", run: { stopReason, error } }), s = await open(page, before);
     s.data.view = after;
     await s.events.send(...changes(before, after), statusEvent("failed", stopReason, error));
     await expect(title(page)).toContainText("測試中止");
     await expect(main(page)).toContainText(heading);
-    await expect(main(page)).toContainText(message);
+    await expect(main(page)).toContainText(advice);
     await expect(cell(page, "常來借書的讀者", 2)).toHaveText("執行錯誤");
     await expect(cell(page, "常來借書的讀者", 3)).toHaveText("未執行");
     await expect(spoken(page)).toContainText(`測試中止：${heading}`);

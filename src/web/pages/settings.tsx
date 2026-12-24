@@ -127,8 +127,8 @@ const SentToClaude = ({ number }: { number?: number }) => (
 export function SettingsSummary({ settings }: { settings: Settings }) {
   const rows: [string, ReactNode][] = [
     ["Claude 金鑰", {
-      // 只有在這一頁輸入的金鑰，儲存前驗證過；環境設定的還沒有。
-      local_store: <Tag tone="ok" icon="check">已連接</Tag>,
+      // 只有在這一頁輸入的金鑰，儲存前驗證過；環境設定的還沒有。之後可能失效，所以不說「已連接」。
+      local_store: <><Tag tone="ok" icon="check">已設定</Tag><Tag tone="draft">儲存時通過驗證</Tag></>,
       environment: <><Tag tone="ok" icon="check">已設定</Tag><Tag tone="draft">尚未驗證是否有效</Tag></>,
       none: <Tag tone="warn" icon="warning">尚未設定</Tag>,
     }[settings.apiKeySource ?? "none"]],

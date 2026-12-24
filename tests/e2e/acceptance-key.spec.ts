@@ -92,6 +92,7 @@ test("沒有金鑰、金鑰失效、額度不足：每一頁都說明原因與�
       await press(page, "開始測試");
       await expect(page.getByRole("heading", { level: 1 })).toContainText("測試中止", { timeout: SLOW });
       await expect(main(page)).toContainText(texts.run);
+      await expect(main(page)).toContainText(mode === "rejected" ? "請更換金鑰" : "請到 Claude 主控台確認額度");
       await expect(page.locator(".decision").getByRole("link", { name: texts.next })).toBeVisible();
       await shoot(page, `${mode}-run`);
       const [last] = await runs(), view = await p.ok("GET", `/runs/${last.runId}`);
