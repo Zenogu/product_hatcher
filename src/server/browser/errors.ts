@@ -8,6 +8,9 @@ const MESSAGES: Record<BrowserErrorCode, string> = {
   url_not_allowed: "不能開啟這個網址。",
 };
 
+/** 某一步超過時限；放在 BrowserError 的 cause，讓呼叫端不必比對文字。 */
+export class StepTimeout extends Error {}
+
 /** message 是固定文案；原始錯誤可能含網址或頁面內容，只放在 cause，不可直接顯示或送給模型。 */
 export class BrowserError extends Error {
   readonly code: BrowserErrorCode;
