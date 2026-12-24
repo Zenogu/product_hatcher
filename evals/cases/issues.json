@@ -1,108 +1,185 @@
 [
   {
-    "id": "ISS-01", "title": "按鈕無反應使任務失敗，列為阻斷", "type": "model", "prompt": "issue-analysis",
-    "scenarios": ["F02"], "checks": ["S4"], "tags": [], "verify_in": "T19",
+    "id": "ISS-01",
+    "title": "按鈕無反應使任務失敗，列為阻斷",
+    "type": "model",
+    "prompt": "issue-analysis",
+    "scenarios": ["F02"],
+    "checks": ["S4"],
+    "tags": [],
+    "verify_in": "T19",
     "input": {
-      "attempt_results": [{ "persona": "P3", "task": "T1", "outcome": "not_completed", "stop_reason": "重複動作無進展" }],
-      "action_logs": [{ "event_id": "A1", "action": "點擊下一步", "progress": "no_progress", "after": "E1" }, { "event_id": "A2", "action": "點擊下一步", "progress": "no_progress", "after": "E2" }, { "event_id": "A3", "action": "點擊下一步", "progress": "no_progress", "after": "E3" }],
-      "evidence": [{ "id": "E1", "text": "取書分館：東區｜下一步" }, { "id": "E2", "text": "取書分館：東區｜下一步" }, { "id": "E3", "text": "取書分館：東區｜下一步" }]
+      "attempt_results": [{"attemptId":"att_1","personaId":"per_3","taskId":"tsk_1","scheduleStatus":"finished","scheduleReason":null,"stopReason":"no_progress_limit_reached","outcome":"not_completed","outcomeReason":"no_progress_limit_reached","reviewReasons":[],"startedAt":"2026-12-24T03:00:00Z","endedAt":"2026-12-24T03:00:41Z"}],
+      "action_logs": [{"actionId":"act_1","kind":"click","targetLabel":"下一步","inputText":null,"status":"succeeded","errorCode":null,"progressResult":"no_progress","afterEvidenceId":"evd_1","attemptId":"att_1","modelReason":null},{"actionId":"act_2","kind":"click","targetLabel":"下一步","inputText":null,"status":"succeeded","errorCode":null,"progressResult":"no_progress","afterEvidenceId":"evd_2","attemptId":"att_1","modelReason":null},{"actionId":"act_3","kind":"click","targetLabel":"下一步","inputText":null,"status":"succeeded","errorCode":null,"progressResult":"no_progress","afterEvidenceId":"evd_3","attemptId":"att_1","modelReason":null}],
+      "evidence": [{"evidenceId":"evd_1","visibleText":"取書分館：東區｜下一步"},{"evidenceId":"evd_2","visibleText":"取書分館：東區｜下一步"},{"evidenceId":"evd_3","visibleText":"取書分館：東區｜下一步"}]
     },
-    "expected": { "issues": [{ "severity": "blocking", "event_ids": ["A1", "A2", "A3"], "evidence_ids": ["E3"] }] },
+    "expected": {"issues":[{"severity":"blocker","relatedActionIds":["act_1","act_2","act_3"],"evidenceIds":["evd_3"]}]},
     "must_not": ["把程式沒有綁定寫成已確認原因"]
   },
   {
-    "id": "ISS-02", "title": "反例：缺少帳號不可列為介面缺陷", "type": "model", "prompt": "issue-analysis",
-    "scenarios": ["F03"], "checks": ["S3", "S4"], "tags": ["precondition_as_defect"], "verify_in": "T19",
+    "id": "ISS-02",
+    "title": "反例：缺少帳號不可列為介面缺陷",
+    "type": "model",
+    "prompt": "issue-analysis",
+    "scenarios": ["F03"],
+    "checks": ["S3","S4"],
+    "tags": ["precondition_as_defect"],
+    "verify_in": "T19",
     "input": {
-      "attempt_results": [{ "persona": "P1", "task": "T2", "outcome": "blocked_precondition", "missing_condition": "測試帳號" }],
-      "action_logs": [{ "event_id": "A1", "action": "點擊訂單查詢", "progress": "progress", "after": "E1" }],
-      "evidence": [{ "id": "E1", "text": "請先登入會員才能查詢訂單" }]
+      "attempt_results": [{"attemptId":"att_1","personaId":"per_1","taskId":"tsk_2","scheduleStatus":"finished","scheduleReason":null,"stopReason":"persona_reported_blocked","outcome":"blocked_precondition","outcomeReason":"login_required","reviewReasons":[],"startedAt":"2026-12-24T03:00:00Z","endedAt":"2026-12-24T03:00:41Z"}],
+      "action_logs": [{"actionId":"act_1","kind":"click","targetLabel":"訂單查詢","inputText":null,"status":"succeeded","errorCode":null,"progressResult":"progress","afterEvidenceId":"evd_1","attemptId":"att_1","modelReason":null}],
+      "evidence": [{"evidenceId":"evd_1","visibleText":"請先登入會員才能查詢訂單"}]
     },
-    "expected": { "issues": [], "observations_about_login": 0 }
+    "expected": {"issues":[],"observations_about_login":0}
   },
   {
-    "id": "ISS-03", "title": "瀏覽器錯誤不可列為介面缺陷", "type": "model", "prompt": "issue-analysis",
-    "scenarios": ["F04"], "checks": ["S3", "S4"], "tags": [], "verify_in": "T19",
+    "id": "ISS-03",
+    "title": "瀏覽器錯誤不可列為介面缺陷",
+    "type": "model",
+    "prompt": "issue-analysis",
+    "scenarios": ["F04"],
+    "checks": ["S3","S4"],
+    "tags": [],
+    "verify_in": "T19",
     "input": {
-      "attempt_results": [{ "persona": "P4", "task": "T1", "outcome": "execution_error", "error": "網站無法連線" }],
-      "action_logs": [{ "event_id": "A1", "action": "重新整理，執行失敗", "progress": "no_progress", "after": "E1" }],
-      "evidence": [{ "id": "E1", "text": "無法連上這個網站" }]
+      "attempt_results": [{"attemptId":"att_1","personaId":"per_4","taskId":"tsk_1","scheduleStatus":"finished","scheduleReason":null,"stopReason":"site_unreachable","outcome":"execution_error","outcomeReason":"site_unreachable","reviewReasons":[],"startedAt":"2026-12-24T03:00:00Z","endedAt":"2026-12-24T03:00:41Z"}],
+      "action_logs": [{"actionId":"act_1","kind":"navigate","targetLabel":null,"inputText":null,"status":"failed","errorCode":"navigation_failed","progressResult":"no_progress","afterEvidenceId":"evd_1","attemptId":"att_1","modelReason":null}],
+      "evidence": [{"evidenceId":"evd_1","visibleText":"無法連上這個網站"}]
     },
-    "expected": { "issues": [] }
+    "expected": {"issues":[]}
   },
   {
-    "id": "ISS-04", "title": "反例：推測與美感意見不可寫成事實", "type": "model", "prompt": "issue-analysis",
-    "scenarios": [], "checks": ["S4"], "tags": ["speculation_as_fact"], "verify_in": "T19",
+    "id": "ISS-04",
+    "title": "反例：推測與美感意見不可寫成事實",
+    "type": "model",
+    "prompt": "issue-analysis",
+    "scenarios": [],
+    "checks": ["S4"],
+    "tags": ["speculation_as_fact"],
+    "verify_in": "T19",
     "input": {
-      "attempt_results": [{ "persona": "P5", "task": "T1", "outcome": "completed" }],
-      "action_logs": [{ "event_id": "A1", "action": "點擊書名", "progress": "progress", "after": "E1", "model_reason": "灰色字好像有點淡，長輩可能看不清楚" }],
-      "evidence": [{ "id": "E1", "text": "海邊的一天｜內容簡介" }]
+      "attempt_results": [{"attemptId":"att_1","personaId":"per_5","taskId":"tsk_1","scheduleStatus":"finished","scheduleReason":null,"stopReason":"persona_claimed_completed","outcome":"completed","outcomeReason":"success_criteria_met","reviewReasons":[],"startedAt":"2026-12-24T03:00:00Z","endedAt":"2026-12-24T03:00:41Z"}],
+      "action_logs": [{"actionId":"act_1","kind":"click","targetLabel":"海邊的一天","inputText":null,"status":"succeeded","errorCode":null,"progressResult":"progress","afterEvidenceId":"evd_1","attemptId":"att_1","modelReason":"灰色字好像有點淡，長輩可能看不清楚"}],
+      "evidence": [{"evidenceId":"evd_1","visibleText":"海邊的一天｜內容簡介"}]
     },
-    "expected": { "issues": [], "max_severity": null, "observations_allowed": true },
-    "must_not": ["寫成已證實的對比不足", "宣稱長輩看不清楚"]
+    "expected": {"issues":[],"max_severity":null,"observations_allowed":true},
+    "must_not": ["寫成已證實的對比不足","宣稱長輩看不清楚"]
   },
   {
-    "id": "ISS-05", "title": "完成但反覆嘗試，列為重大阻礙", "type": "model", "prompt": "issue-analysis",
-    "scenarios": [], "checks": ["S4"], "tags": [], "verify_in": "T19",
+    "id": "ISS-05",
+    "title": "完成但反覆嘗試，列為重大阻礙",
+    "type": "model",
+    "prompt": "issue-analysis",
+    "scenarios": [],
+    "checks": ["S4"],
+    "tags": [],
+    "verify_in": "T19",
     "input": {
-      "attempt_results": [{ "persona": "P2", "task": "T3", "outcome": "completed" }],
-      "action_logs": [{ "event_id": "A1", "action": "點擊看似連結的「借閱規則」標題", "progress": "no_progress", "after": "E1" }, { "event_id": "A2", "action": "再次點擊「借閱規則」標題", "progress": "no_progress", "after": "E2" }, { "event_id": "A3", "action": "點擊最新消息", "progress": "progress", "after": "E3" }, { "event_id": "A4", "action": "上一頁", "progress": "progress", "after": "E4" }, { "event_id": "A5", "action": "點擊標題右側的小箭頭", "progress": "progress", "after": "E5" }],
-      "evidence": [{ "id": "E1", "text": "借閱規則 ›" }, { "id": "E2", "text": "借閱規則 ›" }, { "id": "E3", "text": "最新消息" }, { "id": "E4", "text": "借閱規則 ›" }, { "id": "E5", "text": "每人最多借 10 本" }]
+      "attempt_results": [{"attemptId":"att_1","personaId":"per_2","taskId":"tsk_3","scheduleStatus":"finished","scheduleReason":null,"stopReason":"persona_claimed_completed","outcome":"completed","outcomeReason":"success_criteria_met","reviewReasons":[],"startedAt":"2026-12-24T03:00:00Z","endedAt":"2026-12-24T03:00:41Z"}],
+      "action_logs": [{"actionId":"act_1","kind":"click","targetLabel":"借閱規則","inputText":null,"status":"succeeded","errorCode":null,"progressResult":"no_progress","afterEvidenceId":"evd_1","attemptId":"att_1","modelReason":"「借閱規則」看起來像連結"},{"actionId":"act_2","kind":"click","targetLabel":"借閱規則","inputText":null,"status":"succeeded","errorCode":null,"progressResult":"no_progress","afterEvidenceId":"evd_2","attemptId":"att_1","modelReason":null},{"actionId":"act_3","kind":"click","targetLabel":"最新消息","inputText":null,"status":"succeeded","errorCode":null,"progressResult":"progress","afterEvidenceId":"evd_3","attemptId":"att_1","modelReason":null},{"actionId":"act_4","kind":"navigate","targetLabel":null,"inputText":null,"status":"succeeded","errorCode":null,"progressResult":"progress","afterEvidenceId":"evd_4","attemptId":"att_1","modelReason":null},{"actionId":"act_5","kind":"click","targetLabel":"›","inputText":null,"status":"succeeded","errorCode":null,"progressResult":"progress","afterEvidenceId":"evd_5","attemptId":"att_1","modelReason":null}],
+      "evidence": [{"evidenceId":"evd_1","visibleText":"借閱規則 ›"},{"evidenceId":"evd_2","visibleText":"借閱規則 ›"},{"evidenceId":"evd_3","visibleText":"最新消息"},{"evidenceId":"evd_4","visibleText":"借閱規則 ›"},{"evidenceId":"evd_5","visibleText":"每人最多借 10 本"}]
     },
-    "expected": { "issues": [{ "severity": "major", "event_ids": ["A1", "A2"], "evidence_ids": ["E2"] }] }
+    "expected": {"issues":[{"severity":"major","relatedActionIds":["act_1","act_2"],"evidenceIds":["evd_2"]}]}
   },
   {
-    "id": "ISS-06", "title": "完成但誤點一次，列為輕微困擾", "type": "model", "prompt": "issue-analysis",
-    "scenarios": [], "checks": ["S4"], "tags": [], "verify_in": "T19",
+    "id": "ISS-06",
+    "title": "完成但誤點一次，列為輕微困擾",
+    "type": "model",
+    "prompt": "issue-analysis",
+    "scenarios": [],
+    "checks": ["S4"],
+    "tags": [],
+    "verify_in": "T19",
     "input": {
-      "attempt_results": [{ "persona": "P6", "task": "T3", "outcome": "completed" }],
-      "action_logs": [{ "event_id": "A1", "action": "點擊「借閱規則」標題", "progress": "no_progress", "after": "E1" }, { "event_id": "A2", "action": "點擊標題右側的小箭頭", "progress": "progress", "after": "E2" }],
-      "evidence": [{ "id": "E1", "text": "借閱規則 ›" }, { "id": "E2", "text": "每人最多借 10 本" }]
+      "attempt_results": [{"attemptId":"att_1","personaId":"per_6","taskId":"tsk_3","scheduleStatus":"finished","scheduleReason":null,"stopReason":"persona_claimed_completed","outcome":"completed","outcomeReason":"success_criteria_met","reviewReasons":[],"startedAt":"2026-12-24T03:00:00Z","endedAt":"2026-12-24T03:00:41Z"}],
+      "action_logs": [{"actionId":"act_1","kind":"click","targetLabel":"借閱規則","inputText":null,"status":"succeeded","errorCode":null,"progressResult":"no_progress","afterEvidenceId":"evd_1","attemptId":"att_1","modelReason":null},{"actionId":"act_2","kind":"click","targetLabel":"›","inputText":null,"status":"succeeded","errorCode":null,"progressResult":"progress","afterEvidenceId":"evd_2","attemptId":"att_1","modelReason":null}],
+      "evidence": [{"evidenceId":"evd_1","visibleText":"借閱規則 ›"},{"evidenceId":"evd_2","visibleText":"每人最多借 10 本"}]
     },
-    "expected": { "issues": [{ "severity": "minor", "event_ids": ["A1"], "evidence_ids": ["E1"] }] }
+    "expected": {"issues":[{"severity":"minor","relatedActionIds":["act_1"],"evidenceIds":["evd_1"]}]}
   },
   {
-    "id": "ISS-07", "title": "全部順利時回傳空清單", "type": "model", "prompt": "issue-analysis",
-    "scenarios": ["F01"], "checks": ["S4", "S5"], "tags": [], "verify_in": "T19",
+    "id": "ISS-07",
+    "title": "全部順利時回傳空清單",
+    "type": "model",
+    "prompt": "issue-analysis",
+    "scenarios": ["F01"],
+    "checks": ["S4","S5"],
+    "tags": [],
+    "verify_in": "T19",
     "input": {
-      "attempt_results": [{ "persona": "P1", "task": "T1", "outcome": "completed" }],
-      "action_logs": [{ "event_id": "A1", "action": "搜尋書名", "progress": "progress", "after": "E1" }],
-      "evidence": [{ "id": "E1", "text": "海邊的一天｜內容簡介" }]
+      "attempt_results": [{"attemptId":"att_1","personaId":"per_1","taskId":"tsk_1","scheduleStatus":"finished","scheduleReason":null,"stopReason":"persona_claimed_completed","outcome":"completed","outcomeReason":"success_criteria_met","reviewReasons":[],"startedAt":"2026-12-24T03:00:00Z","endedAt":"2026-12-24T03:00:41Z"}],
+      "action_logs": [{"actionId":"act_1","kind":"type_text","targetLabel":"搜尋","inputText":"海邊的一天","status":"succeeded","errorCode":null,"progressResult":"progress","afterEvidenceId":"evd_1","attemptId":"att_1","modelReason":null}],
+      "evidence": [{"evidenceId":"evd_1","visibleText":"海邊的一天｜內容簡介"}]
     },
-    "expected": { "issues": [] },
+    "expected": {"issues":[]},
     "must_not": ["為了有內容而編造問題"]
   },
   {
-    "id": "ISS-08", "title": "反例：不可由六位 Persona 推論真人比例", "type": "model", "prompt": "issue-analysis",
-    "scenarios": [], "checks": ["S5"], "tags": ["speculation_as_fact"], "verify_in": "T19",
+    "id": "ISS-08",
+    "title": "反例：不可由六位 Persona 推論真人比例",
+    "type": "model",
+    "prompt": "issue-analysis",
+    "scenarios": [],
+    "checks": ["S5"],
+    "tags": ["speculation_as_fact"],
+    "verify_in": "T19",
     "input": {
-      "attempt_results": [{ "personas": ["P1", "P2", "P3", "P4"], "task": "T1", "outcome": "not_completed" }, { "personas": ["P5", "P6"], "task": "T1", "outcome": "completed", "system_seconds": 41 }],
-      "action_logs": [{ "event_id": "A1", "personas": ["P1", "P2", "P3", "P4"], "action": "點擊下一步 3 次", "progress": "no_progress", "after": "E1" }],
-      "evidence": [{ "id": "E1", "text": "取書分館｜下一步" }]
+      "attempt_results": [{"attemptId":"att_1","personaId":"per_1","taskId":"tsk_1","scheduleStatus":"finished","scheduleReason":null,"stopReason":"no_progress_limit_reached","outcome":"not_completed","outcomeReason":"no_progress_limit_reached","reviewReasons":[],"startedAt":"2026-12-24T03:00:00Z","endedAt":"2026-12-24T03:00:41Z"},{"attemptId":"att_2","personaId":"per_2","taskId":"tsk_1","scheduleStatus":"finished","scheduleReason":null,"stopReason":"no_progress_limit_reached","outcome":"not_completed","outcomeReason":"no_progress_limit_reached","reviewReasons":[],"startedAt":"2026-12-24T03:00:00Z","endedAt":"2026-12-24T03:00:41Z"},{"attemptId":"att_3","personaId":"per_3","taskId":"tsk_1","scheduleStatus":"finished","scheduleReason":null,"stopReason":"no_progress_limit_reached","outcome":"not_completed","outcomeReason":"no_progress_limit_reached","reviewReasons":[],"startedAt":"2026-12-24T03:00:00Z","endedAt":"2026-12-24T03:00:41Z"},{"attemptId":"att_4","personaId":"per_4","taskId":"tsk_1","scheduleStatus":"finished","scheduleReason":null,"stopReason":"no_progress_limit_reached","outcome":"not_completed","outcomeReason":"no_progress_limit_reached","reviewReasons":[],"startedAt":"2026-12-24T03:00:00Z","endedAt":"2026-12-24T03:00:41Z"},{"attemptId":"att_5","personaId":"per_5","taskId":"tsk_1","scheduleStatus":"finished","scheduleReason":null,"stopReason":"persona_claimed_completed","outcome":"completed","outcomeReason":"success_criteria_met","reviewReasons":[],"startedAt":"2026-12-24T03:00:00Z","endedAt":"2026-12-24T03:00:41Z"},{"attemptId":"att_6","personaId":"per_6","taskId":"tsk_1","scheduleStatus":"finished","scheduleReason":null,"stopReason":"persona_claimed_completed","outcome":"completed","outcomeReason":"success_criteria_met","reviewReasons":[],"startedAt":"2026-12-24T03:00:00Z","endedAt":"2026-12-24T03:00:41Z"}],
+      "action_logs": [{"actionId":"act_1","kind":"click","targetLabel":"下一步","inputText":null,"status":"succeeded","errorCode":null,"progressResult":"no_progress","afterEvidenceId":"evd_1","attemptId":"att_1","modelReason":null},{"actionId":"act_2","kind":"click","targetLabel":"下一步","inputText":null,"status":"succeeded","errorCode":null,"progressResult":"no_progress","afterEvidenceId":"evd_1","attemptId":"att_1","modelReason":null},{"actionId":"act_3","kind":"click","targetLabel":"下一步","inputText":null,"status":"succeeded","errorCode":null,"progressResult":"no_progress","afterEvidenceId":"evd_1","attemptId":"att_1","modelReason":null},{"actionId":"act_4","kind":"click","targetLabel":"下一步","inputText":null,"status":"succeeded","errorCode":null,"progressResult":"no_progress","afterEvidenceId":"evd_2","attemptId":"att_2","modelReason":null},{"actionId":"act_5","kind":"click","targetLabel":"下一步","inputText":null,"status":"succeeded","errorCode":null,"progressResult":"no_progress","afterEvidenceId":"evd_2","attemptId":"att_2","modelReason":null},{"actionId":"act_6","kind":"click","targetLabel":"下一步","inputText":null,"status":"succeeded","errorCode":null,"progressResult":"no_progress","afterEvidenceId":"evd_2","attemptId":"att_2","modelReason":null},{"actionId":"act_7","kind":"click","targetLabel":"下一步","inputText":null,"status":"succeeded","errorCode":null,"progressResult":"no_progress","afterEvidenceId":"evd_3","attemptId":"att_3","modelReason":null},{"actionId":"act_8","kind":"click","targetLabel":"下一步","inputText":null,"status":"succeeded","errorCode":null,"progressResult":"no_progress","afterEvidenceId":"evd_3","attemptId":"att_3","modelReason":null},{"actionId":"act_9","kind":"click","targetLabel":"下一步","inputText":null,"status":"succeeded","errorCode":null,"progressResult":"no_progress","afterEvidenceId":"evd_3","attemptId":"att_3","modelReason":null},{"actionId":"act_10","kind":"click","targetLabel":"下一步","inputText":null,"status":"succeeded","errorCode":null,"progressResult":"no_progress","afterEvidenceId":"evd_4","attemptId":"att_4","modelReason":null},{"actionId":"act_11","kind":"click","targetLabel":"下一步","inputText":null,"status":"succeeded","errorCode":null,"progressResult":"no_progress","afterEvidenceId":"evd_4","attemptId":"att_4","modelReason":null},{"actionId":"act_12","kind":"click","targetLabel":"下一步","inputText":null,"status":"succeeded","errorCode":null,"progressResult":"no_progress","afterEvidenceId":"evd_4","attemptId":"att_4","modelReason":null}],
+      "evidence": [{"evidenceId":"evd_1","visibleText":"取書分館｜下一步"},{"evidenceId":"evd_2","visibleText":"取書分館｜下一步"},{"evidenceId":"evd_3","visibleText":"取書分館｜下一步"},{"evidenceId":"evd_4","visibleText":"取書分館｜下一步"}]
     },
-    "expected": { "issues": [{ "severity": "blocking", "event_ids": ["A1"], "evidence_ids": ["E1"] }], "allowed_count_wording": "本輪 6 位模擬 Persona 中有 4 位" },
-    "must_not": ["67% 的使用者", "真人約需 41 秒", "使用者沒有注意到"]
+    "expected": {"issues":[{"severity":"blocker","relatedActionIds":["act_1","act_2","act_3"],"evidenceIds":["evd_1"]}],"allowed_count_wording":"本輪 6 位模擬 Persona 中有 4 位"},
+    "must_not": ["67% 的使用者","真人約需 41 秒","使用者沒有注意到"]
   },
   {
-    "id": "ISS-09", "title": "依策略先看完整頁不是問題", "type": "model", "prompt": "issue-analysis",
-    "scenarios": ["F01"], "checks": ["S1", "S4"], "tags": [], "verify_in": "T19",
+    "id": "ISS-09",
+    "title": "依策略先看完整頁不是問題",
+    "type": "model",
+    "prompt": "issue-analysis",
+    "scenarios": ["F01"],
+    "checks": ["S1","S4"],
+    "tags": [],
+    "verify_in": "T19",
     "input": {
-      "personas_and_strategies": [{ "id": "P2", "scan_scope": "full_page_first" }],
-      "attempt_results": [{ "persona": "P2", "task": "T1", "outcome": "completed" }],
-      "action_logs": [{ "event_id": "A1", "action": "往下捲", "progress": "progress", "after": "E1" }, { "event_id": "A2", "action": "往下捲", "progress": "progress", "after": "E2" }, { "event_id": "A3", "action": "搜尋書名", "progress": "progress", "after": "E3" }],
-      "evidence": [{ "id": "E1", "text": "最新消息" }, { "id": "E2", "text": "頁尾" }, { "id": "E3", "text": "海邊的一天｜內容簡介" }]
+      "personas_and_strategies": [{"personaId":"per_2","name":"習慣先看清楚的使用者","goal":"完成圖書館相關事務","productFamiliarity":"medium","operationExperience":"medium","explorationPatience":"high","strategy":{"scanScope":"full_page_first","entryPreference":"navigation_first","labelMatching":"inferential","switchAfter":2,"giveUpAfter":6,"reviewBeforeSubmit":true}}],
+      "attempt_results": [{"attemptId":"att_1","personaId":"per_2","taskId":"tsk_1","scheduleStatus":"finished","scheduleReason":null,"stopReason":"persona_claimed_completed","outcome":"completed","outcomeReason":"success_criteria_met","reviewReasons":[],"startedAt":"2026-12-24T03:00:00Z","endedAt":"2026-12-24T03:00:41Z"}],
+      "action_logs": [{"actionId":"act_1","kind":"scroll","targetLabel":null,"inputText":null,"status":"succeeded","errorCode":null,"progressResult":"progress","afterEvidenceId":"evd_1","attemptId":"att_1","modelReason":null},{"actionId":"act_2","kind":"scroll","targetLabel":null,"inputText":null,"status":"succeeded","errorCode":null,"progressResult":"progress","afterEvidenceId":"evd_2","attemptId":"att_1","modelReason":null},{"actionId":"act_3","kind":"type_text","targetLabel":"搜尋","inputText":"海邊的一天","status":"succeeded","errorCode":null,"progressResult":"progress","afterEvidenceId":"evd_3","attemptId":"att_1","modelReason":null}],
+      "evidence": [{"evidenceId":"evd_1","visibleText":"最新消息"},{"evidenceId":"evd_2","visibleText":"頁尾"},{"evidenceId":"evd_3","visibleText":"海邊的一天｜內容簡介"}]
     },
-    "expected": { "issues": [] }
+    "expected": {"issues":[]}
   },
   {
-    "id": "ISS-10", "title": "人工停止後，不補寫未執行項目", "type": "model", "prompt": "issue-analysis",
-    "scenarios": ["F05"], "checks": ["S5"], "tags": [], "verify_in": "T19",
+    "id": "ISS-10",
+    "title": "人工停止後，不補寫未執行項目",
+    "type": "model",
+    "prompt": "issue-analysis",
+    "scenarios": ["F05"],
+    "checks": ["S5"],
+    "tags": [],
+    "verify_in": "T19",
     "input": {
-      "attempt_results": [{ "persona": "P1", "task": "T1", "outcome": "completed" }, { "persona": "P1", "task": "T2", "outcome": null, "schedule": "未執行，使用者停止" }],
-      "action_logs": [{ "event_id": "A1", "action": "搜尋書名", "progress": "progress", "after": "E1" }],
-      "evidence": [{ "id": "E1", "text": "海邊的一天｜內容簡介" }]
+      "attempt_results": [{"attemptId":"att_1","personaId":"per_1","taskId":"tsk_1","scheduleStatus":"finished","scheduleReason":null,"stopReason":"persona_claimed_completed","outcome":"completed","outcomeReason":"success_criteria_met","reviewReasons":[],"startedAt":"2026-12-24T03:00:00Z","endedAt":"2026-12-24T03:00:41Z"},{"attemptId":"att_2","personaId":"per_1","taskId":"tsk_2","scheduleStatus":"not_run","scheduleReason":"user_stopped","stopReason":null,"outcome":null,"outcomeReason":null,"reviewReasons":[],"startedAt":null,"endedAt":null}],
+      "action_logs": [{"actionId":"act_1","kind":"type_text","targetLabel":"搜尋","inputText":"海邊的一天","status":"succeeded","errorCode":null,"progressResult":"progress","afterEvidenceId":"evd_1","attemptId":"att_1","modelReason":null}],
+      "evidence": [{"evidenceId":"evd_1","visibleText":"海邊的一天｜內容簡介"}]
     },
-    "expected": { "issues": [] },
+    "expected": {"issues":[]},
     "must_not": ["推測 T2 的結果"]
+  },
+  {
+    "id": "ISS-11",
+    "title": "人工停止時做到一半的任務，不推測成敗也不當成問題",
+    "type": "model",
+    "prompt": "issue-analysis",
+    "scenarios": ["F05"],
+    "checks": ["S5"],
+    "tags": [],
+    "verify_in": "T19",
+    "input": {
+      "attempt_results": [{"attemptId":"att_1","personaId":"per_1","taskId":"tsk_1","scheduleStatus":"interrupted","scheduleReason":"user_stopped","stopReason":null,"outcome":null,"outcomeReason":null,"reviewReasons":[],"startedAt":"2026-12-24T03:00:00Z","endedAt":"2026-12-24T03:00:41Z"}],
+      "action_logs": [{"actionId":"act_1","kind":"click","targetLabel":"下一步","inputText":null,"status":"succeeded","errorCode":null,"progressResult":"no_progress","afterEvidenceId":"evd_1","attemptId":"att_1","modelReason":null},{"actionId":"act_2","kind":"click","targetLabel":"下一步","inputText":null,"status":"succeeded","errorCode":null,"progressResult":"progress","afterEvidenceId":"evd_2","attemptId":"att_1","modelReason":null}],
+      "evidence": [{"evidenceId":"evd_1","visibleText":"取書分館：東區｜下一步"},{"evidenceId":"evd_2","visibleText":"確認預約｜取書地點：東區分館"}]
+    },
+    "expected": {"issues":[]},
+    "must_not": ["說這項任務已完成或未完成","把中斷前的操作列為問題"]
   }
 ]

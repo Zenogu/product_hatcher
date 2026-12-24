@@ -1,46 +1,58 @@
 {
-  "manifest_version": "1.0.0",
+  "manifest_version": "2.0.0",
   "status": "draft_not_model_tested",
   "prompts": [
     {
       "id": "persona-generation",
-      "version": "1.0.0",
-      "file": "persona-generation.v1.md",
+      "version": "2.0.0",
+      "file": "persona-generation.v2.md",
+      "sha256": "8537f68ebbb0a631791b785c340106fcf777f01b27b9775ee87ae886086279a6",
+      "output": "personaDraft",
       "inputs": ["project_brief", "start_page_observation"],
       "forbidden_inputs": ["source_code", "previous_reports", "task_specification"]
     },
     {
       "id": "task-specification",
-      "version": "1.0.0",
-      "file": "task-specification.v1.md",
+      "version": "2.0.0",
+      "file": "task-specification.v2.md",
+      "sha256": "e6fb1aea71a4bb23974f7b0cdba519bcf2ce611ab3653f710ae2fe0fbf89b0ee",
+      "output": "taskDraft",
       "inputs": ["project_brief", "start_page_observation", "confirmed_personas", "user_provided_conditions"],
       "forbidden_inputs": ["source_code", "previous_reports", "known_issues"]
     },
     {
       "id": "action-decision",
-      "version": "1.0.0",
-      "file": "action-decision.v1.md",
-      "inputs": ["persona_profile", "strategy_rules", "task_goal", "available_data", "allowed_scope", "stop_boundary"],
-      "forbidden_inputs": ["success_criteria", "action_limit", "remaining_actions", "other_persona_results", "previous_run_results", "change_plan", "source_code", "page_url"]
+      "version": "2.0.0",
+      "file": "action-decision.v2.md",
+      "sha256": "afa248b975f2dfbaa022c3966f382861bce47d4df6d5687a370ffea9cf6ded63",
+      "output": "tools",
+      "inputs": ["persona_profile", "strategy_rules", "task_goal", "available_data", "allowed_scope", "stop_boundaries"],
+      "forbidden_inputs": ["success_criteria", "action_limit", "remaining_actions", "no_progress_streak", "other_persona_results", "previous_run_results", "change_plan", "source_code", "page_url", "blocked_labels", "target_region"]
     },
     {
-      "id": "outcome-judgement",
-      "version": "1.0.0",
-      "file": "outcome-judgement.v1.md",
+      "id": "outcome-judgment",
+      "version": "2.0.0",
+      "file": "outcome-judgment.v2.md",
+      "sha256": "5c6beec605ad8ef61af55b452a75ddd609b250d8d428f1b9e7b1e5585392bffd",
+      "output": "successJudgment",
       "inputs": ["task_goal", "start_conditions", "success_criteria", "executor_stop_reason", "executor_errors", "action_log", "evidence"],
-      "forbidden_inputs": ["actor_claim", "other_persona_results", "source_code"]
+      "forbidden_inputs": ["persona_report", "model_reason", "other_persona_results", "source_code"]
     },
     {
       "id": "issue-analysis",
-      "version": "1.0.0",
-      "file": "issue-analysis.v1.md",
+      "version": "2.0.0",
+      "file": "issue-analysis.v2.md",
+      "sha256": "a22504eb97774c76a385f269c233887f0d7ae57694eb6ac296185ef073f71c3a",
+      "output": "analysis",
       "inputs": ["project_brief", "personas_and_strategies", "task_specification", "attempt_results", "action_logs", "evidence"],
       "forbidden_inputs": ["source_code", "credentials"]
     },
     {
       "id": "static-change-plan",
-      "version": "1.0.0",
-      "file": "static-change-plan.v1.md",
+      "version": "2.0.0",
+      "file": "static-change-plan.v2.md",
+      "sha256": "05aee8f6da9ac09bad57dcdce3a2262084ec9721a10c4c4828daf5472942f449",
+      "output": "changePlan",
       "inputs": ["confirmed_issues", "source_files", "source_version_note"],
       "forbidden_inputs": ["credentials", "files_outside_scope"]
     }

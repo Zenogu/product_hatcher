@@ -3,7 +3,7 @@
   "$id": "https://contracts.local/v1/evidence.schema.json",
   "title": "Evidence",
   "type": "object", "additionalProperties": false,
-  "required": ["schemaVersion", "evidenceId", "runId", "personaId", "taskId", "attemptId", "phase", "kind", "capturedAt", "resourcePath", "mediaType", "sha256", "byteLength", "image", "viewport", "scroll", "url", "state", "stateKeySha256", "progressSha256", "screenGroupId", "maskedRegionCount"],
+  "required": ["schemaVersion", "evidenceId", "runId", "personaId", "taskId", "attemptId", "phase", "kind", "capturedAt", "resourcePath", "mediaType", "sha256", "byteLength", "image", "viewport", "scroll", "url", "state", "stateKeySha256", "progressSha256", "screenGroupId", "visibleText", "visibleTextTruncated", "canScroll", "noiseRegionCount", "maskedRegionCount"],
   "properties": {
     "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
     "evidenceId": { "$ref": "common.schema.json#/$defs/evidenceId" },
@@ -33,6 +33,10 @@
     "stateKeySha256": { "$ref": "common.schema.json#/$defs/sha256" },
     "progressSha256": { "$ref": "common.schema.json#/$defs/sha256" },
     "screenGroupId": { "$ref": "common.schema.json#/$defs/screenGroupId" },
+    "visibleText": { "$ref": "observation.schema.json#/properties/visibleText", "description": "當時交給模型的可見文字（機密已遮蔽）；用來核對判定與分析引用的文字。" },
+    "visibleTextTruncated": { "type": "boolean" },
+    "canScroll": { "$ref": "observation.schema.json#/properties/canScroll" },
+    "noiseRegionCount": { "type": "integer", "minimum": 0, "description": "取樣期間自行變動、未納入 progressSha256 的區域數。" },
     "maskedRegionCount": { "type": "integer", "minimum": 0 }
   },
   "$defs": {

@@ -1,0 +1,28 @@
+{
+  "note": "六個策略值的唯一來源。ruleText 原樣放進 action-decision 提示的 strategy_rules；{n} 代入數值。",
+  "minDifferentFieldsPerPair": 2,
+  "minValuesPerField": 2,
+  "fields": [
+    { "field": "scanScope", "label": "先看多少", "options": [
+      { "value": "viewport_first", "label": "看到合適的就動手", "ruleText": "目前畫面有看起來合適的項目時，直接嘗試，不先捲動" },
+      { "value": "full_page_first", "label": "先看完整頁", "ruleText": "到新頁面時，先往下捲到底看過一遍，再決定點哪裡" } ] },
+    { "field": "entryPreference", "label": "先找哪種入口", "options": [
+      { "value": "search_first", "label": "先用搜尋", "ruleText": "看得到搜尋欄時，先用搜尋" },
+      { "value": "navigation_first", "label": "先看選單", "ruleText": "先從選單或分類找" },
+      { "value": "content_first", "label": "先看主要內容", "ruleText": "先看頁面主要內容裡的連結與按鈕" } ] },
+    { "field": "labelMatching", "label": "怎麼理解文字", "options": [
+      { "value": "literal", "label": "字面相符才點", "ruleText": "只點文字與任務用詞直接相關的項目；都沒有時才嘗試其他項目" },
+      { "value": "inferential", "label": "會推測相近說法", "ruleText": "文字不完全相同但意思可能相近時，也會嘗試" } ] },
+    { "field": "switchAfter", "label": "幾次沒反應就換方法", "options": [
+      { "value": 1, "label": "1 次", "ruleText": "同一個動作 {n} 次沒有反應，就換別的方法" },
+      { "value": 2, "label": "2 次", "ruleText": "同一個動作 {n} 次沒有反應，就換別的方法" },
+      { "value": 3, "label": "3 次", "ruleText": "同一個動作 {n} 次沒有反應，就換別的方法" } ] },
+    { "field": "giveUpAfter", "label": "幾次走不通就放棄", "options": [
+      { "value": 2, "label": "2 次", "ruleText": "累計 {n} 次走不通，才可以回報做不到" },
+      { "value": 4, "label": "4 次", "ruleText": "累計 {n} 次走不通，才可以回報做不到" },
+      { "value": 6, "label": "6 次", "ruleText": "累計 {n} 次走不通，才可以回報做不到" } ] },
+    { "field": "reviewBeforeSubmit", "label": "送出前是否檢查", "options": [
+      { "value": true, "label": "會檢查", "ruleText": "送出表單前，先看過已填的內容，有錯就改" },
+      { "value": false, "label": "填完就送出", "ruleText": "填完就送出，不特別回頭檢查" } ] }
+  ]
+}

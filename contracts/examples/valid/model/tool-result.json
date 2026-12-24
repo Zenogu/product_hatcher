@@ -3,10 +3,9 @@
   "actionStatus": "failed",
   "errorCode": "target_obscured",
   "message": "目標被其他內容擋住。",
-  "actionsRemaining": 29,
+  "visibleChange": false,
   "observation": {
     "observationIndex": 1,
-    "address": "http://127.0.0.1:4173/",
     "viewport": {
       "width": 1280,
       "height": 800,

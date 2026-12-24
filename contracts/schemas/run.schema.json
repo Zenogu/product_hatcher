@@ -38,6 +38,15 @@
     { "if": { "properties": { "status": { "const": "stopping" } } }, "then": { "properties": { "stopRequestedAt": { "type": "string" } } } }
   ],
   "$defs": {
+    "modelStep": {
+      "type": "object", "additionalProperties": false, "required": ["promptVersion", "promptSha256", "effort", "maxTokens"],
+      "properties": {
+        "promptVersion": { "$ref": "common.schema.json#/$defs/promptVersion" },
+        "promptSha256": { "$ref": "common.schema.json#/$defs/sha256", "description": "等於 prompts/manifest.json 記錄的檔案雜湊。" },
+        "effort": { "enum": ["low", "medium", "high", "xhigh", "max"] },
+        "maxTokens": { "type": "integer", "minimum": 1024, "maximum": 128000 }
+      }
+    },
     "runError": {
       "type": "object", "additionalProperties": false, "required": ["code", "message"],
       "properties": { "code": { "anyOf": [{ "$ref": "common.schema.json#/$defs/executionErrorReason" }, { "enum": ["app_interrupted"] }] }, "message": { "$ref": "common.schema.json#/$defs/text" } }
@@ -66,16 +75,17 @@
           }
         },
         "model": {
-          "type": "object", "additionalProperties": false, "required": ["provider", "modelId", "verification", "promptVersions", "toolsVersion"],
+          "type": "object", "additionalProperties": false, "required": ["provider", "modelId", "verification", "steps", "toolsVersion"],
           "properties": {
             "provider": { "const": "anthropic" },
             "modelId": { "$ref": "common.schema.json#/$defs/shortText" },
             "verification": { "enum": ["candidate", "verified"], "description": "T07 實測通過前一律為 candidate。" },
-            "promptVersions": {
-              "type": "object", "additionalProperties": false, "required": ["execution", "judgment", "analysis"],
-              "properties": { "execution": { "$ref": "common.schema.json#/$defs/shortText" }, "judgment": { "$ref": "common.schema.json#/$defs/shortText" }, "analysis": { "$ref": "common.schema.json#/$defs/shortText" } }
+            "steps": {
+              "type": "object", "additionalProperties": false, "required": ["action-decision", "outcome-judgment", "issue-analysis"],
+              "properties": { "action-decision": { "$ref": "#/$defs/modelStep" }, "outcome-judgment": { "$ref": "#/$defs/modelStep" }, "issue-analysis": { "$ref": "#/$defs/modelStep" } },
+              "description": "鍵為 promptId。整輪只用同一個 modelId，不自動改用其他模型。"
             },
-            "toolsVersion": { "const": "1.0.0" }
+            "toolsVersion": { "const": "1.1.0" }
           }
         }
       }

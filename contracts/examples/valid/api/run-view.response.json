@@ -1,6 +1,6 @@
 {
   "run": {
-    "schemaVersion": "1.0.0",
+    "schemaVersion": "1.1.0",
     "runId": "run_stopped",
     "projectId": "prj_demo",
     "status": "stopped",
@@ -9,7 +9,7 @@
     "analysisStatus": "not_started",
     "snapshot": {
       "project": {
-        "schemaVersion": "1.0.0",
+        "schemaVersion": "1.1.0",
         "projectId": "prj_demo",
         "version": 1,
         "url": "http://127.0.0.1:4173/",
@@ -20,7 +20,7 @@
         "updatedAt": "2026-12-24T02:00:05Z"
       },
       "personaSet": {
-        "schemaVersion": "1.0.0",
+        "schemaVersion": "1.1.0",
         "personaSetId": "pst_demo",
         "projectId": "prj_demo",
         "projectVersion": 1,
@@ -28,7 +28,7 @@
         "status": "confirmed",
         "confirmation": {
           "confirmedAt": "2026-12-24T02:02:00Z",
-          "contentSha256": "567f8a68ba31bc7bd411df9d280a211fc6260fc90b80ecff2af6d29d7041069b"
+          "contentSha256": "b89f93581365fde9a94ae2b22bad4b7e79a68a5b688c5049db28c7aba0b49db4"
         },
         "personas": [
           {
@@ -38,12 +38,15 @@
             "productFamiliarity": "low",
             "operationExperience": "low",
             "explorationPatience": "low",
-            "strategyRules": [
-              {
-                "situation": "第一眼沒看到相關文字",
-                "behavior": "只嘗試最顯眼的一個入口，再不行就放棄"
-              }
-            ]
+            "strategy": {
+              "scanScope": "viewport_first",
+              "entryPreference": "search_first",
+              "labelMatching": "literal",
+              "switchAfter": 3,
+              "giveUpAfter": 2,
+              "reviewBeforeSubmit": false
+            },
+            "strategySummary": "看到合適的項目就動手，很快放棄"
           },
           {
             "personaId": "per_02",
@@ -52,12 +55,15 @@
             "productFamiliarity": "low",
             "operationExperience": "high",
             "explorationPatience": "high",
-            "strategyRules": [
-              {
-                "situation": "找不到入口",
-                "behavior": "先捲動看完整頁，再開啟選單"
-              }
-            ]
+            "strategy": {
+              "scanScope": "full_page_first",
+              "entryPreference": "navigation_first",
+              "labelMatching": "inferential",
+              "switchAfter": 2,
+              "giveUpAfter": 6,
+              "reviewBeforeSubmit": true
+            },
+            "strategySummary": "先捲動看完整頁，再從選單找"
           },
           {
             "personaId": "per_03",
@@ -66,12 +72,15 @@
             "productFamiliarity": "high",
             "operationExperience": "medium",
             "explorationPatience": "medium",
-            "strategyRules": [
-              {
-                "situation": "看到熟悉的詞",
-                "behavior": "直接點擊，不先讀說明"
-              }
-            ]
+            "strategy": {
+              "scanScope": "viewport_first",
+              "entryPreference": "content_first",
+              "labelMatching": "inferential",
+              "switchAfter": 1,
+              "giveUpAfter": 4,
+              "reviewBeforeSubmit": false
+            },
+            "strategySummary": "看到相近的詞就點，沒反應就換"
           },
           {
             "personaId": "per_04",
@@ -80,12 +89,15 @@
             "productFamiliarity": "medium",
             "operationExperience": "low",
             "explorationPatience": "high",
-            "strategyRules": [
-              {
-                "situation": "按下按鈕沒有反應",
-                "behavior": "重複按同一個按鈕確認"
-              }
-            ]
+            "strategy": {
+              "scanScope": "viewport_first",
+              "entryPreference": "navigation_first",
+              "labelMatching": "literal",
+              "switchAfter": 3,
+              "giveUpAfter": 6,
+              "reviewBeforeSubmit": true
+            },
+            "strategySummary": "沒有反應時會重複按同一個按鈕確認"
           },
           {
             "personaId": "per_05",
@@ -94,12 +106,15 @@
             "productFamiliarity": "medium",
             "operationExperience": "high",
             "explorationPatience": "low",
-            "strategyRules": [
-              {
-                "situation": "頁面文字很多",
-                "behavior": "只看標題與按鈕"
-              }
-            ]
+            "strategy": {
+              "scanScope": "full_page_first",
+              "entryPreference": "content_first",
+              "labelMatching": "literal",
+              "switchAfter": 1,
+              "giveUpAfter": 2,
+              "reviewBeforeSubmit": true
+            },
+            "strategySummary": "先看完整頁，走不通兩次就放棄"
           },
           {
             "personaId": "per_06",
@@ -108,19 +123,25 @@
             "productFamiliarity": "high",
             "operationExperience": "high",
             "explorationPatience": "high",
-            "strategyRules": [
-              {
-                "situation": "有多個可能入口",
-                "behavior": "逐一比較後再選擇"
-              }
-            ]
+            "strategy": {
+              "scanScope": "full_page_first",
+              "entryPreference": "search_first",
+              "labelMatching": "literal",
+              "switchAfter": 2,
+              "giveUpAfter": 4,
+              "reviewBeforeSubmit": true
+            },
+            "strategySummary": "先看完整頁再用搜尋，送出前會檢查"
           }
         ],
-        "promptVersion": "persona-0.1.0",
+        "assumptions": [
+          "示意假設：簡介未說明是否需要會員。"
+        ],
+        "promptVersion": "persona-generation-2.0.0",
         "createdAt": "2026-12-24T02:01:00Z"
       },
       "taskSpecification": {
-        "schemaVersion": "1.0.0",
+        "schemaVersion": "1.1.0",
         "taskSpecId": "tsp_demo",
         "projectId": "prj_demo",
         "projectVersion": 1,
@@ -130,7 +151,7 @@
         "status": "confirmed",
         "confirmation": {
           "confirmedAt": "2026-12-24T02:04:00Z",
-          "contentSha256": "0e265ed502d25e7ff63605eb484e813683cbc506fe4ca3abb2e49182ae674a4d"
+          "contentSha256": "fed39cab86f4c4f54f2a88dd1e7fcebd88a3a419d9af2dfb653f04a1ebc763e4"
         },
         "tasks": [
           {
@@ -138,6 +159,7 @@
             "name": "查開放時間",
             "goal": "確認星期六幾點開門。",
             "personaScope": "all",
+            "availableData": [],
             "startConditions": {
               "startUrl": "http://127.0.0.1:4173/",
               "session": "fresh",
@@ -170,6 +192,7 @@
             "name": "預約活動",
             "goal": "預約一場親子活動，在正式送出前停下。",
             "personaScope": "all",
+            "availableData": [],
             "startConditions": {
               "startUrl": "http://127.0.0.1:4173/",
               "session": "fresh",
@@ -210,6 +233,7 @@
             "name": "查借閱紀錄",
             "goal": "找出目前借了哪些書。",
             "personaScope": "all",
+            "availableData": [],
             "startConditions": {
               "startUrl": "http://127.0.0.1:4173/",
               "session": "fresh",
@@ -240,12 +264,23 @@
             "missingConditionHandling": "標示為條件不足並停止此任務。"
           }
         ],
-        "promptVersion": "task-0.1.0",
+        "reviewItems": [
+          {
+            "reviewItemId": "rvi_01",
+            "kind": "missing_condition",
+            "source": "model",
+            "taskId": "tsk_03",
+            "message": "查借閱紀錄可能需要登入，請補充測試帳號或調整任務。"
+          }
+        ],
+        "promptVersion": "task-specification-2.0.0",
         "createdAt": "2026-12-24T02:03:00Z"
       },
       "limits": {
-        "maxModelTurnsPerAttempt": 60,
+        "modelTurnsPerAction": 2,
+        "extraModelTurns": 10,
         "maxConsecutiveIdleTurns": 5,
+        "idleReminderAfterTurns": 3,
         "maxInvalidModelOutputs": 3,
         "maxPreparationActions": 15,
         "modelRequestTimeoutMs": 120000,
@@ -253,6 +288,7 @@
         "actionTimeoutMs": 10000,
         "navigationTimeoutMs": 30000,
         "settleTimeoutMs": 5000,
+        "noiseSampleIntervalMs": 500,
         "attemptTimeoutMs": 1200000,
         "maxConsecutiveExecutionErrors": 3
       },
@@ -274,15 +310,30 @@
         "provider": "anthropic",
         "modelId": "claude-opus-5-6",
         "verification": "candidate",
-        "promptVersions": {
-          "execution": "execution-0.1.0",
-          "judgment": "judgment-0.1.0",
-          "analysis": "analysis-0.1.0"
+        "steps": {
+          "action-decision": {
+            "promptVersion": "action-decision-2.0.0",
+            "promptSha256": "8b05b7e275718d12d4c6336bad0e9ae716905f7f8486ef9ee5c85485761e4e28",
+            "effort": "medium",
+            "maxTokens": 8000
+          },
+          "outcome-judgment": {
+            "promptVersion": "outcome-judgment-2.0.0",
+            "promptSha256": "b70c73cd102e74f47c3c60bf8499576072104c37ef25960e1a4dd10e54d1d7fe",
+            "effort": "high",
+            "maxTokens": 16000
+          },
+          "issue-analysis": {
+            "promptVersion": "issue-analysis-2.0.0",
+            "promptSha256": "596afbed0bcf1207e4a010c8aa09ff25ef022f3ce400e166341e5b2fb163c411",
+            "effort": "high",
+            "maxTokens": 16000
+          }
         },
-        "toolsVersion": "1.0.0"
+        "toolsVersion": "1.1.0"
       }
     },
-    "snapshotSha256": "df860c852aa5508b00db530aaf7d018b946bdd082170af5649f08e85fe29cfb3",
+    "snapshotSha256": "581cc9a9ddc5d6a03a7a973520a7acb64d9c6c5434839846a8d8cafcf7b7a784",
     "comparison": null,
     "createdAt": "2026-12-24T03:00:02Z",
     "startedAt": "2026-12-24T03:00:04Z",
@@ -291,7 +342,7 @@
   },
   "attempts": [
     {
-      "schemaVersion": "1.0.0",
+      "schemaVersion": "1.1.0",
       "attemptId": "att_stopped-01",
       "runId": "run_stopped",
       "personaId": "per_01",
@@ -299,28 +350,40 @@
       "order": 1,
       "scheduleStatus": "finished",
       "scheduleReason": null,
-      "outcome": "completed",
-      "outcomeReason": "success_criteria_met",
-      "outcomeMessage": "畫面可見成功條件所述內容。",
-      "startConditionCheck": {
-        "status": "met",
-        "message": "起始頁已開啟。",
-        "evidenceIds": [
-          "evd_stopped-001"
-        ]
-      },
+      "stopReason": "persona_claimed_completed",
+      "judgmentStatus": "judged",
       "judgment": {
-        "personaClaim": "completed",
+        "blockedReason": null,
+        "blockedRationale": null,
+        "blockedEvidenceIds": [],
         "criteria": [
           {
             "criterionId": "crt_01-1",
             "verdict": "met",
             "judgedBy": "executor",
             "rationale": "畫面可見成功條件所述內容。",
+            "quote": "開放時間",
             "evidenceIds": [
               "evd_stopped-002"
             ]
           }
+        ]
+      },
+      "deadEndCount": 0,
+      "outcome": "completed",
+      "outcomeReason": "success_criteria_met",
+      "outcomeMessage": "畫面可見成功條件所述內容。",
+      "reviewReasons": [],
+      "personaReport": {
+        "claim": "completed",
+        "explanation": "示意：依目前畫面回報。"
+      },
+      "startConditionCheck": {
+        "status": "met",
+        "message": "起始頁已開啟。",
+        "unverified": [],
+        "evidenceIds": [
+          "evd_stopped-001"
         ]
       },
       "actionCount": 1,
@@ -331,7 +394,7 @@
       "endedAt": "2026-12-24T03:00:13Z"
     },
     {
-      "schemaVersion": "1.0.0",
+      "schemaVersion": "1.1.0",
       "attemptId": "att_stopped-02",
       "runId": "run_stopped",
       "personaId": "per_01",
@@ -339,39 +402,48 @@
       "order": 2,
       "scheduleStatus": "finished",
       "scheduleReason": null,
-      "outcome": "not_completed",
-      "outcomeReason": "no_progress_limit_reached",
-      "outcomeMessage": "連續三次按預約，畫面都沒有改變。",
-      "startConditionCheck": {
-        "status": "met",
-        "message": "起始頁已開啟。",
-        "evidenceIds": [
-          "evd_stopped-003"
-        ]
-      },
+      "stopReason": "no_progress_limit_reached",
+      "judgmentStatus": "judged",
       "judgment": {
-        "personaClaim": "none",
+        "blockedReason": null,
+        "blockedRationale": null,
+        "blockedEvidenceIds": [],
         "criteria": [
           {
             "criterionId": "crt_02-1",
             "verdict": "not_met",
             "judgedBy": "model",
             "rationale": "連續三次按預約，畫面都沒有改變。",
+            "quote": null,
             "evidenceIds": [
               "evd_stopped-008"
             ]
           }
         ]
       },
+      "deadEndCount": 1,
+      "outcome": "not_completed",
+      "outcomeReason": "no_progress_limit_reached",
+      "outcomeMessage": "連續三次按預約，畫面都沒有改變。",
+      "reviewReasons": [],
+      "personaReport": null,
+      "startConditionCheck": {
+        "status": "met",
+        "message": "起始頁已開啟。",
+        "unverified": [],
+        "evidenceIds": [
+          "evd_stopped-003"
+        ]
+      },
       "actionCount": 5,
       "preparationActionCount": 0,
-      "modelTurnCount": 6,
+      "modelTurnCount": 5,
       "modelRetryCount": 0,
       "startedAt": "2026-12-24T03:00:15Z",
       "endedAt": "2026-12-24T03:00:38Z"
     },
     {
-      "schemaVersion": "1.0.0",
+      "schemaVersion": "1.1.0",
       "attemptId": "att_stopped-03",
       "runId": "run_stopped",
       "personaId": "per_01",
@@ -379,17 +451,25 @@
       "order": 3,
       "scheduleStatus": "finished",
       "scheduleReason": null,
+      "stopReason": "login_required",
+      "judgmentStatus": "not_judged",
+      "judgment": null,
+      "deadEndCount": 0,
       "outcome": "blocked_precondition",
       "outcomeReason": "login_required",
       "outcomeMessage": "查借閱紀錄需要登入，但沒有提供測試帳號。",
+      "reviewReasons": [],
+      "personaReport": null,
       "startConditionCheck": {
         "status": "not_met",
         "message": "查借閱紀錄需要登入，但沒有提供測試帳號。",
+        "unverified": [
+          "帳號內至少有一筆借閱紀錄"
+        ],
         "evidenceIds": [
           "evd_stopped-009"
         ]
       },
-      "judgment": null,
       "actionCount": 0,
       "preparationActionCount": 0,
       "modelTurnCount": 0,
@@ -398,7 +478,7 @@
       "endedAt": "2026-12-24T03:00:43Z"
     },
     {
-      "schemaVersion": "1.0.0",
+      "schemaVersion": "1.1.0",
       "attemptId": "att_stopped-04",
       "runId": "run_stopped",
       "personaId": "per_02",
@@ -406,28 +486,40 @@
       "order": 4,
       "scheduleStatus": "finished",
       "scheduleReason": null,
-      "outcome": "completed",
-      "outcomeReason": "success_criteria_met",
-      "outcomeMessage": "畫面可見成功條件所述內容。",
-      "startConditionCheck": {
-        "status": "met",
-        "message": "起始頁已開啟。",
-        "evidenceIds": [
-          "evd_stopped-010"
-        ]
-      },
+      "stopReason": "persona_claimed_completed",
+      "judgmentStatus": "judged",
       "judgment": {
-        "personaClaim": "completed",
+        "blockedReason": null,
+        "blockedRationale": null,
+        "blockedEvidenceIds": [],
         "criteria": [
           {
             "criterionId": "crt_01-1",
             "verdict": "met",
             "judgedBy": "executor",
             "rationale": "畫面可見成功條件所述內容。",
+            "quote": "開放時間",
             "evidenceIds": [
               "evd_stopped-013"
             ]
           }
+        ]
+      },
+      "deadEndCount": 1,
+      "outcome": "completed",
+      "outcomeReason": "success_criteria_met",
+      "outcomeMessage": "畫面可見成功條件所述內容。",
+      "reviewReasons": [],
+      "personaReport": {
+        "claim": "completed",
+        "explanation": "示意：依目前畫面回報。"
+      },
+      "startConditionCheck": {
+        "status": "met",
+        "message": "起始頁已開啟。",
+        "unverified": [],
+        "evidenceIds": [
+          "evd_stopped-010"
         ]
       },
       "actionCount": 3,
@@ -438,7 +530,7 @@
       "endedAt": "2026-12-24T03:01:00Z"
     },
     {
-      "schemaVersion": "1.0.0",
+      "schemaVersion": "1.1.0",
       "attemptId": "att_stopped-05",
       "runId": "run_stopped",
       "personaId": "per_02",
@@ -446,26 +538,32 @@
       "order": 5,
       "scheduleStatus": "interrupted",
       "scheduleReason": "user_stopped",
+      "stopReason": null,
+      "judgmentStatus": "not_judged",
+      "judgment": null,
+      "deadEndCount": 0,
       "outcome": null,
       "outcomeReason": null,
       "outcomeMessage": "使用者停止測試時此任務尚未結束。",
+      "reviewReasons": [],
+      "personaReport": null,
       "startConditionCheck": {
         "status": "met",
         "message": "起始頁已開啟。",
+        "unverified": [],
         "evidenceIds": [
           "evd_stopped-014"
         ]
       },
-      "judgment": null,
       "actionCount": 1,
       "preparationActionCount": 0,
-      "modelTurnCount": 2,
+      "modelTurnCount": 1,
       "modelRetryCount": 0,
       "startedAt": "2026-12-24T03:01:02Z",
       "endedAt": "2026-12-24T03:01:10Z"
     },
     {
-      "schemaVersion": "1.0.0",
+      "schemaVersion": "1.1.0",
       "attemptId": "att_stopped-06",
       "runId": "run_stopped",
       "personaId": "per_02",
@@ -473,15 +571,21 @@
       "order": 6,
       "scheduleStatus": "not_run",
       "scheduleReason": "user_stopped",
+      "stopReason": null,
       "outcome": null,
       "outcomeReason": null,
       "outcomeMessage": null,
+      "reviewReasons": [],
       "startConditionCheck": {
         "status": "not_checked",
         "message": null,
+        "unverified": [],
         "evidenceIds": []
       },
+      "personaReport": null,
+      "judgmentStatus": "not_judged",
       "judgment": null,
+      "deadEndCount": 0,
       "actionCount": 0,
       "preparationActionCount": 0,
       "modelTurnCount": 0,
@@ -490,7 +594,7 @@
       "endedAt": null
     },
     {
-      "schemaVersion": "1.0.0",
+      "schemaVersion": "1.1.0",
       "attemptId": "att_stopped-07",
       "runId": "run_stopped",
       "personaId": "per_03",
@@ -498,15 +602,21 @@
       "order": 7,
       "scheduleStatus": "not_run",
       "scheduleReason": "user_stopped",
+      "stopReason": null,
       "outcome": null,
       "outcomeReason": null,
       "outcomeMessage": null,
+      "reviewReasons": [],
       "startConditionCheck": {
         "status": "not_checked",
         "message": null,
+        "unverified": [],
         "evidenceIds": []
       },
+      "personaReport": null,
+      "judgmentStatus": "not_judged",
       "judgment": null,
+      "deadEndCount": 0,
       "actionCount": 0,
       "preparationActionCount": 0,
       "modelTurnCount": 0,
@@ -515,7 +625,7 @@
       "endedAt": null
     },
     {
-      "schemaVersion": "1.0.0",
+      "schemaVersion": "1.1.0",
       "attemptId": "att_stopped-08",
       "runId": "run_stopped",
       "personaId": "per_03",
@@ -523,15 +633,21 @@
       "order": 8,
       "scheduleStatus": "not_run",
       "scheduleReason": "user_stopped",
+      "stopReason": null,
       "outcome": null,
       "outcomeReason": null,
       "outcomeMessage": null,
+      "reviewReasons": [],
       "startConditionCheck": {
         "status": "not_checked",
         "message": null,
+        "unverified": [],
         "evidenceIds": []
       },
+      "personaReport": null,
+      "judgmentStatus": "not_judged",
       "judgment": null,
+      "deadEndCount": 0,
       "actionCount": 0,
       "preparationActionCount": 0,
       "modelTurnCount": 0,
@@ -540,7 +656,7 @@
       "endedAt": null
     },
     {
-      "schemaVersion": "1.0.0",
+      "schemaVersion": "1.1.0",
       "attemptId": "att_stopped-09",
       "runId": "run_stopped",
       "personaId": "per_03",
@@ -548,15 +664,21 @@
       "order": 9,
       "scheduleStatus": "not_run",
       "scheduleReason": "user_stopped",
+      "stopReason": null,
       "outcome": null,
       "outcomeReason": null,
       "outcomeMessage": null,
+      "reviewReasons": [],
       "startConditionCheck": {
         "status": "not_checked",
         "message": null,
+        "unverified": [],
         "evidenceIds": []
       },
+      "personaReport": null,
+      "judgmentStatus": "not_judged",
       "judgment": null,
+      "deadEndCount": 0,
       "actionCount": 0,
       "preparationActionCount": 0,
       "modelTurnCount": 0,
@@ -565,7 +687,7 @@
       "endedAt": null
     },
     {
-      "schemaVersion": "1.0.0",
+      "schemaVersion": "1.1.0",
       "attemptId": "att_stopped-10",
       "runId": "run_stopped",
       "personaId": "per_04",
@@ -573,15 +695,21 @@
       "order": 10,
       "scheduleStatus": "not_run",
       "scheduleReason": "user_stopped",
+      "stopReason": null,
       "outcome": null,
       "outcomeReason": null,
       "outcomeMessage": null,
+      "reviewReasons": [],
       "startConditionCheck": {
         "status": "not_checked",
         "message": null,
+        "unverified": [],
         "evidenceIds": []
       },
+      "personaReport": null,
+      "judgmentStatus": "not_judged",
       "judgment": null,
+      "deadEndCount": 0,
       "actionCount": 0,
       "preparationActionCount": 0,
       "modelTurnCount": 0,
@@ -590,7 +718,7 @@
       "endedAt": null
     },
     {
-      "schemaVersion": "1.0.0",
+      "schemaVersion": "1.1.0",
       "attemptId": "att_stopped-11",
       "runId": "run_stopped",
       "personaId": "per_04",
@@ -598,15 +726,21 @@
       "order": 11,
       "scheduleStatus": "not_run",
       "scheduleReason": "user_stopped",
+      "stopReason": null,
       "outcome": null,
       "outcomeReason": null,
       "outcomeMessage": null,
+      "reviewReasons": [],
       "startConditionCheck": {
         "status": "not_checked",
         "message": null,
+        "unverified": [],
         "evidenceIds": []
       },
+      "personaReport": null,
+      "judgmentStatus": "not_judged",
       "judgment": null,
+      "deadEndCount": 0,
       "actionCount": 0,
       "preparationActionCount": 0,
       "modelTurnCount": 0,
@@ -615,7 +749,7 @@
       "endedAt": null
     },
     {
-      "schemaVersion": "1.0.0",
+      "schemaVersion": "1.1.0",
       "attemptId": "att_stopped-12",
       "runId": "run_stopped",
       "personaId": "per_04",
@@ -623,15 +757,21 @@
       "order": 12,
       "scheduleStatus": "not_run",
       "scheduleReason": "user_stopped",
+      "stopReason": null,
       "outcome": null,
       "outcomeReason": null,
       "outcomeMessage": null,
+      "reviewReasons": [],
       "startConditionCheck": {
         "status": "not_checked",
         "message": null,
+        "unverified": [],
         "evidenceIds": []
       },
+      "personaReport": null,
+      "judgmentStatus": "not_judged",
       "judgment": null,
+      "deadEndCount": 0,
       "actionCount": 0,
       "preparationActionCount": 0,
       "modelTurnCount": 0,
@@ -640,7 +780,7 @@
       "endedAt": null
     },
     {
-      "schemaVersion": "1.0.0",
+      "schemaVersion": "1.1.0",
       "attemptId": "att_stopped-13",
       "runId": "run_stopped",
       "personaId": "per_05",
@@ -648,15 +788,21 @@
       "order": 13,
       "scheduleStatus": "not_run",
       "scheduleReason": "user_stopped",
+      "stopReason": null,
       "outcome": null,
       "outcomeReason": null,
       "outcomeMessage": null,
+      "reviewReasons": [],
       "startConditionCheck": {
         "status": "not_checked",
         "message": null,
+        "unverified": [],
         "evidenceIds": []
       },
+      "personaReport": null,
+      "judgmentStatus": "not_judged",
       "judgment": null,
+      "deadEndCount": 0,
       "actionCount": 0,
       "preparationActionCount": 0,
       "modelTurnCount": 0,
@@ -665,7 +811,7 @@
       "endedAt": null
     },
     {
-      "schemaVersion": "1.0.0",
+      "schemaVersion": "1.1.0",
       "attemptId": "att_stopped-14",
       "runId": "run_stopped",
       "personaId": "per_05",
@@ -673,15 +819,21 @@
       "order": 14,
       "scheduleStatus": "not_run",
       "scheduleReason": "user_stopped",
+      "stopReason": null,
       "outcome": null,
       "outcomeReason": null,
       "outcomeMessage": null,
+      "reviewReasons": [],
       "startConditionCheck": {
         "status": "not_checked",
         "message": null,
+        "unverified": [],
         "evidenceIds": []
       },
+      "personaReport": null,
+      "judgmentStatus": "not_judged",
       "judgment": null,
+      "deadEndCount": 0,
       "actionCount": 0,
       "preparationActionCount": 0,
       "modelTurnCount": 0,
@@ -690,7 +842,7 @@
       "endedAt": null
     },
     {
-      "schemaVersion": "1.0.0",
+      "schemaVersion": "1.1.0",
       "attemptId": "att_stopped-15",
       "runId": "run_stopped",
       "personaId": "per_05",
@@ -698,15 +850,21 @@
       "order": 15,
       "scheduleStatus": "not_run",
       "scheduleReason": "user_stopped",
+      "stopReason": null,
       "outcome": null,
       "outcomeReason": null,
       "outcomeMessage": null,
+      "reviewReasons": [],
       "startConditionCheck": {
         "status": "not_checked",
         "message": null,
+        "unverified": [],
         "evidenceIds": []
       },
+      "personaReport": null,
+      "judgmentStatus": "not_judged",
       "judgment": null,
+      "deadEndCount": 0,
       "actionCount": 0,
       "preparationActionCount": 0,
       "modelTurnCount": 0,
@@ -715,7 +873,7 @@
       "endedAt": null
     },
     {
-      "schemaVersion": "1.0.0",
+      "schemaVersion": "1.1.0",
       "attemptId": "att_stopped-16",
       "runId": "run_stopped",
       "personaId": "per_06",
@@ -723,15 +881,21 @@
       "order": 16,
       "scheduleStatus": "not_run",
       "scheduleReason": "user_stopped",
+      "stopReason": null,
       "outcome": null,
       "outcomeReason": null,
       "outcomeMessage": null,
+      "reviewReasons": [],
       "startConditionCheck": {
         "status": "not_checked",
         "message": null,
+        "unverified": [],
         "evidenceIds": []
       },
+      "personaReport": null,
+      "judgmentStatus": "not_judged",
       "judgment": null,
+      "deadEndCount": 0,
       "actionCount": 0,
       "preparationActionCount": 0,
       "modelTurnCount": 0,
@@ -740,7 +904,7 @@
       "endedAt": null
     },
     {
-      "schemaVersion": "1.0.0",
+      "schemaVersion": "1.1.0",
       "attemptId": "att_stopped-17",
       "runId": "run_stopped",
       "personaId": "per_06",
@@ -748,15 +912,21 @@
       "order": 17,
       "scheduleStatus": "not_run",
       "scheduleReason": "user_stopped",
+      "stopReason": null,
       "outcome": null,
       "outcomeReason": null,
       "outcomeMessage": null,
+      "reviewReasons": [],
       "startConditionCheck": {
         "status": "not_checked",
         "message": null,
+        "unverified": [],
         "evidenceIds": []
       },
+      "personaReport": null,
+      "judgmentStatus": "not_judged",
       "judgment": null,
+      "deadEndCount": 0,
       "actionCount": 0,
       "preparationActionCount": 0,
       "modelTurnCount": 0,
@@ -765,7 +935,7 @@
       "endedAt": null
     },
     {
-      "schemaVersion": "1.0.0",
+      "schemaVersion": "1.1.0",
       "attemptId": "att_stopped-18",
       "runId": "run_stopped",
       "personaId": "per_06",
@@ -773,15 +943,21 @@
       "order": 18,
       "scheduleStatus": "not_run",
       "scheduleReason": "user_stopped",
+      "stopReason": null,
       "outcome": null,
       "outcomeReason": null,
       "outcomeMessage": null,
+      "reviewReasons": [],
       "startConditionCheck": {
         "status": "not_checked",
         "message": null,
+        "unverified": [],
         "evidenceIds": []
       },
+      "personaReport": null,
+      "judgmentStatus": "not_judged",
       "judgment": null,
+      "deadEndCount": 0,
       "actionCount": 0,
       "preparationActionCount": 0,
       "modelTurnCount": 0,

@@ -1,9 +1,15 @@
-// 檢查 docs/architecture 與 contracts 的 Markdown 相對連結（含標題錨點），以及 C01～C09 是否都有對照與錯誤範例。
+// 檢查架構、AI、提示、評估與契約文件的相對連結（含標題錨點）、C01～C09 對照，以及架構文件使用的名稱都存在於 contracts/。
+// docs/ai、prompts、evals 的名稱由 evals/check-cases.mjs 用同一份 names.mjs 檢查。
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { API_NAMES, unknownNames, vocabulary } from "./names.mjs";
+const LOCAL_NAMES = ["ariaSnapshot", "dangerouslySetInnerHTML", "clientX", "openAndObserve", "node_modules", "run_full", "run_stopped", "noEmit", "erasableSyntaxOnly", "verbatimModuleSyntax", "allowImportingTsExtensions"];
 const ROOT = new URL("../../", import.meta.url), problems = [];
 const walk = (dir) => readdirSync(new URL(dir, ROOT), { withFileTypes: true }).filter((e) => e.name !== "node_modules").flatMap((e) => (e.isDirectory() ? walk(`${dir}${e.name}/`) : [`${dir}${e.name}`]));
-const files = [...walk("docs/architecture/"), ...walk("contracts/")].filter((f) => f.endsWith(".md"));
+const files = [...walk("docs/architecture/"), ...walk("contracts/"), ...walk("docs/ai/"), ...walk("prompts/"), ...walk("evals/"), "docs/decisions/0002-g0-contract-convergence.md"].filter((f) => f.endsWith(".md"));
 const slugs = (text) => [...text.matchAll(/^#+\s+(.+)$/gm)].map((m) => m[1].trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/\s/g, "-"));
+// 專案內檔名、資料夾與環境設定，不是契約欄位。
+const allowed = new Set([...API_NAMES, ...LOCAL_NAMES]), words = vocabulary();
+for (const f of files.filter((x) => /^(docs\/architecture|contracts)\//.test(x))) for (const name of unknownNames(readFileSync(new URL(f, ROOT), "utf8"), words, allowed)) problems.push(`${f} 使用契約沒有的名稱 ${name}`);
 let links = 0;
 for (const f of files) {
   const text = readFileSync(new URL(f, ROOT), "utf8").replace(/```[\s\S]*?```/g, "");

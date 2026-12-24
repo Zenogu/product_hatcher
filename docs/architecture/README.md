@@ -49,7 +49,8 @@ flowchart LR
 | [目錄與責任](directories.md) | 誰改哪些檔？哪些工作能平行？ |
 | [S01 骨架指示](s01-scaffold.md) | 專案骨架要建什麼？ |
 | [非功能需求](nfr.md) | NFR 在哪裡實作、怎麼檢查？ |
-| [待 AI 科學家確認](open-questions-for-ai.md) | 哪些是暫定假設？ |
+| [AI 問題的結論與實測清單](open-questions-for-ai.md) | 哪些已定案、哪些等實測？ |
+| [決策 0002](../decisions/0002-g0-contract-convergence.md) | 架構與 AI 規則如何收斂？ |
 | [契約與驗證指令](../../contracts/README.md) | Schema、範例與檢查 |
 
 ## PRD 第 6 節對照
@@ -75,7 +76,7 @@ Schema 都在 [`contracts/schemas/`](../../contracts/schemas/)。
 | 契約 | 說明 | 機器可驗證的部分 | 錯誤範例 |
 |---|---|---|---|
 | C01 版本與確認 | [執行規則：版本與確認](runtime-rules.md#版本與確認) | persona-set、task-specification、run；R01～R05 | `contract: "C01"` |
-| C02 模型工具 | [執行規則：模型工具](runtime-rules.md#模型工具) | [tools.v1](../../contracts/model-tools/tools.v1.json)、[observation](../../contracts/schemas/observation.schema.json)、[model-outputs](../../contracts/schemas/model-outputs.schema.json) | `"C02"` |
+| C02 模型工具 | [執行規則：模型工具](runtime-rules.md#模型工具) | [tools.v1](../../contracts/model-tools/tools.v1.json)、[model-steps.v1](../../contracts/model-tools/model-steps.v1.json)、[observation](../../contracts/schemas/observation.schema.json)、[model-inputs](../../contracts/schemas/model-inputs.schema.json)、[model-outputs](../../contracts/schemas/model-outputs.schema.json) | `"C02"` |
 | C03 動作與限制 | [執行規則：計數與限制](runtime-rules.md#計數與限制) | action-event、`common#limits`；R04、R07、R10 | `"C03"` |
 | C04 任務結果 | [執行規則：任務結果](runtime-rules.md#任務結果) | task-attempt、[reason-codes](../../contracts/catalog/reason-codes.v1.json)；R06、R08、R11、R17 | `"C04"` |
 | C05 證據與座標 | [證據與圖表](evidence-and-charts.md) | evidence、action-event `click`；R08、R09 | `"C05"` |

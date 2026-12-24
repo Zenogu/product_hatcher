@@ -4,10 +4,9 @@
   "title": "ModelObservation",
   "description": "執行器交給測試模型的全部資訊，加上同一時刻的截圖。未列在此的資訊一律不得傳入。",
   "type": "object", "additionalProperties": false,
-  "required": ["observationIndex", "address", "viewport", "scroll", "canScroll", "elements", "visibleText", "visibleTextTruncated", "dialog", "openTabs"],
+  "required": ["observationIndex", "viewport", "scroll", "canScroll", "elements", "visibleText", "visibleTextTruncated", "dialog", "openTabs"],
   "properties": {
     "observationIndex": { "type": "integer", "minimum": 1 },
-    "address": { "type": "string", "maxLength": 2048, "description": "網址列可見內容：來源與路徑，不含查詢字串與片段。", "pattern": "^https?://[^@?#]+$" },
     "viewport": { "$ref": "common.schema.json#/$defs/viewport" },
     "scroll": { "$ref": "common.schema.json#/$defs/scroll" },
     "canScroll": {
@@ -45,13 +44,13 @@
       "title": "ToolResult",
       "description": "每次工具呼叫的回傳文字內容（JSON）；截圖另以 image 區塊附上。",
       "type": "object", "additionalProperties": false,
-      "required": ["ok", "actionStatus", "errorCode", "message", "actionsRemaining", "observation"],
+      "required": ["ok", "actionStatus", "errorCode", "message", "visibleChange", "observation"],
       "properties": {
         "ok": { "type": "boolean" },
         "actionStatus": { "enum": ["succeeded", "failed", "rejected", "unknown", null] },
-        "errorCode": { "type": ["string", "null"] },
-        "message": { "type": "string", "maxLength": 1000 },
-        "actionsRemaining": { "type": "integer", "minimum": 0 },
+        "errorCode": { "anyOf": [{ "$ref": "common.schema.json#/$defs/actionErrorCode" }, { "enum": ["give_up_not_accepted"] }, { "type": "null" }] },
+        "message": { "type": "string", "maxLength": 1000, "description": "不得包含剩餘次數、連續無進展次數、選擇器或錯誤堆疊。" },
+        "visibleChange": { "type": ["boolean", "null"], "description": "等於 ActionEvent.stateChanged；沒有操作時為 null。" },
         "observation": { "anyOf": [{ "$ref": "#" }, { "type": "null" }] }
       }
     }

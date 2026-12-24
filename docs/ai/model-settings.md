@@ -31,7 +31,7 @@
 | 工具 | 自訂工具，`strict: true` | 見第 3 節 |
 | 非操作步驟的輸出 | `output_config.format` JSON schema | [結構化輸出](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) |
 | `max_tokens` | 操作 8,000；其他 16,000 | 候選。需包含思考，依 T07 用量調整 |
-| 截圖 | PNG，1280×800，縮放比例 1 | 低於高解析上限（長邊 2,576 px、4,784 視覺 token），不會被縮小，座標可直接對應。最終尺寸由架構師決定 |
+| 截圖 | PNG，1280×800，縮放比例 1 | 低於高解析上限（長邊 2,576 px、4,784 視覺 token），不會被縮小，座標可直接對應。尺寸已由 ADR-0002 定案 |
 
 截圖若超出上限會先被縮小，座標因此偏移；建議設定 `"transformations": {"oversized_image": "error"}`，讓尺寸錯誤直接顯現（[座標說明](https://platform.claude.com/docs/en/build-with-claude/vision-coordinates)）。
 
@@ -49,7 +49,7 @@
 
 ## 4. 整合時必須處理
 
-1. **對話只能往後加。** 送回思考內容時，若改動先前的系統提示、工具或訊息，預設會回 400。不可中途刪除舊截圖或修改提示；每個 Persona × 任務用新對話，長度自然受限。
+1. **對話只能往後加。** 送回思考內容後，若改動先前的系統提示、工具或訊息，兩個候選型號預設都會回 400（[官方說明](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks)）。因此保留全部截圖，不可中途刪除或修改提示；每個 Persona × 任務用新對話，長度自然受限。官方另有 `prefix_mismatch_behavior` 設為 `drop_block`，以及伺服器端 `clear_tool_uses` 兩種 beta 做法；前者會損失品質，後者會使快取失效，都不列為預設，T07 有需要再測。
 2. **先看停止原因再讀內容。** `tool_use` 才執行工具，`end_turn` 才採用 JSON。`refusal`、`max_tokens`、`schema_enforcement_failed` 都不可當成正常輸出；後者丟棄後有限次重試。
 3. **schema 限制：** 物件要 `additionalProperties: false`；不支援數值上下限，陣列 `minItems` 只支援 0 或 1，字串長度不強制（[規則](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules)）。因此「剛好六位」「3～5 個任務」必須由程式檢查。
 4. 可能缺少的值要允許 `null`，避免模型硬填。

@@ -3,12 +3,14 @@
     {
       "criterionId": "crt_01-1",
       "verdict": "met",
-      "rationale": "畫面可見星期六 09:00。",
+      "rationale": "畫面列出星期六的開門時間。",
+      "quote": "星期六 09:00",
       "evidenceIds": [
         "evd_full-002"
       ]
     }
   ],
   "blockedReason": null,
-  "blockedRationale": null
+  "blockedRationale": null,
+  "blockedEvidenceIds": []
 }

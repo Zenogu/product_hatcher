@@ -1,5 +1,11 @@
 // JSON Schema 無法檢查的跨欄位、跨檔規則。每條規則有固定編號，錯誤範例以編號核對。
+import { readFileSync } from "node:fs";
 import * as d from "./derive.mjs";
+
+const load = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
+export const strategyCatalog = load("../catalog/persona-strategy.v1.json");
+const common = load("../schemas/common.schema.json").$defs;
+export const reasons = { blocked: common.blockedReason.enum, error: common.executionErrorReason.enum };
 
 const same = (a, b) => d.canonical(a) === d.canonical(b);
 const dup = (xs) => xs.filter((x, i) => xs.indexOf(x) !== i);
@@ -11,13 +17,15 @@ export function collector() {
 
 export function personaSetRules(set, { check }) {
   check(!dup(set.personas.map((p) => p.personaId)).length, "R01", "personaId 重複");
-  check(!dup(set.personas.map((p) => d.canonical(p.strategyRules))).length, "R05", "兩位 Persona 的策略規則完全相同");
+  if (set.status !== "draft") for (const problem of d.diversityProblems(set.personas.map((p) => p.strategy), strategyCatalog)) check(false, "R05", problem);
   if (set.confirmation) check(set.confirmation.contentSha256 === d.personaSetContentHash(set), "R02", "PersonaSet 確認後內容被改過");
 }
 
 export function taskSpecRules(spec, { check }) {
   check(!dup(spec.tasks.map((t) => t.taskId)).length, "R01", "taskId 重複");
   check(!dup(spec.tasks.flatMap((t) => t.successCriteria.map((c) => c.criterionId))).length, "R01", "criterionId 重複");
+  check(!dup(spec.reviewItems.map((x) => x.reviewItemId)).length, "R01", "reviewItemId 重複");
+  for (const x of spec.reviewItems) check(spec.tasks.some((t) => t.taskId === x.taskId), "R04", `${x.reviewItemId} 指向不存在的任務`);
   spec.tasks.forEach((t, i) => {
     const earlier = spec.tasks.slice(0, i).map((x) => x.taskId);
     check(t.startConditions.prerequisiteTaskIds.every((id) => earlier.includes(id)), "R04", `${t.taskId} 的前置任務必須排在前面`);
@@ -39,10 +47,12 @@ export function runRules(run, c) {
     check(personaSet.confirmation.confirmedAt <= spec.createdAt, "R03", "任務說明書必須在 Persona 確認後才產生");
     check(spec.confirmation.confirmedAt <= run.createdAt, "R03", "Run 必須在任務說明書確認後才建立");
   }
+  check(limits.idleReminderAfterTurns < limits.maxConsecutiveIdleTurns, "R04", "空轉提醒必須早於空轉上限");
+  for (const [id, s] of Object.entries(run.snapshot.model.steps)) check(s.promptVersion.startsWith(`${id}-`), "R03", `${id} 記錄了別的提示版本`);
+  check(personaSet.promptVersion.startsWith("persona-generation-") && spec.promptVersion.startsWith("task-specification-"), "R03", "Persona 或任務記錄了別的提示版本");
   const creds = project.accessConditions.map((x) => x.credentialRef);
   for (const t of spec.tasks) {
     check(!t.startConditions.credentialRef || creds.includes(t.startConditions.credentialRef), "R04", `${t.taskId} 引用未登錄的帳號代號`);
-    check(limits.maxModelTurnsPerAttempt >= t.maxActions, "R04", `${t.taskId} 的操作上限大於模型回合上限，永遠用不完`);
   }
 }
 
@@ -84,29 +94,31 @@ export function bundleRules(b, c, resourceReader) {
       const max = phase === "task" ? task.maxActions : limits.maxPreparationActions;
       check(count === list.length && list.every((x, i) => x.sequence === i + 1), "R07", `${who} 的 ${phase} 操作數或順序與事件不符`);
       check(list.length <= max, "R07", `${who} 的 ${phase} 操作超過上限`);
-      let prev = null;
+      const trail = d.replayProgress(d.progressSteps(list, evidenceById));
       list.forEach((x, i) => {
         ownEvidence([x.beforeEvidenceId, x.afterEvidenceId].filter(Boolean), [who], x.actionId);
         const before = evidenceById.get(x.beforeEvidenceId), after = evidenceById.get(x.afterEvidenceId);
         if (before) {
           check(x.sameActionKey === d.sameActionKey(x, before), "R10", `${x.actionId} 的 sameActionKey 不正確`);
           if (x.click) check(x.click.screenGroupId === before.screenGroupId && same(x.click.scroll, before.scroll) && same(x.click.viewport, before.viewport) && same(x.click.image, before.image), "R09", `${x.actionId} 的點擊與操作前畫面不一致`);
-          if (after) check(x.stateChanged === (before.progressSha256 !== after.progressSha256), "R10", `${x.actionId} 的 stateChanged 與前後畫面不符`);
+          check(x.stateChanged === (after && x.settled ? before.progressSha256 !== after.progressSha256 : null), "R10", `${x.actionId} 的 stateChanged 與前後畫面不符`);
         }
-        check(x.noProgressStreak === d.nextStreak(prev, x), "R10", `${x.actionId} 的 noProgressStreak 不正確`);
+        check(x.progressResult === trail[i].progressResult, "R10", `${x.actionId} 的 progressResult 不正確`);
+        check(x.noProgressStreak === trail[i].noProgressStreak, "R10", `${x.actionId} 的 noProgressStreak 不正確`);
         if (phase === "task") check(x.noProgressStreak < task.noProgressLimit || i === list.length - 1, "R10", `${who} 達到無進展上限後仍繼續操作`);
         if (run.stopRequestedAt) check(x.startedAt <= run.stopRequestedAt, "R18", `${x.actionId} 在停止請求之後才開始`);
-        prev = x;
       });
+      if (phase === "task") check(a.deadEndCount === d.deadEndCount(list, evidenceById), "R10", `${who} 的 deadEndCount 不正確`);
       if (phase === "task" && a.scheduleStatus === "finished") {
         const last = list.at(-1);
-        if (a.outcomeReason === "no_progress_limit_reached") check(last?.noProgressStreak === task.noProgressLimit, "R10", `${who} 沒有達到無進展上限`);
-        if (a.outcomeReason === "action_limit_reached") check(list.length === task.maxActions, "R07", `${who} 沒有達到操作上限`);
-        if (a.outcomeReason === "stop_boundary_reached") check(last?.error?.code === "stop_boundary", "R07", `${who} 沒有停止邊界的紀錄`);
+        if (a.stopReason === "no_progress_limit_reached") check(last?.noProgressStreak === task.noProgressLimit, "R10", `${who} 沒有達到無進展上限`);
+        if (a.stopReason === "action_limit_reached") check(list.length === task.maxActions, "R07", `${who} 沒有達到操作上限`);
+        if (a.stopReason === "stop_boundary_reached") check(last?.error?.code === "stop_boundary", "R07", `${who} 沒有停止邊界的紀錄`);
       }
     }
-    check(a.modelTurnCount <= limits.maxModelTurnsPerAttempt, "R07", `${who} 的模型回合超過上限`);
-    if (a.outcomeReason === "model_turn_limit_reached") check(a.modelTurnCount === limits.maxModelTurnsPerAttempt, "R07", `${who} 沒有達到模型回合上限`);
+    const turnLimit = d.maxModelTurns(task, limits);
+    check(a.modelTurnCount <= turnLimit, "R07", `${who} 的模型回合超過上限`);
+    if (a.stopReason === "model_turn_limit_reached") check(a.modelTurnCount === turnLimit, "R07", `${who} 沒有達到模型回合上限`);
     if (a.startedAt && a.endedAt) check(a.startedAt <= a.endedAt, "R18", `${who} 結束早於開始`);
     if (run.stopRequestedAt && a.startedAt) check(a.startedAt <= run.stopRequestedAt, "R18", `${who} 在停止請求之後才開始`);
 
@@ -114,9 +126,27 @@ export function bundleRules(b, c, resourceReader) {
       const list = a.judgment.criteria;
       check(same(list.map((x) => x.criterionId), task.successCriteria.map((x) => x.criterionId)), "R11", `${who} 的判定條件與任務不符`);
       list.forEach((x) => ownEvidence(x.evidenceIds, [who], who));
-      const allMet = list.every((x) => x.verdict === "met");
-      check(allMet === (a.outcome === "completed") || a.outcome === "blocked_precondition" || a.outcome === "execution_error", "R11", `${who} 的結果與成功條件判定矛盾`);
-      if (a.outcomeReason === "success_unverified") check(list.some((x) => x.verdict === "uncertain") && !list.some((x) => x.verdict === "not_met"), "R11", `${who} 的 success_unverified 沒有依據`);
+      ownEvidence(a.judgment.blockedEvidenceIds, [who], who);
+      const own = evidence.filter((e) => e.attemptId === who && e.phase === "task");
+      list.forEach((x, i) => {
+        const { check: kind, expected } = task.successCriteria[i] ?? {}, cited = x.evidenceIds.map((id) => own.find((e) => e.evidenceId === id));
+        check(x.judgedBy === (kind === "semantic" ? "model" : "executor"), "R11", `${x.criterionId} 的判定者不正確`);
+        const hit = { visible_text: (e) => d.quoteFound(expected, [e]), url_contains: (e) => e.url.includes(expected) }[kind];
+        if (hit) check((x.verdict === "met") === own.some(hit), "R11", `${x.criterionId} 與保存的畫面重新檢查結果不同`);
+        if (x.quote && cited.every(Boolean)) check(d.quoteFound(x.quote, cited), "R11", `${x.criterionId} 引用的文字不在所引證據中`);
+      });
+    }
+    const giveUpAfter = personaSet.personas.find((p) => p.personaId === a.personaId)?.strategy.giveUpAfter;
+    if (a.scheduleStatus === "finished") {
+      const want = d.deriveOutcome({ ...a, judgmentError: a.outcomeReason }, reasons);
+      check(want && want.outcome === a.outcome && want.outcomeReason === a.outcomeReason, "R11", `${who} 的結果與停止原因、成功條件判定矛盾`);
+      if (a.judgmentStatus === "failed") check(a.outcomeReason.startsWith("model_"), "R11", `${who} 的判定失敗原因必須是模型錯誤`);
+      if (want?.outcome === a.outcome && (a.outcome !== "not_completed" || a.judgment)) {
+        const flags = a.reviewReasons.filter((x) => x !== "citation_check_failed");
+        check(same([...flags].sort(), d.deriveReviewReasons(a, giveUpAfter).sort()), "R11", `${who} 的 reviewReasons 不正確`);
+      }
+      const claim = { persona_claimed_completed: "completed", persona_gave_up: "gave_up", persona_reported_blocked: "blocked" }[a.stopReason] ?? null;
+      check((a.personaReport?.claim ?? null) === claim, "R11", `${who} 的停止原因與 Persona 回報不符`);
     }
     const failedPrereq = task.startConditions.prerequisiteTaskIds.some((id) => attempts.find((x) => x.personaId === a.personaId && x.taskId === id)?.outcome !== "completed");
     if (a.scheduleStatus === "finished") check(failedPrereq === (a.outcomeReason === "prerequisite_task_not_completed"), "R17", `${who} 的前置任務處理不正確`);
@@ -133,8 +163,14 @@ export function bundleRules(b, c, resourceReader) {
     check(hit.length === i.affectedAttemptIds.length, "R08", `${i.issueId} 引用不存在的 attempt`);
     ownEvidence(i.evidenceIds, i.affectedAttemptIds, i.issueId);
     i.reproductionSteps.forEach((s) => check(i.affectedAttemptIds.includes(actionById.get(s.actionId)?.attemptId), "R08", `${i.issueId} 的重現步驟引用不存在或不相關的操作`));
-    const need = i.severity === "blocker" ? "not_completed" : "completed";
-    check(hit.some((a) => a.outcome === need), "R12", `${i.issueId} 的等級 ${i.severity} 需要至少一個 ${need} 的 attempt`);
+    const related = i.relatedActionIds.map((id) => actionById.get(id));
+    check(related.every((x) => x && i.affectedAttemptIds.includes(x.attemptId)), "R08", `${i.issueId} 歸因的操作不存在或不屬於受影響的 attempt`);
+    const inAttempt = (a) => related.filter((x) => x?.attemptId === a.attemptId);
+    if (i.severity === "blocker") check(hit.some((a) => a.outcome === "not_completed" && !a.reviewReasons.length && inAttempt(a).length), "R12", `${i.issueId} 列為阻斷，需要至少一個不需複查的 not_completed 任務`);
+    else {
+      const levels = hit.filter((a) => a.outcome === "completed").map((a) => d.frictionLevel(d.friction(inAttempt(a), actions.filter((x) => x.attemptId === a.attemptId && x.phase === "task").sort((x, y) => x.sequence - y.sequence), evidenceById)));
+      check(i.severity === (levels.includes("major") ? "major" : levels.includes("minor") ? "minor" : null), "R12", `${i.issueId} 的等級 ${i.severity} 與依操作計算的結果不同`);
+    }
     check(hit.every((a) => ["completed", "not_completed"].includes(a.outcome)), "R12", `${i.issueId} 把條件不足、執行錯誤或中斷列為介面問題`);
   }
   for (const o of analysis.observations) {
@@ -174,6 +210,8 @@ export function changeRules({ source, plan, revision, analysis }, c) {
     check(i.issueIds.every((id) => analysis.issues.some((x) => x.issueId === id)), "R19", `${i.planItemId} 引用不存在的問題`);
     check(i.files.every((f) => files.has(f)), "R19", `${i.planItemId} 指向來源清單以外的檔案`);
   }
+  const planned = plan.items.flatMap((i) => i.issueIds), skipped = plan.notPlanned.map((x) => x.issueId);
+  check(analysis.issues.every((x) => planned.includes(x.issueId) !== skipped.includes(x.issueId)) && skipped.every((id) => analysis.issues.some((x) => x.issueId === id)), "R19", "每個問題都必須恰好列在修改項目或 notPlanned 其中之一");
   if (plan.confirmation) check(plan.confirmation.contentSha256 === d.planContentHash(plan), "R02", "修改計畫確認後內容被改過");
   if (!revision) return;
   check(plan.status === "confirmed" && revision.planId === plan.planId && revision.planVersion === plan.version && revision.sourceId === source.sourceId, "R20", "修改副本必須來自已確認的同版計畫");

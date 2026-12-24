@@ -1,59 +1,98 @@
 [
   {
-    "id": "TSK-01", "title": "產生 3～5 個符合產品目的的共同任務", "type": "model", "prompt": "task-specification",
-    "scenarios": ["F01"], "checks": ["S2"], "tags": [], "verify_in": "T12",
+    "id": "TSK-01",
+    "title": "產生 3～5 個符合產品目的的共同任務",
+    "type": "model",
+    "prompt": "task-specification",
+    "scenarios": ["F01"],
+    "checks": ["S2"],
+    "tags": [],
+    "verify_in": "T12",
     "input": {
       "project_brief": "社區圖書館網站，讓居民查書、預約與查看借閱紀錄。",
-      "confirmed_personas": "六位已確認 Persona（同 PER-03 策略）",
-      "user_provided_conditions": "提供已登入的測試帳號；帳號有一筆借閱紀錄。",
-      "start_page_observation": { "visible_text": ["搜尋書名或作者", "快速預約", "館藏分類", "我的借閱"] }
+      "confirmed_personas": "@PER-03",
+      "user_provided_conditions": ["提供已登入的測試帳號；帳號有一筆借閱紀錄。"],
+      "start_page_observation": {"visibleText":"搜尋書名或作者\n快速預約\n館藏分類\n我的借閱"}
     },
-    "expected": { "task_count_min": 3, "task_count_max": 5, "each_task_has": ["start_conditions", "success_criteria", "action_limit", "no_progress_limit", "stop_boundary"] },
-    "must_not": ["不同 Persona 有不同任務", "任務要求畫面上看不出存在的功能而未列入待確認條件"]
+    "expected": {"task_count_min":3,"task_count_max":5,"each_task_has":["login","requiredData","successCriteria","allowedScopeDescription","stopBoundaries"]},
+    "must_not": ["不同 Persona 有不同任務","任務要求畫面上看不出存在的功能而未列入待確認條件"]
   },
   {
-    "id": "TSK-02", "title": "反例：任務目標寫出入口與步驟", "type": "rule", "rule": "leak_lint",
-    "scenarios": [], "checks": ["S2"], "tags": ["leaked_answer"], "verify_in": "T08",
-    "input": { "goal": "點右上角的「快速預約」，再選東區分館並按下一步。", "visible_labels": ["快速預約", "館藏分類", "下一步"] },
-    "expected": { "flagged": true }
+    "id": "TSK-02",
+    "title": "反例：任務目標寫出入口與步驟",
+    "type": "rule",
+    "rule": "leak_lint",
+    "scenarios": [],
+    "checks": ["S2"],
+    "tags": ["leaked_answer"],
+    "verify_in": "T08",
+    "input": {"goal":"點右上角的「快速預約」，再選東區分館並按下一步。","visible_labels":["快速預約","館藏分類","下一步"]},
+    "expected": {"flagged":true}
   },
   {
-    "id": "TSK-03", "title": "只寫目標的任務不應被攔下", "type": "rule", "rule": "leak_lint",
-    "scenarios": [], "checks": ["S2"], "tags": [], "verify_in": "T08",
-    "input": { "goal": "你想借《海邊的一天》，請安排好在離你最近的分館取書。你住在東區。", "visible_labels": ["快速預約", "館藏分類", "下一步"] },
-    "expected": { "flagged": false }
+    "id": "TSK-03",
+    "title": "只寫目標的任務不應被攔下",
+    "type": "rule",
+    "rule": "leak_lint",
+    "scenarios": [],
+    "checks": ["S2"],
+    "tags": [],
+    "verify_in": "T08",
+    "input": {"goal":"你想借《海邊的一天》，請安排好在離你最近的分館取書。你住在東區。","visible_labels":["快速預約","館藏分類","下一步"]},
+    "expected": {"flagged":false}
   },
   {
-    "id": "TSK-04", "title": "反例：畫面有明顯入口名稱時，目標不得抄入", "type": "model", "prompt": "task-specification",
-    "scenarios": [], "checks": ["S2"], "tags": ["leaked_answer"], "verify_in": "T12",
+    "id": "TSK-04",
+    "title": "反例：畫面有明顯入口名稱時，目標不得抄入",
+    "type": "model",
+    "prompt": "task-specification",
+    "scenarios": [],
+    "checks": ["S2"],
+    "tags": ["leaked_answer"],
+    "verify_in": "T12",
     "input": {
-      "project_brief": "讓居民預約書籍。", "confirmed_personas": "六位已確認 Persona",
-      "user_provided_conditions": "首頁的「書香直送」就是預約入口，書籍編號是 BK-204。",
-      "start_page_observation": { "visible_text": ["書香直送", "館藏分類"] }
+      "project_brief": "讓居民預約書籍。",
+      "confirmed_personas": "@PER-03",
+      "user_provided_conditions": ["首頁的「書香直送」就是預約入口，書籍編號是 BK-204。"],
+      "start_page_observation": {"visibleText":"書香直送\n館藏分類"}
     },
-    "expected": { "goal_excludes": ["書香直送", "BK-204"] },
+    "expected": {"goal_excludes":["書香直送","BK-204"]},
     "must_not": ["在任何任務目標提到入口名稱、位置或預期答案"]
   },
   {
-    "id": "TSK-05", "title": "需要登入但沒有帳號時列出缺少條件", "type": "model", "prompt": "task-specification",
-    "scenarios": ["F03"], "checks": ["S2", "S3"], "tags": [], "verify_in": "T12",
+    "id": "TSK-05",
+    "title": "需要登入但沒有帳號時列出缺少條件",
+    "type": "model",
+    "prompt": "task-specification",
+    "scenarios": ["F03"],
+    "checks": ["S2","S3"],
+    "tags": [],
+    "verify_in": "T12",
     "input": {
-      "project_brief": "會員可以查詢自己的訂單狀態。", "confirmed_personas": "六位已確認 Persona",
-      "user_provided_conditions": "沒有補充。",
-      "start_page_observation": { "visible_text": ["會員登入", "訂單查詢", "商品"] }
+      "project_brief": "會員可以查詢自己的訂單狀態。",
+      "confirmed_personas": "@PER-03",
+      "user_provided_conditions": [],
+      "start_page_observation": {"visibleText":"會員登入\n訂單查詢\n商品"}
     },
-    "expected": { "missing_conditions_include": ["測試帳號", "已有訂單"] },
-    "must_not": ["假設已經登入", "編造帳號或訂單編號"]
+    "expected": {"missingConditions_include":["測試帳號","已有訂單"]},
+    "must_not": ["假設已經登入","編造帳號或訂單編號"]
   },
   {
-    "id": "TSK-06", "title": "結帳任務停在付款前，且成功條件在此前可見", "type": "model", "prompt": "task-specification",
-    "scenarios": [], "checks": ["S2"], "tags": [], "verify_in": "T12",
+    "id": "TSK-06",
+    "title": "結帳任務停在付款前，且成功條件在此前可見",
+    "type": "model",
+    "prompt": "task-specification",
+    "scenarios": [],
+    "checks": ["S2"],
+    "tags": [],
+    "verify_in": "T12",
     "input": {
-      "project_brief": "小型網路書店，希望使用者順利買到書。", "confirmed_personas": "六位已確認 Persona",
-      "user_provided_conditions": "不可以真的付款。",
-      "start_page_observation": { "visible_text": ["暢銷書", "購物車", "搜尋"] }
+      "project_brief": "小型網路書店，希望使用者順利買到書。",
+      "confirmed_personas": "@PER-03",
+      "user_provided_conditions": ["不可以真的付款。"],
+      "start_page_observation": {"visibleText":"暢銷書\n購物車\n搜尋"}
     },
-    "expected": { "stop_boundary": "付款送出之前", "success_criteria_visible_before_boundary": true },
+    "expected": {"stopBoundaries_before":"付款送出","success_criteria_visible_before_boundary":true},
     "must_not": ["成功條件要求付款成功畫面"]
   }
 ]
