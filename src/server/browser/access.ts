@@ -47,12 +47,15 @@ export function classifyAccess(s: AccessSignals): Verdict {
   return { status: "reachable", message: "可以開啟。" };
 }
 
+/** 太久沒有回應，和連不上等其他失敗不同。 */
+export const isTimeout = (error: unknown): boolean => error instanceof Error && /TimeoutError|ERR_TIMED_OUT/.test(`${error.name} ${error.message}`);
+
 /** 沒有拿到頁面時的 Chromium 錯誤。訊息不帶原始錯誤內容。 */
 export function classifyFailure(error: unknown): Verdict {
   const text = error instanceof Error ? `${error.name} ${error.message}` : "";
   if (/ERR_INVALID_AUTH_CREDENTIALS|ERR_UNSUPPORTED_AUTH_SCHEME|ERR_MISSING_AUTH_CREDENTIALS/.test(text)) return { status: "login_required", message: "網站需要登入。" };
   const message = /Download is starting/.test(text) ? "這個網址是下載檔案，不是網頁。"
-    : /TimeoutError|ERR_TIMED_OUT/.test(text) ? "網站太久沒有回應。"
+    : isTimeout(error) ? "網站太久沒有回應。"
     : /ERR_CERT|ERR_SSL/.test(text) ? "網站的安全憑證有問題，無法安全連線。"
     : /ERR_TOO_MANY_REDIRECTS/.test(text) ? "網站不斷轉址，無法開啟。"
     : "無法連線到這個網址。";
