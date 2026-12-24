@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>報名手作陶杯｜青禾社區活動</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">青禾社區活動</a>
+      <nav aria-label="主要選單">
+        <a href="index.html">近期活動</a>
+        <a href="about.html">關於我們</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1>報名手作陶杯</h1>
+    <section class="card signup">
+      <p class="muted" id="progress">第 1 步，共 4 步</p>
+      <div data-step><h2>有幾個人參加？</h2><label class="field"><span>人數</span><select id="people"><option value="1">1 人</option><option value="2">2 人</option><option value="3">3 人</option></select></label></div>
+      <div data-step hidden><h2>想參加哪一場？</h2><label class="choice"><input type="radio" name="slot" value="星期六上午" checked> 星期六上午</label><label class="choice"><input type="radio" name="slot" value="星期日下午"> 星期日下午</label></div>
+      <div data-step hidden><h2>怎麼聯絡你？</h2><label class="field"><span>姓名</span><input type="text" id="person" autocomplete="off"></label><label class="field"><span>電話</span><input type="tel" id="phone" autocomplete="off"></label></div>
+      <div data-step hidden><h2>請核對報名資料</h2><p id="check-people"></p><p id="check-slot"></p><p id="check-contact"></p></div>
+      <div data-step hidden><h2>報名完成</h2><p>活動前三天會再打電話提醒你。</p></div>
+      <p class="alert" id="missing" hidden>請填寫姓名和電話。</p>
+      <div class="actions" id="actions"><button class="button" type="button" id="next">繼續</button><button class="button plain" type="button" id="previous" hidden>上一步</button></div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">青禾社區發展協會　活動聯絡信箱 event@community.example</div>
+  </footer>
+  <script src="signup.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+.welcome { display: grid; grid-template-columns: 1fr 380px; gap: 40px; height: 300px; margin-bottom: 32px; padding: 40px; border-radius: 10px; background: #dfeae2; }
+.search { display: flex; gap: 12px; margin-top: 20px; }
+.shelf { display: flex; gap: 10px; align-items: flex-end; height: 220px; border-bottom: 10px solid #8d6b4a; }
+.shelf i { flex: 1; border-radius: 3px 3px 0 0; background: #2f6b4f; }
+.shelf i:nth-child(2) { height: 80%; background: #d58a4e; }
+.shelf i:nth-child(3) { height: 92%; background: #4b7f9c; }
+.shelf i:nth-child(4) { height: 70%; background: #b7564a; }
+.shelf i:nth-child(5) { height: 86%; background: #e0b45c; }
+.shelf i:nth-child(1) { height: 95%; }
+.row .card { height: 168px; }
+.block { min-height: 250px; margin-bottom: 24px; }
+.plain-list { margin: 0; padding: 0; list-style: none; }
+.plain-list li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.results { margin-top: 24px; }
+.result { display: block; width: 640px; height: 92px; margin-bottom: 12px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); text-decoration: none; }
+.result small { display: block; color: var(--muted); font-size: 15px; }
+.book { display: grid; grid-template-columns: 220px 1fr; gap: 40px; }
+.cover { height: 300px; padding: 24px; border-radius: 4px 10px 10px 4px; background: #4b7f9c; color: #fff; font-size: 24px; line-height: 36px; }

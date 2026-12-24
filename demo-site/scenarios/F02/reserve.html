@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>預約取書｜青禾圖書館預約取書</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">青禾圖書館預約取書</a>
+      <nav aria-label="主要選單">
+        <a href="index.html">可預約書籍</a>
+        <a href="rules.html">取書須知</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1>預約取書</h1>
+    <div class="pickup">
+      <section class="card" id="choose-panel">
+        <ol class="steps"><li class="current">1 選擇分館</li><li>2 核對內容</li></ol>
+        <h2>海邊的一天</h2>
+        <label class="field"><span>取書分館</span>
+          <select id="branch">
+            <option value="">請選擇</option>
+            <option value="central">中央總館</option>
+            <option value="east">東區分館</option>
+            <option value="west">西區分館</option>
+          </select>
+        </label>
+        <p class="branch-info" id="branch-info">選擇分館後，這裡會顯示地址。</p>
+        <div class="actions"><button class="button" type="button" id="next-step">下一步</button></div>
+      </section>
+      <section class="card" id="review-panel" hidden>
+        <ol class="steps"><li>1 選擇分館</li><li class="current">2 核對內容</li></ol>
+        <h2>請核對預約內容</h2>
+        <dl class="summary">
+          <div><dt>書名</dt><dd>海邊的一天</dd></div>
+          <div><dt>取書地點</dt><dd id="review-branch"></dd></div>
+          <div><dt>保留期限</dt><dd>到館後 7 天</dd></div>
+        </dl>
+        <div class="actions"><button class="button" type="button" id="submit-button">確認預約</button><button class="button plain" type="button" id="back-button">返回修改</button></div>
+      </section>
+      <section class="card" id="done-panel" hidden>
+        <h2>已收到你的預約</h2>
+        <p>書送到分館後，我們會傳簡訊通知你。</p>
+      </section>
+      <aside><h3>領取時請帶</h3><p>本人的借書證。請家人代領時，另帶你的借書證影本。</p></aside>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">青禾圖書館預約服務　服務信箱 pickup@library.example</div>
+  </footer>
+  <script src="reserve.js"></script>
+</body>
+</html>
