@@ -41,7 +41,10 @@ for (const width of [1280, 1440, 1920]) {
 
 test("放進操作介面的主欄（1280 px 時約 684 px）與五個任務也沒有破版", async ({ page }) => {
   await open(page, cases.fiveTasks());
+  // 沒有溢出不代表好讀：人設名稱不能被擠成一字一行。
+  const name = page.getByRole("rowheader", { name: "示意人設一" });
   await page.addStyleTag({ content: `${readFileSync("src/web/styles.css", "utf8")} #report{box-sizing:border-box;width:684px;padding:0;margin:0}` });
+  expect((await name.boundingBox())!.width).toBeGreaterThanOrEqual(90);
   for (const name of ["摘要", "點擊圖", "Agent 點擊密度", "測試設定"]) {
     await tab(page, name);
     expect(await overflow(page), name).toEqual([]);
