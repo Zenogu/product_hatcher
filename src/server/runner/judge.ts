@@ -95,6 +95,12 @@ export function judgeInputs({ task, startCheck, stopReason, actions, evidence }:
   };
 }
 
+/** 沒有語意條件要核對時，回覆空清單是合理的，但契約要求至少一條。補上一條佔位；它不對應任何條件，reviewJudgment 不會採用。 */
+function withoutCriteria(draft: unknown): unknown {
+  if (typeof draft !== "object" || !draft || !("criteria" in draft) || !Array.isArray(draft.criteria) || draft.criteria.length) return draft;
+  return { ...draft, criteria: [{ criterionId: "none", verdict: "uncertain", rationale: "沒有需要核對的條件。", quote: null, evidenceIds: [] }] };
+}
+
 /** 不會丟出錯誤：請求失敗寫在 judgmentError，不補造判定；被取消時維持 not_judged。 */
 export async function judge(input: JudgeInput): Promise<Judged> {
   const { snapshot, task, stopReason, evidence, model, redact, signal } = input, { limits } = snapshot;
@@ -122,6 +128,7 @@ export async function judge(input: JudgeInput): Promise<Judged> {
         retryCount += sent.retryCount;
         reply = sent.message.content;
         draft = JSON.parse(reply.flatMap((block) => (block.type === "text" ? block.text : [])).join(""));
+        if (!semantic.length) draft = withoutCriteria(draft);
       } catch (error) {
         if (error instanceof ModelError) retryCount += error.retryCount;
         if (!(error instanceof SyntaxError) && !(error instanceof ModelError && error.reason === "model_output_invalid")) throw error;
