@@ -1,0 +1,3 @@
+/* 只有離線報告使用：整頁的底色與寬度。線上由操作介面負責。 */
+body { margin: 0; min-width: 1240px; background: #fafafa; }
+#report { max-width: 1000px; margin: 0 auto; padding: 28px; }
