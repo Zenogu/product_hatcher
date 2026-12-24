@@ -9,6 +9,7 @@ export { createSession, type BrowserSession, type Observed, type OpenResult, typ
 
 export { planAction, type ToolCall } from "./actions.ts";
 export { createTaskBrowser, type ActionResult, type Recorder, type Started, type TaskBrowser, type TaskBrowserOptions, type TaskScope, type TaskSession, type WaitResult } from "./task.ts";
+export type { EncounteredLimit } from "./limits.ts";
 export { storageRecorder } from "./recorder.ts";
 export { openPreviewPage, PreviewPageError, type CaptureFailure, type PreviewPage, type PreviewRequest } from "./preview.ts";
 

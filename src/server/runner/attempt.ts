@@ -82,6 +82,7 @@ export async function runAttempt({ run, attemptId, log, browser: openBrowser, mo
   const draft: TaskAttempt = structuredClone(pending), trail = createTrail(log.recorder), conditions = task.startConditions;
   const credentialRef = target.kind === "revision" ? null : conditions.credentialRef; // 不在預覽填入帳號密碼
   const late = new AbortController();
+  let current: TaskSession | null = null;
   let redact: (text: string) => string = String, timer: NodeJS.Timeout | undefined, started = false, error: unknown = null;
   const checkpoint = (): void => {
     if (stop.aborted) throw new Stopped();
@@ -124,13 +125,13 @@ export async function runAttempt({ run, attemptId, log, browser: openBrowser, mo
     const begin = (phase: "preparation" | "task") => {
       checkpoint();
       return browser.start({
-        runId, personaId: draft.personaId, taskId: draft.taskId, attemptId, startUrl: startUrl ?? conditions.startUrl, origins: effectiveOrigins(task!.allowedScope.origins, target, project.url),
+        runId, personaId: draft.personaId, taskId: draft.taskId, attemptId, startUrl: startUrl ?? conditions.startUrl, origins: effectiveOrigins(task!.allowedScope.origins, target, project.url), siteUrl: project.url,
         stopBoundaries: task!.stopBoundaries, credential, redact, recorder: trail.recorder(phase),
       });
     };
     let session: TaskSession | null = null;
     const needsLogin = signedIn && state.login !== credentialRef;
-    if (!needsLogin) session = await begin("task");
+    if (!needsLogin) session = current = await begin("task");
     if (needsLogin || (signedIn && session?.started.stopReason === "login_required")) {
       const entry = await begin("preparation"), { stopReason, access } = entry.started;
       if (stopReason && stopReason !== "login_required") throw unmet(stopReason, access.message);
@@ -138,7 +139,7 @@ export async function runAttempt({ run, attemptId, log, browser: openBrowser, mo
       checkpoint();
       if (!result.ok) throw "stopped" in result ? unmet(result.stopped, labelOf(result.stopped)) : unmet(result.reason, result.message);
       state.login = credentialRef;
-      session = await begin("task");
+      session = current = await begin("task");
       if (session.started.stopReason === "login_required") throw unmet("start_state_not_reached", "登入之後，起始頁仍然要求登入。");
     }
     const { access, evidence, observation, stopReason } = session!.started;
@@ -236,6 +237,8 @@ export async function runAttempt({ run, attemptId, log, browser: openBrowser, mo
     if (!(e instanceof Halt || e instanceof Stopped)) error = e;
   } finally { clearTimeout(timer); }
   await trail.settle();
+  // 開始前已知的限制，加上執行中實際遇到的。
+  if (target.kind === "revision") draft.previewLimits = [...new Set([...draft.previewLimits, ...((current as TaskSession | null)?.previewLimits() ?? [])])];
   if (stop.aborted) return interrupted(); // 即使已有完整成功畫面，也不評價成敗
 
   let judged: Judged = { judgmentStatus: "not_judged", judgment: null, judgmentError: null, citationFailed: false, retryCount: 0, error: null };
