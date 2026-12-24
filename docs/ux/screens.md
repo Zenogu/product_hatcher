@@ -152,7 +152,7 @@
 | 要先完成的任務 | `prerequisiteTaskIds[]` | 只列前面的任務 |
 | 成功條件 | `successCriteria[].description`、`check`、`expected` | 1～5 項；選「指定文字」時多一個必填文字欄 |
 | 操作上限 | `maxActions` | 1～200，預設 30 |
-| 連續無進展 | `noProgressLimit` | 2～20，預設 3 |
+| 連續無進展 | `noProgressLimit` | 2～20，預設 4 |
 | 可以操作的網站、說明 | `allowedScope.origins[]`、`description` | 1～10 個 |
 | 停止邊界 | `stopBoundaries[].description`、`blockedLabels[]` | 可留空，最多 10 項 |
 | 缺少條件時 | `missingConditionHandling` | 必填 |

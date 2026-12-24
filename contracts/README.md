@@ -37,6 +37,8 @@ npm run examples:build  # 重新產生 examples/valid；產出固定，git diff 
 
 2026-12-24 補上 `static-change-edits` 的名稱與輸入，並允許 `fileEdits` 為空清單。這些只用於模型請求，不改變任何保存的資料，所以版本維持 1.2.0；見 [決策 0004](../docs/decisions/0004-file-edits-prompt.md)。
 
+同日把 `noProgressLimit` 的預設值由 3 改為 4，允許範圍不變，既有內容仍有效；範例中的 3 是使用者自訂值。見 [決策 0005](../docs/decisions/0005-no-progress-default.md)。
+
 ## 改版規則
 
 - 欄位、列舉、工具名稱的任何改動都由架構師修改，並同步更新範例。
