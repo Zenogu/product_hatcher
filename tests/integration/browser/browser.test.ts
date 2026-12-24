@@ -171,6 +171,10 @@ describe.concurrent("真正的 Chromium", { timeout: 300_000 }, () => {
     expect(hang!.access.message).toBe("網站太久沒有回應。");
   });
 
+  test("網站沒有回傳網頁（204）時是網站的問題，不是瀏覽器錯誤", async ({ expect }) => {
+    expect(await visit("/status/204")).toMatchObject({ access: { status: "unreachable" }, observation: null });
+  });
+
   test("不允許的網址直接拒絕", async ({ expect }) => {
     await slots(1, async () => {
       const session = await createSession();

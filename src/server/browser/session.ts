@@ -58,13 +58,20 @@ foreach ($i in 1..20) {
   $left | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
   Start-Sleep -Milliseconds 100
 }`;
-/** 結束自己啟動的瀏覽器與它的所有子程序；主程序已經當掉時也適用。 */
-async function killBrowser(pid: number): Promise<void> {
-  if (process.platform !== "win32") { try { process.kill(pid, "SIGKILL"); } catch { /* 已經結束 */ } return; }
-  const env = { SystemRoot: process.env.SystemRoot, PATH: process.env.PATH, UXT_PID: String(pid), UXT_CHROMIUM: chromium.executablePath() };
-  await new Promise<void>((resolve) => {
-    spawn("powershell", ["-NoProfile", "-NonInteractive", "-Command", KILL_SCRIPT], { stdio: "ignore", windowsHide: true, env }).on("error", () => resolve()).on("close", () => resolve());
-  });
+const run = (command: string, args: string[], env = process.env) => new Promise<void>((resolve) => {
+  spawn(command, args, { stdio: "ignore", windowsHide: true, env }).on("error", () => resolve()).on("close", () => resolve());
+});
+const alive = (pid: number) => { try { return process.kill(pid, 0); } catch { return false; } };
+
+/** 結束自己啟動的瀏覽器與所有子程序。children 是關閉前向瀏覽器問到的子程序；問不到（例如已經當掉）時為 null。 */
+async function killBrowser(pid: number, children: number[] | null): Promise<void> {
+  if (process.platform !== "win32") { if (alive(pid)) process.kill(pid, "SIGKILL"); return; }
+  if (children) {
+    await run("taskkill", ["/PID", String(pid), "/T", "/F"]);
+    for (let i = 0; i < 20; i++) { if (![pid, ...children].some(alive)) return; await sleep(50); }
+  }
+  // 較慢，但能找出主程序當掉後留下、或剛才漏掉的子程序。
+  await run("powershell", ["-NoProfile", "-NonInteractive", "-Command", KILL_SCRIPT], { SystemRoot: process.env.SystemRoot, PATH: process.env.PATH, UXT_PID: String(pid), UXT_CHROMIUM: chromium.executablePath() });
 }
 
 export async function createSession(options: SessionOptions = {}): Promise<BrowserSession> {
@@ -76,7 +83,9 @@ export async function createSession(options: SessionOptions = {}): Promise<Brows
   fatal.catch(() => {});
 
   const gate = await startGate(options.blockedPorts);
-  let browser: Browser, pid: number | undefined;
+  let browser: Browser, pid: number | undefined, control: CDPSession | undefined;
+  /** 取消優先於其他錯誤，例如啟動途中取消、而啟動本身也失敗。 */
+  const setupError = (error: unknown) => signal?.aborted ? new BrowserError("interrupted") : error instanceof BrowserError ? error : new BrowserError("browser_tool_failed", error);
   try {
     const { ANTHROPIC_API_KEY: _omitted, ...env } = process.env; // 瀏覽器程序不需要金鑰
     browser = await chromium.launch({
@@ -87,17 +96,21 @@ export async function createSession(options: SessionOptions = {}): Promise<Brows
     });
   } catch (error) {
     gate.close();
-    throw new BrowserError("browser_tool_failed", error);
+    throw setupError(error);
   }
 
   let closing: Promise<void> | null = null, watch: NodeJS.Timeout | undefined;
-  const running = () => { try { return pid !== undefined && process.kill(pid, 0); } catch { return false; } };
+  const running = () => pid !== undefined && alive(pid);
+  const processes = async () => (await control!.send("SystemInfo.getProcessInfo")).processInfo;
   const close = () => closing ??= (async () => {
     clearInterval(watch);
     signal?.removeEventListener("abort", abort);
     fail(new BrowserError("interrupted"));
     // Chromium 正常關閉在忙碌的電腦上可能要 10 秒以上；設定檔本來就用完即丟，所以直接結束程序。
-    if (pid !== undefined) await killBrowser(pid);
+    if (pid !== undefined) {
+      const children = running() && browser.isConnected() ? await Promise.race([processes().then((list) => list.map((p) => p.id), () => null), sleep(1_000).then(() => null)]) : null;
+      await killBrowser(pid, children);
+    }
     // 之後 Playwright 會刪除暫存設定檔。程序已經結束，就不必等它。
     const cleaned = browser.close().catch(() => {});
     if (running() || pid === undefined) await Promise.race([cleaned, sleep(CLOSE_TIMEOUT)]);
@@ -145,7 +158,8 @@ export async function createSession(options: SessionOptions = {}): Promise<Brows
 
   try {
     // 先取得 pid 才處理取消，否則啟動途中取消時無法確實結束程序。
-    pid = (await step("browser info", (async () => (await (await browser.newBrowserCDPSession()).send("SystemInfo.getProcessInfo")).processInfo)(), LAUNCH_TIMEOUT)).find((p) => p.type === "browser")?.id;
+    control = await step("browser info", browser.newBrowserCDPSession(), LAUNCH_TIMEOUT);
+    pid = (await step("browser info", processes(), LAUNCH_TIMEOUT)).find((p) => p.type === "browser")?.id;
     signal?.addEventListener("abort", abort, { once: true });
     if (signal?.aborted) abort();
     // 程序已經消失時，Playwright 的斷線通知可能晚十幾秒才到，所以自己查。
@@ -159,7 +173,7 @@ export async function createSession(options: SessionOptions = {}): Promise<Brows
     await step("new page", context.newPage(), LAUNCH_TIMEOUT);
   } catch (error) {
     await close();
-    throw error instanceof BrowserError ? error : new BrowserError("browser_tool_failed", error);
+    throw setupError(error);
   }
 
   /** 最後開啟的分頁就是目前分頁。 */
@@ -240,7 +254,13 @@ export async function createSession(options: SessionOptions = {}): Promise<Brows
         if (error instanceof BrowserError) throw await failure(error);
         if (/crash|has been closed/i.test(String(error))) throw await failure(error);
         // 網頁自己立刻轉到別頁時，第一次換頁會被中斷，但新頁面仍會開啟。
-        if (!/interrupted by another navigation/.test(String(error))) return nothing(error);
+        if (!/interrupted by another navigation/.test(String(error))) {
+          // 換頁被中止可能是網站沒有回傳網頁，也可能是瀏覽器當掉；先排除當掉，才能說是網站的問題。
+          const known = /net::ERR_(?!ABORTED|FAILED)|Download is starting|Timeout \d+ms/.test(String(error));
+          const reason = known ? null : await failure(error);
+          if (reason && (reason.code !== "browser_tool_failed" || !/net::ERR_/.test(String(error)))) throw reason;
+          return nothing(error);
+        }
       }
 
       const { tab, snap, ...seen } = await look();
