@@ -4,6 +4,7 @@ import { Card } from "./components/card.tsx";
 import { PageHead, PageLayout, ProjectLayout } from "./components/layout.tsx";
 import { Empty } from "./components/states.tsx";
 import { usePathname } from "./navigation.ts";
+import { ChangePage } from "./pages/change.tsx";
 import { OverviewPage } from "./pages/overview.tsx";
 import { PersonasPage } from "./pages/personas.tsx";
 import { ProjectsPage } from "./pages/projects.tsx";
@@ -42,6 +43,7 @@ function Page({ pathname }: { pathname: string }) {
     case "personas": return <PersonasPage key={route.projectId} projectId={route.projectId} />;
     case "tasks": return <TasksPage key={route.projectId} projectId={route.projectId} />;
     case "report": return <ReportPage key={`${route.projectId}/${route.runId}`} {...route} />;
+    case "change": return <ChangePage key={`${route.projectId}/${route.runId}`} {...route} />;
     default: return <NotOpenPage page={route.page} projectId={route.projectId} name="專案" />;
   }
 }

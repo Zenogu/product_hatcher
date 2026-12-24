@@ -127,7 +127,7 @@ test("找不到、屬於別的專案、還沒結束、讀取失敗", async ({ pa
 
 test("匯出：下載 ZIP 與 JSON，說明要先解壓縮", async ({ page }) => {
   let release = () => {};
-  const s = await open(page, cases.example("run_full"), { exportRunZip: async () => { await new Promise<void>((r) => { release = r; }); return { status: 200, png: PNG }; }, exportRunJson: () => ok(cases.example("run_full")) }, "/export");
+  const s = await open(page, cases.example("run_full"), { exportRunZip: async () => { await new Promise<void>((r) => { release = r; }); return { status: 200, file: "zip" }; }, exportRunJson: () => ok(cases.example("run_full")) }, "/export");
   await expect(main(page)).toContainText("先解壓縮，再開啟資料夾裡的 report.html");
   await checkLayout(page, "export");
   const file = page.waitForEvent("download");

@@ -17,6 +17,7 @@ import { Tag } from "../components/tag.tsx";
 import { projectStatus } from "../flow.ts";
 import { formatTime } from "../format.ts";
 import { pathTo } from "../routes.ts";
+import { ChangeHistoryCard } from "./change-parts.tsx";
 import { NAME_MAX } from "./site-form.ts";
 
 const PERSONA_STATUS = { draft: "草稿，等你確認", confirmed: "已確認", superseded: "已被取代" };
@@ -39,6 +40,7 @@ export function OverviewPage({ projectId }: { projectId: string }) {
         </dl>
       </Card>
       <Card title="歷次測試">{runs.length ? <History runs={runs} /> : <p>還沒有測試。</p>}</Card>
+      <ChangeHistoryCard projectId={projectId} />
       {renaming && <Rename project={project} onClose={() => setRenaming(false)} onSaved={(next) => { setRenaming(false); state.apply({ project: next }); }} />}
     </ProjectFrame>
   );
