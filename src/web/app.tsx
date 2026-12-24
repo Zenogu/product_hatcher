@@ -42,9 +42,9 @@ function Page({ pathname }: { pathname: string }) {
     case "site": return <SitePage key={route.projectId} projectId={route.projectId} />;
     case "personas": return <PersonasPage key={route.projectId} projectId={route.projectId} />;
     case "tasks": return <TasksPage key={route.projectId} projectId={route.projectId} />;
-    case "run": return <RunPage key={route.projectId} projectId={route.projectId} runId={route.runId} />;
     case "report": return <ReportPage key={`${route.projectId}/${route.runId}`} {...route} />;
     case "change": return <ChangePage key={`${route.projectId}/${route.runId}`} {...route} />;
+    case "run": return <RunPage key={route.projectId} projectId={route.projectId} runId={route.runId} />;
   }
 }
 

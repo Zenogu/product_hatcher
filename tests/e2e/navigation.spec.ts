@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { ok, mockApi } from "../fixtures/web/mock-api.ts";
 import { SETTINGS } from "../fixtures/web/contract.ts";
-import { checkLayout } from "./helpers.ts";
+import { checkLayout, watch } from "./helpers.ts";
 
 test.describe.configure({ mode: "parallel" });
 

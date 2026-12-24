@@ -18,9 +18,6 @@ export const PageLayout = ({ saved, children }: { saved?: Saved; children: React
   </>
 );
 
-/** 已經做好的專案頁面。完成一頁就加一個，選單才會變成連結。 */
-const BUILT: readonly ProjectPage[] = ["overview", "site", "personas", "tasks", "run", "report", "change"];
-
 type ProjectLayoutProps = {
   page: ProjectPage;
   /** 建立前沒有。 */
@@ -68,7 +65,7 @@ export function ProjectLayout({ page, projectId, name, status, flow, saved, asid
               const current = item === page ? "page" : undefined;
               return (
                 <li key={item}>
-                  {projectId && flow?.open.has(item) && BUILT.includes(item)
+                  {projectId && flow?.open.has(item)
                     ? <Link to={pathTo({ page: item, projectId })} aria-current={current}>{PROJECT_PAGES[item]}</Link>
                     : <span aria-current={current}>{PROJECT_PAGES[item]}<Closed /></span>}
                 </li>
