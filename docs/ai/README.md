@@ -14,6 +14,7 @@
 | [model-settings.md](model-settings.md) | 候選模型與設定，附官方來源 |
 | [contract-needs.md](contract-needs.md) | 每項需求最後放在契約哪裡 |
 | [prompt-leak-review.md](prompt-leak-review.md) | 提示逐份人工檢查是否洩露答案 |
+| [evaluation.md](evaluation.md) | 怎麼用真實 Claude 跑 45 個模型案例、人工評分並看結果 |
 
 提示在 [`prompts/`](../../prompts/README.md)，評估門檻與案例在 [`evals/`](../../evals/README.md)。
 

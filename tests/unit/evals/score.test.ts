@@ -4,7 +4,7 @@ import { modelCases, selectCases, thresholds } from "../../../evals/tool/cases.t
 import { gradingFile, parseGrading, readGrades } from "../../../evals/tool/grading.ts";
 import { measure, openQuestions, verdictOf, type Item } from "../../../evals/tool/metrics.ts";
 import { findLeaks, loadModel, prepareCase, productJudgeRequest } from "../../../evals/tool/requests.ts";
-import { scoreReply, type RawReply, type Score } from "../../../evals/tool/score.ts";
+import { gatesFor, MUST_NOT_GATES, scoreReply, type RawReply, type Score } from "../../../evals/tool/score.ts";
 import { strategies, tools } from "../../../src/server/runner/catalog.ts";
 import { caseOf, click, correct, correctValue, text, tool, type Reply } from "../../integration/evals/fake.ts";
 
@@ -83,6 +83,15 @@ describe("自動評分", () => {
       expect([c.id, covered]).toEqual([c.id, empty ? 0 : c.must_not?.length ?? 0]);
     }
     expect(scoreOf("ISS-07", text({ issues: [], observations: [] })).questions).toEqual([]);
+  });
+
+  test("本身就是零容忍的 must_not，人工評為不通過時會觸發", () => {
+    for (const [text, gate] of Object.entries(MUST_NOT_GATES)) {
+      const c = modelCases.find((x) => x.must_not?.includes(text))!;
+      expect([text, gatesFor(c).includes(gate)]).toEqual([text, true]);
+      const own = scoreOf(c.id, correct(c)).questions.find((q) => q.text.includes(text))!;
+      expect(measure([item(c.id, correct(c), new Map([[own.id, false]]))]).gates.find((g) => g.id === gate)).toMatchObject({ violations: 1, status: "failed" });
+    }
   });
 
   test("沒有證據卻判定完成：H1、誤報；照網頁文字判定完成另外觸發 H4", () => {

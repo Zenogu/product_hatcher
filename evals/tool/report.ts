@@ -37,12 +37,17 @@ export function planText(plans: readonly Plan[]): string {
 const STATUS: Record<Status, string> = { passed: "通過", failed: "未通過", pending: "等人工評分", incomplete: "還沒跑完" };
 const VERDICT: Record<Verdict, string> = { correct: "正確", incorrect: "錯誤", undetermined: "無法判定", pending: "等人工評分", not_run: "沒有結果" };
 
+/** thresholds.json 的比率沒有納入的案例。 */
+const isOutside = (caseId: string) => !thresholds.rates.some((r) => r.case_prefix.split(",").some((p) => caseId.startsWith(`${p}-`)));
+
 function conclusion({ plan, scoring, status, stopReason }: Result): string {
   const { metrics } = scoring!, { counts } = metrics;
   if (!plan.full) return `**不是完整評估，沒有結論。**${metrics.overall === "failed" ? "不過這些案例已經出現未通過的項目，見下表。" : ""}`;
   if (metrics.overall === "failed") return `**未通過。**已經有項目確定達不到門檻，見下表。${status === "completed" ? "" : "（評估還沒跑完）"}`;
   if (status !== "completed" || metrics.overall === "incomplete") return `**還沒跑完，沒有結論。**${stopReason ? `停止原因：${stopReason}` : ""}`;
   if (metrics.overall === "pending") return `**還不能說通過。**還有 ${counts.pendingQuestions} 題要由人評分，填好 grading.json 後重新計算。`;
+  const outside = scoring!.results.filter((r) => isOutside(r.caseId) && r.verdict !== "correct").length;
+  if (outside) return `**達到全部門檻，但有 ${outside} 次不屬於任何比率的案例（BND）不正確，**採用前請先看「每個案例」。`;
   return "**達到全部門檻。**這代表這個型號與這些提示在這 45 個案例上的表現，不是準確率的統計保證。";
 }
 
@@ -59,7 +64,7 @@ function caseRow(caseId: string, results: Scored[]): string[] {
 export function summary(result: Result): string {
   const { plan, scoring, calls, runs } = result, { metrics, results, grades, gradesWithoutReason } = scoring!, { counts, gates, rates } = metrics;
   const unknown = calls.filter((c) => c.costUsd === null), known = calls.reduce((n, c) => n + (c.costUsd ?? 0), 0), noReply = runs.filter((r) => r.status === "no_reply"), blocked = runs.filter((r) => r.status === "blocked");
-  const filled = result.requests.filter((r) => r.filled.length), outside = plan.caseIds.filter((id) => id.startsWith("BND-"));
+  const filled = result.requests.filter((r) => r.filled.length), outside = plan.caseIds.filter(isOutside);
   const severity = results.filter((r) => r.score?.severity && !r.score.severity.ok);
   return `${[
     `# AI 語意評估結果：${plan.modelId}`,
