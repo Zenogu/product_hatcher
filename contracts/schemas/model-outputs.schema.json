@@ -68,7 +68,7 @@
     },
     "fileEdits": {
       "type": "object", "additionalProperties": false, "required": ["edits"],
-      "properties": { "edits": { "type": "array", "minItems": 1, "description": "依序套用；oldText 必須在該檔案中恰好出現一次。", "items": { "type": "object", "additionalProperties": false, "required": ["planItemId", "path", "oldText", "newText"], "properties": { "planItemId": { "type": "string" }, "path": { "type": "string" }, "oldText": { "type": "string" }, "newText": { "type": "string" } } } } }
+      "properties": { "edits": { "type": "array", "description": "依序套用；oldText 在套用當下必須在該檔案中恰好出現一次。無法安全修改的項目不列出；任何已選項目沒有對應修改，整次就算失敗。", "items": { "type": "object", "additionalProperties": false, "required": ["planItemId", "path", "oldText", "newText"], "properties": { "planItemId": { "type": "string" }, "path": { "type": "string" }, "oldText": { "type": "string" }, "newText": { "type": "string" } } } } }
     }
   }
 }

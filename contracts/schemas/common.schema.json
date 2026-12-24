@@ -39,8 +39,8 @@
     "revisionId": { "type": "string", "pattern": "^rev_[A-Za-z0-9-]{1,40}$" },
     "comparisonId": { "type": "string", "pattern": "^cmp_[A-Za-z0-9-]{1,40}$" },
     "reviewItemId": { "type": "string", "pattern": "^rvi_[A-Za-z0-9-]{1,40}$" },
-    "promptId": { "enum": ["persona-generation", "task-specification", "action-decision", "outcome-judgment", "issue-analysis", "static-change-plan"], "description": "提示的正式識別；對應 prompts/manifest.json。" },
-    "promptVersion": { "type": "string", "pattern": "^(persona-generation|task-specification|action-decision|outcome-judgment|issue-analysis|static-change-plan)-[0-9]+\\.[0-9]+\\.[0-9]+$", "description": "<promptId>-<主.次.修>。" },
+    "promptId": { "enum": ["persona-generation", "task-specification", "action-decision", "outcome-judgment", "issue-analysis", "static-change-plan", "static-change-edits"], "description": "提示的正式識別；對應 prompts/manifest.json。" },
+    "promptVersion": { "type": "string", "pattern": "^(persona-generation|task-specification|action-decision|outcome-judgment|issue-analysis|static-change-plan|static-change-edits)-[0-9]+\\.[0-9]+\\.[0-9]+$", "description": "<promptId>-<主.次.修>。" },
     "elementId": { "type": "string", "pattern": "^e[0-9]{1,5}$", "description": "只在產生它的那一次觀察內有效。" },
     "confirmation": {
       "type": "object", "additionalProperties": false,

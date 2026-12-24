@@ -55,6 +55,15 @@
       "output": "changePlan",
       "inputs": ["confirmed_issues", "source_version_note", "source_files", "previous_changes", "user_adjustment"],
       "forbidden_inputs": ["credentials", "files_outside_scope"]
+    },
+    {
+      "id": "static-change-edits",
+      "version": "1.0.0",
+      "file": "static-change-edits.v1.md",
+      "sha256": "0d0b2653f29133ffb60f39e456543b654c72f594c4e53d777eee19a6e5876ee7",
+      "output": "fileEdits",
+      "inputs": ["confirmed_plan_items", "source_files"],
+      "forbidden_inputs": ["credentials", "unselected_plan_items", "files_outside_scope", "action_logs", "evidence"]
     }
   ]
 }
