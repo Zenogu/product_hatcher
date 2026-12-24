@@ -1,7 +1,8 @@
 // Claude 設定：線框 key-*（docs/ux/wireframes/）。
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { Credential, Settings } from "../../shared/generated/api.schema.d.ts";
-import { ApiFailure, createCredential, deleteApiKey, deleteCredential, getSettings, listCredentials, setApiKey } from "../api/client.ts";
+import { ApiFailure, createCredential, deleteApiKey, deleteCredential, getSettings, isUncertain, listCredentials, setApiKey } from "../api/client.ts";
+import { useAction } from "../api/use-action.ts";
 import { useApi } from "../api/use-api.ts";
 import { Button, LinkButton } from "../components/button.tsx";
 import { Box, Card } from "../components/card.tsx";
@@ -36,9 +37,6 @@ export function SettingsPage({ changing = false }: { changing?: boolean }) {
 }
 
 // ---- 輸入金鑰 ----
-
-/** 請求可能已經送達，只是沒收到回覆；不能說沒有完成。 */
-const isUncertain = ({ code }: ApiFailure) => code === "offline" || code === "unreadable";
 
 type KeyProblem = { title: string; message: string; tone: "warn" | "bad"; field?: string };
 
@@ -167,20 +165,6 @@ function SettingsView({ settings, onKeyRemoved }: { settings: Settings; onKeyRem
       {removing && <RemoveKey onClose={() => setRemoving(false)} onRemoved={onKeyRemoved} />}
     </PageLayout>
   );
-}
-
-/** 送出一個動作並記住進行中與錯誤；失敗時留在原畫面。 */
-function useAction() {
-  const [busy, setBusy] = useState(false), [error, setError] = useState<ApiFailure | null>(null);
-  async function run(action: () => Promise<void>) {
-    if (busy) return;
-    setBusy(true); setError(null);
-    try { await action(); } catch (caught) {
-      if (!(caught instanceof ApiFailure)) throw caught;
-      setError(caught);
-    } finally { setBusy(false); }
-  }
-  return { busy, error, run };
 }
 
 function RemoveKey({ onClose, onRemoved }: { onClose: () => void; onRemoved: (settings: Settings) => void }) {

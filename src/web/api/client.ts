@@ -1,6 +1,8 @@
 // 與本機服務溝通的唯一入口。失敗一律丟出 ApiFailure，message 可直接顯示給使用者。
 import type { ApiError, Code } from "../../shared/generated/error.schema.d.ts";
-import type { CreateCredentialRequest, Credential, CredentialList, RunView, Settings } from "../../shared/generated/api.schema.d.ts";
+import type {
+  ConfirmRequest, CreateCredentialRequest, CreateProjectRequest, Credential, CredentialList, PersonaSetView, Project, ProjectList, RunList, RunView, SavePersonasRequest, SaveTasksRequest, Settings, TaskSpecView, UpdateProjectRequest,
+} from "../../shared/generated/api.schema.d.ts";
 
 export const API = "/api/v1";
 
@@ -38,6 +40,9 @@ function isApiError(body: unknown): body is ApiError {
   const error = (body as ApiError | null)?.error;
   return typeof error?.code === "string" && typeof error.message === "string" && typeof error.retryable === "boolean";
 }
+
+/** 請求可能已經送達，只是沒收到回覆；不能說沒有完成。 */
+export const isUncertain = ({ code }: ApiFailure) => code === "offline" || code === "unreadable";
 
 type Options = { body?: unknown; signal?: AbortSignal | undefined };
 
@@ -79,3 +84,27 @@ export const listCredentials = (signal?: AbortSignal) => request<CredentialList>
 export const createCredential = (body: CreateCredentialRequest) => request<Credential>("POST", "/credentials", { body });
 export const deleteCredential = (credentialRef: string) => request<void>("DELETE", `/credentials/${credentialRef}`);
 export const getRun = (runId: string, signal?: AbortSignal) => request<RunView>("GET", `/runs/${runId}`, { signal });
+
+// ---- 準備階段 ----
+const at = (projectId: string, rest = "") => `/projects/${projectId}${rest}`;
+export const listProjects = (signal?: AbortSignal) => request<ProjectList>("GET", "/projects", { signal });
+export const createProject = (body: CreateProjectRequest) => request<Project>("POST", "/projects", { body });
+export const getProject = (projectId: string, signal?: AbortSignal) => request<Project>("GET", at(projectId), { signal });
+export const updateProject = (projectId: string, body: UpdateProjectRequest) => request<Project>("PATCH", at(projectId), { body });
+export const renameProject = (projectId: string, name: string | null) => request<Project>("PUT", at(projectId, "/name"), { body: { name } });
+export const checkAccess = (projectId: string) => request<Project>("POST", at(projectId, "/access-check"));
+/** checkedAt 只用來讓重新檢查後的圖片重新載入。 */
+export const accessScreenshotUrl = (projectId: string, checkedAt: string) => `${API}${at(projectId, "/access-check/screenshot")}?at=${encodeURIComponent(checkedAt)}`;
+
+export const getPersonaSet = (projectId: string, signal?: AbortSignal) => request<PersonaSetView>("GET", at(projectId, "/persona-set"), { signal });
+/** baseVersion：還沒有任何版本時給 null。產生要數分鐘，請經由 jobs.ts 呼叫。 */
+export const generatePersonas = (projectId: string, baseVersion: number | null) => request<PersonaSetView>("POST", at(projectId, "/persona-set/generate"), { body: { baseVersion } });
+export const savePersonas = (projectId: string, body: SavePersonasRequest) => request<PersonaSetView>("PUT", at(projectId, "/persona-set"), { body });
+export const confirmPersonas = (projectId: string, body: ConfirmRequest) => request<PersonaSetView>("POST", at(projectId, "/persona-set/confirm"), { body });
+
+export const getTaskSpec = (projectId: string, signal?: AbortSignal) => request<TaskSpecView>("GET", at(projectId, "/task-spec"), { signal });
+export const generateTasks = (projectId: string, baseVersion: number | null) => request<TaskSpecView>("POST", at(projectId, "/task-spec/generate"), { body: { baseVersion } });
+export const saveTasks = (projectId: string, body: SaveTasksRequest) => request<TaskSpecView>("PUT", at(projectId, "/task-spec"), { body });
+export const confirmTasks = (projectId: string, body: ConfirmRequest) => request<TaskSpecView>("POST", at(projectId, "/task-spec/confirm"), { body });
+
+export const listRuns = (projectId: string, signal?: AbortSignal) => request<RunList>("GET", at(projectId, "/runs"), { signal });
