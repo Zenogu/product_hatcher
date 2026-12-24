@@ -10,6 +10,7 @@ const json = (path: string) => JSON.parse(readFileSync(new URL(path, ROOT), "utf
 const cases = [...json("evals/cases/persona.json"), ...json("evals/cases/tasks.json")].filter((c: any) => c.verify_in === "T08");
 const fields: string[] = json("contracts/catalog/persona-strategy.v1.json").fields.map((f: any) => f.field);
 const personas = () => json("contracts/examples/valid/persona-set.confirmed.json").personas;
+const taskFields = json("contracts/schemas/task-specification.schema.json").$defs.task.properties;
 const tasks = () => json("contracts/examples/valid/task-specification.confirmed.json").tasks;
 
 describe("評估案例", () => {
@@ -52,6 +53,19 @@ test("程式提醒：缺帳號、來不及換方法、沒有觀察時沿用上�
   expect(leaks(list.map((t: any) => ({ ...t, goal: "完成一件事" })))).toBe(0);
 });
 
+test.each([[2, 2], [2, 3], [2, 4], [3, 2], [3, 3], [3, 4]])("換方法 %i 次、提前停止 %i 次", (switchAfter, noProgressLimit) => {
+  const [task] = tasks(), people = personas();
+  for (const p of people) p.strategy.switchAfter = 1;
+  people[4].strategy.switchAfter = switchAfter; // 只要有一位來不及就提醒
+  const items = programReviewItems([{ ...task, noProgressLimit }], people, [], null).filter((x) => x.kind === "strategy_limit_conflict");
+  expect(items).toHaveLength(switchAfter >= noProgressLimit ? 1 : 0);
+});
+
+test("採用預設次數時，任何固定的換方法次數都來得及", () => {
+  const values: number[] = json("contracts/catalog/persona-strategy.v1.json").fields.find((f: any) => f.field === "switchAfter").options.map((o: any) => o.value);
+  expect(Math.max(...values)).toBeLessThan(taskFields.noProgressLimit.default);
+});
+
 test.each<[string, (t: any[]) => void, string]>([
   ["任務編號重複", (t) => { t[1].taskId = t[0].taskId; }, "/tasks"],
   ["成功條件編號重複", (t) => { t[1].successCriteria[0].criterionId = t[0].successCriteria[0].criterionId; }, "/tasks"],
@@ -78,7 +92,7 @@ describe("模型草稿轉成任務", () => {
     const draft: any = { tasks: [draftTask(1), draftTask(2), { ...draftTask(3), prerequisiteTaskNumbers: [1] }], missingConditions: [{ taskNumber: 2, condition: "沒有訂單", neededFromUser: "一筆訂單" }], leakRisks: [] };
     const { tasks: got, modelItems } = acceptTasks(draft, defaults);
     expect(got[2]!.startConditions.prerequisiteTaskIds).toEqual([got[0]!.taskId]);
-    expect(got[0]).toMatchObject({ maxActions: 30, noProgressLimit: 3, startConditions: { startUrl: defaults.startUrl } });
+    expect(got[0]).toMatchObject({ maxActions: taskFields.maxActions.default, noProgressLimit: taskFields.noProgressLimit.default, startConditions: { startUrl: defaults.startUrl } });
     expect(modelItems).toMatchObject([{ kind: "missing_condition", source: "model", taskId: got[1]!.taskId }]);
   });
   test.each<[string, (d: any) => void]>([
