@@ -2,7 +2,7 @@
 import type { Page, Route } from "@playwright/test";
 import { checked, commonErrors, findEndpoint } from "./contract.ts";
 
-type Reply = { status: number; body?: unknown; /** 圖片端點 */ png?: Buffer };
+type Reply = { status: number; body?: unknown; /** 圖片端點 */ png?: Buffer; /** 下載檔案的端點 */ file?: string };
 /** 鍵是 endpoints.v1.json 的 id。回傳 "offline" 表示後端沒有啟動。 */
 export type Handlers = Record<string, (body: never) => Reply | "offline" | Promise<Reply | "offline">>;
 
@@ -26,6 +26,10 @@ export async function mockApi(page: Page, handlers: Handlers) {
     if (reply.png) {
       if (endpoint.response !== "binary") problems.push(`${endpoint.id} 不是圖片端點`);
       return route.fulfill({ status: 200, contentType: "image/png", body: reply.png });
+    }
+    if (reply.file !== undefined) {
+      if (endpoint.response !== "binary") problems.push(`${endpoint.id} 不是下載端點`);
+      return route.fulfill({ status: 200, contentType: "application/zip", body: reply.file });
     }
     if (reply.status >= 400) {
       const { error } = checked<{ error: { code: string } }>("error.schema.json", reply.body);
