@@ -79,7 +79,9 @@ function SiteForm({ project, hasPersonas = false, checking = false, failure = nu
   };
   const empty = !url.trim() || !summary.trim(), invalid = Boolean(wrong.url || wrong.summary);
   const dirty = project ? url !== project.url || summary !== project.summary : Boolean(url || summary || name);
-  const showError = () => requestAnimationFrame(() => form.current?.querySelector<HTMLElement>("[aria-invalid]")?.focus());
+  // 錯誤顯示出來之後才移動焦點。
+  const [shownErrors, setShownErrors] = useState(0), showError = () => setShownErrors((n) => n + 1);
+  useEffect(() => { if (shownErrors) form.current?.querySelector<HTMLElement>("[aria-invalid]")?.focus(); }, [shownErrors]);
 
   function submit(confirmed = false) {
     const nextUrl = normalizeUrl(url);
