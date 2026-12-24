@@ -39,7 +39,7 @@ export type BrowserSession = {
   close(): Promise<void>;
 };
 
-const LAUNCH_TIMEOUT = 30_000, STEP_TIMEOUT = 20_000, CLOSE_TIMEOUT = 5_000, CRASH_NOTICE = 5_000;
+const LAUNCH_TIMEOUT = 60_000, STEP_TIMEOUT = 20_000, CLOSE_TIMEOUT = 5_000, CRASH_NOTICE = 5_000;
 /** 原始錯誤可能含網址，只有設定 NODE_DEBUG=uxt-browser 時才印出。 */
 const debug = debuglog("uxt-browser");
 const REDIRECTS = [301, 302, 303, 307, 308];

@@ -21,7 +21,7 @@ async function open(page: Page, path: string, change: Partial<Data>, handlers: H
   const data: Data = { project: project(), personas: null, tasks: null, runs: null, ...change }, seen = watch(page);
   const orMissing = (value: unknown) => (value ? ok(value) : contractError("not_found"));
   const api = await mockApi(page, {
-    getSettings: () => ok(SETTINGS.saved), listProjects: () => ok({ items: [] }), listCredentials: () => ok({ items: [] }), getProject: () => ok(data.project), getPersonaSet: () => orMissing(data.personas), getTaskSpec: () => orMissing(data.tasks),
+    getSettings: () => ok(SETTINGS.saved), listProjects: () => ok({ items: [] }), listCredentials: () => ok({ items: [] }), getProject: () => ok(data.project), getPersonaSet: () => orMissing(data.personas), getTaskSpec: () => orMissing(data.tasks), listChanges: () => ok({ items: [] }),
     listRuns: () => orMissing(data.runs && { items: data.runs }), getAccessScreenshot: () => ({ status: 200, png: PNG }), ...handlers,
   });
   await page.goto(path);
