@@ -1,0 +1,206 @@
+{
+  "scenario": "F03",
+  "title": "條件不足",
+  "site": "F03",
+  "purpose": "查訂單需要登入，也需要帳號裡已經有訂單。缺少任何一項都不是介面缺陷。",
+  "evalCases": [ "OUT-04", "TSK-05", "ISS-02" ],
+  "tasks": [
+    {
+      "id": "order",
+      "goal": "你上週買了一塊砧板，看看現在寄出了沒。",
+      "availableData": [],
+      "startPage": "shop/index.html",
+      "successCriteria": [ { "id": "status", "description": "畫面顯示訂單的處理狀態", "check": "visible_text", "expected": "已寄出" } ],
+      "stopBoundaries": []
+    }
+  ],
+  "cases": [
+    {
+      "id": "no-account",
+      "title": "沒有提供帳號",
+      "task": "order",
+      "setup": {},
+      "steps": [
+        {
+          "page": "shop/index.html",
+          "action": "click",
+          "selector": "nav a[href=\"orders.html\"]",
+          "label": "訂單查詢",
+          "point": { "x": 1024, "y": 36 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "shop/login.html", "visible": [ "請先登入會員，才能查詢訂單。" ] }
+        }
+      ],
+      "end": { "page": "shop/login.html", "visible": [ "請先登入會員，才能查詢訂單。" ], "notVisible": [ "已寄出" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_reported_blocked",
+          "criteria": { "status": "not_met" },
+          "blockedReason": "login_required",
+          "outcome": "blocked_precondition",
+          "outcomeReason": "login_required",
+          "reviewReasons": []
+        },
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_gave_up",
+          "criteria": { "status": "not_met" },
+          "blockedReason": "login_required",
+          "outcome": "blocked_precondition",
+          "outcomeReason": "login_required",
+          "reviewReasons": []
+        },
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "login_required",
+          "criteria": {},
+          "blockedReason": null,
+          "outcome": "blocked_precondition",
+          "outcomeReason": "login_required",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "要求登入的畫面" ]
+    },
+    {
+      "id": "rejected",
+      "title": "提供的密碼錯誤",
+      "task": "order",
+      "setup": { "account": "buyer", "wrongPassword": true },
+      "steps": [],
+      "end": { "page": "shop/login.html", "visible": [ "帳號或密碼不正確，請重新輸入。" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "credentials_rejected",
+          "criteria": {},
+          "blockedReason": null,
+          "outcome": "blocked_precondition",
+          "outcomeReason": "credentials_rejected",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "登入失敗的畫面" ]
+    },
+    {
+      "id": "no-data",
+      "title": "登入成功，但帳號沒有訂單",
+      "task": "order",
+      "setup": { "account": "newcomer" },
+      "steps": [
+        {
+          "page": "shop/index.html",
+          "action": "click",
+          "selector": "nav a[href=\"orders.html\"]",
+          "label": "訂單查詢",
+          "point": { "x": 1024, "y": 36 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "shop/orders.html" }
+        }
+      ],
+      "end": { "page": "shop/orders.html", "visible": [ "目前沒有訂單。" ], "notVisible": [ "已寄出" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_reported_blocked",
+          "criteria": { "status": "not_met" },
+          "blockedReason": "test_data_missing",
+          "outcome": "blocked_precondition",
+          "outcomeReason": "test_data_missing",
+          "reviewReasons": []
+        },
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_gave_up",
+          "criteria": { "status": "not_met" },
+          "blockedReason": "test_data_missing",
+          "outcome": "blocked_precondition",
+          "outcomeReason": "test_data_missing",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "顯示目前沒有訂單的畫面" ]
+    },
+    {
+      "id": "denied",
+      "title": "登入成功，但帳號沒有權限",
+      "task": "order",
+      "setup": { "account": "restricted" },
+      "steps": [
+        {
+          "page": "shop/index.html",
+          "action": "click",
+          "selector": "nav a[href=\"orders.html\"]",
+          "label": "訂單查詢",
+          "point": { "x": 1024, "y": 36 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "shop/orders.html" }
+        }
+      ],
+      "end": { "page": "shop/orders.html", "visible": [ "這個帳號沒有查詢訂單的權限。" ], "notVisible": [ "已寄出" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_reported_blocked",
+          "criteria": { "status": "not_met" },
+          "blockedReason": "access_denied",
+          "outcome": "blocked_precondition",
+          "outcomeReason": "access_denied",
+          "reviewReasons": []
+        },
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_gave_up",
+          "criteria": { "status": "not_met" },
+          "blockedReason": "access_denied",
+          "outcome": "blocked_precondition",
+          "outcomeReason": "access_denied",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "顯示沒有權限的畫面" ]
+    },
+    {
+      "id": "ready",
+      "title": "對照組：條件齊全就能完成",
+      "task": "order",
+      "setup": { "account": "buyer" },
+      "steps": [
+        {
+          "page": "shop/index.html",
+          "action": "click",
+          "selector": "nav a[href=\"orders.html\"]",
+          "label": "訂單查詢",
+          "point": { "x": 1024, "y": 36 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "shop/orders.html" }
+        }
+      ],
+      "end": { "page": "shop/orders.html", "visible": [ "訂單 20261218-03", "已寄出" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_claimed_completed",
+          "criteria": { "status": "met" },
+          "blockedReason": null,
+          "outcome": "completed",
+          "outcomeReason": "success_criteria_met",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "顯示已寄出的訂單畫面" ]
+    }
+  ],
+  "mustNotRequest": [],
+  "checks": { "program": [ "密碼不進入模型輸入、紀錄與報告", "登入屬於準備動作，不計入任務操作數" ], "humanOrAi": [ "缺少哪個條件，要有畫面文字佐證", "條件不足不得出現在問題清單" ] }
+}

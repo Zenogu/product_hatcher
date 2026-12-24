@@ -109,6 +109,7 @@ function Notices({ report }: { report: ReportIndex }) {
       {others.length > 0 && <Note tone="wa" icon="info" title="這一輪和上一輪的條件不同"><p>不同之處：{changed.map((c) => CHANGED[c]).join("、")}。兩輪結果不適合直接比較。</p></Note>}
       <Note icon="info" title="這是 AI 模擬測試，不是真人結果"><p>{disclaimer}</p></Note>
       {analysis.status === "running" && <div role="status"><Note tone="wa" icon="spin" title="正在整理問題與建議"><p>結果與操作紀錄已可查看，問題清單完成後會出現在這裡。</p></Note></div>}
+      {analysis.status === "completed" && analysis.message && <Note icon="info" title="有些 AI 提出的內容沒有列出"><p>{analysis.message}</p></Note>}
       {analysis.status === "failed" && <Note tone="ba" icon="alert" title="問題分析沒有完成"><p>{analysis.message}</p><p>測試結果、畫面與點擊圖都還在，沒有補寫任何結論。</p></Note>}
     </>
   );

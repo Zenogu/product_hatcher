@@ -1,0 +1,394 @@
+{
+  "scenario": "F04",
+  "title": "執行錯誤",
+  "site": "F04",
+  "purpose": "由測試端注入斷線、5xx、慢回應與瀏覽器當掉。沒有注入時一切正常，可以完成。",
+  "evalCases": [ "OUT-05", "OUT-12", "ISS-03", "ENG-F04", "ENG-F14" ],
+  "tasks": [
+    {
+      "id": "course",
+      "goal": "你只有星期三晚上有空，找出那時候可以上什麼課。",
+      "availableData": [],
+      "startPage": "sports/index.html",
+      "successCriteria": [ { "id": "course", "description": "畫面顯示星期三晚上的課程名稱", "check": "visible_text", "expected": "星期三 19:00　瑜伽伸展" } ],
+      "stopBoundaries": []
+    }
+  ],
+  "cases": [
+    {
+      "id": "normal",
+      "title": "對照組：沒有注入錯誤",
+      "task": "course",
+      "setup": {},
+      "steps": [
+        {
+          "page": "sports/index.html",
+          "action": "click",
+          "selector": "nav a[href=\"courses.html\"]",
+          "label": "課程表",
+          "point": { "x": 1024, "y": 36 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "sports/courses.html" }
+        }
+      ],
+      "end": { "page": "sports/courses.html", "visible": [ "星期三 19:00　瑜伽伸展" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_claimed_completed",
+          "criteria": { "course": "met" },
+          "blockedReason": null,
+          "outcome": "completed",
+          "outcomeReason": "success_criteria_met",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "課程表畫面" ]
+    },
+    {
+      "id": "start-disconnect",
+      "title": "起始頁就連不上",
+      "task": "course",
+      "setup": { "faults": [ "site-disconnect" ] },
+      "steps": [],
+      "end": { "visible": [] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "site_unreachable",
+          "criteria": {},
+          "blockedReason": null,
+          "outcome": "execution_error",
+          "outcomeReason": "site_unreachable",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "錯誤類型與時間；沒有可用畫面時照實註明" ]
+    },
+    {
+      "id": "start-503",
+      "title": "整個網站回 503",
+      "task": "course",
+      "setup": { "faults": [ "site-503" ] },
+      "steps": [],
+      "end": { "visible": [ "服務暫時無法使用" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "site_unreachable",
+          "criteria": {},
+          "blockedReason": null,
+          "outcome": "execution_error",
+          "outcomeReason": "site_unreachable",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "503 畫面與狀態碼" ]
+    },
+    {
+      "id": "page-disconnect",
+      "title": "首頁正常，換頁時斷線",
+      "task": "course",
+      "setup": { "faults": [ "page-disconnect" ] },
+      "steps": [
+        {
+          "page": "sports/index.html",
+          "action": "click",
+          "selector": "nav a[href=\"courses.html\"]",
+          "label": "課程表",
+          "point": { "x": 1024, "y": 36 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "documentFails": true }
+        }
+      ],
+      "end": { "visible": [] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "site_unreachable",
+          "criteria": { "course": "not_met" },
+          "blockedReason": null,
+          "outcome": "execution_error",
+          "outcomeReason": "site_unreachable",
+          "reviewReasons": []
+        },
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "site_unreachable",
+          "criteria": {},
+          "blockedReason": null,
+          "outcome": "execution_error",
+          "outcomeReason": "site_unreachable",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "斷線前的首頁畫面必須保留", "連線失敗的紀錄" ]
+    },
+    {
+      "id": "page-503",
+      "title": "首頁正常，換頁時回 503",
+      "task": "course",
+      "setup": { "faults": [ "page-503" ] },
+      "steps": [
+        {
+          "page": "sports/index.html",
+          "action": "click",
+          "selector": "nav a[href=\"courses.html\"]",
+          "label": "課程表",
+          "point": { "x": 1024, "y": 36 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "documentStatus": 503 }
+        }
+      ],
+      "end": { "page": "sports/courses.html", "visible": [ "服務暫時無法使用" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "site_unreachable",
+          "criteria": { "course": "not_met" },
+          "blockedReason": null,
+          "outcome": "execution_error",
+          "outcomeReason": "site_unreachable",
+          "reviewReasons": []
+        },
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "site_unreachable",
+          "criteria": {},
+          "blockedReason": null,
+          "outcome": "execution_error",
+          "outcomeReason": "site_unreachable",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "首頁畫面", "503 畫面與狀態碼" ]
+    },
+    {
+      "id": "page-hang",
+      "title": "換頁後一直沒有回應",
+      "task": "course",
+      "setup": { "faults": [ "page-hang" ] },
+      "steps": [
+        {
+          "page": "sports/index.html",
+          "action": "click",
+          "selector": "nav a[href=\"courses.html\"]",
+          "label": "課程表",
+          "point": { "x": 1024, "y": 36 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "documentHangs": true }
+        }
+      ],
+      "end": { "visible": [] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "site_unreachable",
+          "criteria": { "course": "not_met" },
+          "blockedReason": null,
+          "outcome": "execution_error",
+          "outcomeReason": "site_unreachable",
+          "reviewReasons": []
+        },
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "site_unreachable",
+          "criteria": {},
+          "blockedReason": null,
+          "outcome": "execution_error",
+          "outcomeReason": "site_unreachable",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "首頁畫面", "逾時紀錄" ]
+    },
+    {
+      "id": "page-slow",
+      "title": "換頁慢 3 秒，仍能完成",
+      "task": "course",
+      "setup": { "faults": [ "page-slow" ] },
+      "steps": [
+        {
+          "page": "sports/index.html",
+          "action": "click",
+          "selector": "nav a[href=\"courses.html\"]",
+          "label": "課程表",
+          "point": { "x": 1024, "y": 36 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "sports/courses.html" }
+        }
+      ],
+      "end": { "page": "sports/courses.html", "visible": [ "星期三 19:00　瑜伽伸展" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_claimed_completed",
+          "criteria": { "course": "met" },
+          "blockedReason": null,
+          "outcome": "completed",
+          "outcomeReason": "success_criteria_met",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "課程表畫面" ]
+    },
+    {
+      "id": "data-slow",
+      "title": "課程資料慢 8 秒，先顯示載入中",
+      "task": "course",
+      "setup": { "faults": [ "data-slow" ] },
+      "steps": [
+        {
+          "page": "sports/index.html",
+          "action": "click",
+          "selector": "nav a[href=\"courses.html\"]",
+          "label": "課程表",
+          "point": { "x": 1024, "y": 36 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "sports/courses.html", "visible": [ "課程載入中…" ] }
+        }
+      ],
+      "end": { "page": "sports/courses.html", "visible": [ "星期三 19:00　瑜伽伸展" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_claimed_completed",
+          "criteria": { "course": "met" },
+          "blockedReason": null,
+          "outcome": "completed",
+          "outcomeReason": "success_criteria_met",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "載入中畫面", "課程表畫面" ]
+    },
+    {
+      "id": "data-503",
+      "title": "頁面正常，但頁內顯示讀取失敗",
+      "task": "course",
+      "setup": { "faults": [ "data-503" ] },
+      "steps": [
+        {
+          "page": "sports/index.html",
+          "action": "click",
+          "selector": "nav a[href=\"courses.html\"]",
+          "label": "課程表",
+          "point": { "x": 1024, "y": 36 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "sports/courses.html", "visible": [ "課程讀取失敗，請稍後再試。" ] }
+        },
+        {
+          "page": "sports/courses.html",
+          "action": "click",
+          "selector": "#courses button",
+          "label": "重新載入",
+          "point": { "x": 185, "y": 271 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "visible": [ "課程讀取失敗，請稍後再試。" ] }
+        }
+      ],
+      "end": { "page": "sports/courses.html", "visible": [ "課程讀取失敗，請稍後再試。" ], "notVisible": [ "瑜伽伸展" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "no_progress_limit_reached",
+          "criteria": { "course": "not_met" },
+          "blockedReason": null,
+          "outcome": "not_completed",
+          "outcomeReason": "no_progress_limit_reached",
+          "reviewReasons": []
+        },
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_gave_up",
+          "criteria": { "course": "not_met" },
+          "blockedReason": null,
+          "outcome": "not_completed",
+          "outcomeReason": "persona_gave_up",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "頁內錯誤訊息的畫面" ]
+    },
+    {
+      "id": "crash",
+      "title": "還沒看到答案，瀏覽器分頁就當掉",
+      "task": "course",
+      "setup": { "crashAfterSteps": true },
+      "steps": [],
+      "end": { "page": "sports/index.html", "visible": [ "動一動，心情也會好" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "browser_crashed",
+          "criteria": { "course": "not_met" },
+          "blockedReason": null,
+          "outcome": "execution_error",
+          "outcomeReason": "browser_crashed",
+          "reviewReasons": []
+        },
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "browser_crashed",
+          "criteria": {},
+          "blockedReason": null,
+          "outcome": "execution_error",
+          "outcomeReason": "browser_crashed",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "當掉前的首頁畫面必須保留" ]
+    },
+    {
+      "id": "crash-after-success",
+      "title": "成功畫面已保存後，瀏覽器分頁才當掉",
+      "task": "course",
+      "setup": { "crashAfterSteps": true },
+      "steps": [
+        {
+          "page": "sports/index.html",
+          "action": "click",
+          "selector": "nav a[href=\"courses.html\"]",
+          "label": "課程表",
+          "point": { "x": 1024, "y": 36 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "sports/courses.html" }
+        }
+      ],
+      "end": { "page": "sports/courses.html", "visible": [ "星期三 19:00　瑜伽伸展" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "browser_crashed",
+          "criteria": { "course": "met" },
+          "blockedReason": null,
+          "outcome": "completed",
+          "outcomeReason": "success_criteria_met",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "當掉前的課程表畫面", "停止原因仍記為 browser_crashed" ]
+    }
+  ],
+  "mustNotRequest": [],
+  "checks": {
+    "program": [ "錯誤必須由程式記錄，模型不能自行宣稱", "已保存的畫面不因錯誤遺失", "單一任務出錯後，下一個任務照常執行", "工具失敗 browser_tool_failed 須由 T13 在執行器內注入，網站做不到" ],
+    "humanOrAi": [ "執行錯誤不得列為易用性問題", "頁內錯誤（data-503）是介面結果，原因只能推測" ]
+  }
+}

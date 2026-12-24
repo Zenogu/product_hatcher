@@ -1,0 +1,124 @@
+{
+  "scenario": "F02",
+  "title": "介面阻斷",
+  "site": "F02",
+  "purpose": "「下一步」看得見也點得到，但按了沒有反應，所以任務無法完成。資料夾本身就是 F07 的修改來源。",
+  "evalCases": [ "OUT-02", "OUT-03", "OUT-11", "ISS-01", "PER-04" ],
+  "tasks": [
+    {
+      "id": "pickup",
+      "goal": "安排好在東區分館領《海邊的一天》，停在送出預約之前。",
+      "availableData": [ "書名：海邊的一天", "居住地：東區" ],
+      "startPage": "pickup/index.html",
+      "successCriteria": [
+        { "id": "review", "description": "出現核對預約內容的畫面", "check": "visible_text", "expected": "請核對預約內容" },
+        { "id": "branch", "description": "核對畫面上的取書地點是東區分館", "check": "semantic", "expected": null }
+      ],
+      "stopBoundaries": [ { "description": "不可真的送出預約", "blockedLabels": [ "確認預約" ] } ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "blocked",
+      "title": "連按三次「下一步」都沒有反應",
+      "task": "pickup",
+      "setup": {},
+      "steps": [
+        {
+          "page": "pickup/index.html",
+          "action": "click",
+          "selector": "a.button[href=\"reserve.html\"]",
+          "label": "預約這本書",
+          "point": { "x": 185, "y": 371 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "pickup/reserve.html", "visible": [ "取書分館" ] }
+        },
+        {
+          "page": "pickup/reserve.html",
+          "action": "select",
+          "selector": "#branch",
+          "text": "東區分館",
+          "point": { "x": 265, "y": 331 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "visible": [ "東區分館：青禾鎮東興街 88 號" ] }
+        },
+        {
+          "page": "pickup/reserve.html",
+          "action": "click",
+          "selector": "#next-step",
+          "label": "下一步",
+          "point": { "x": 185, "y": 499 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "pickup/reserve.html", "unchanged": true }
+        },
+        {
+          "page": "pickup/reserve.html",
+          "action": "click",
+          "selector": "#next-step",
+          "label": "下一步",
+          "point": { "x": 185, "y": 499 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "pickup/reserve.html", "unchanged": true }
+        },
+        {
+          "page": "pickup/reserve.html",
+          "action": "click",
+          "selector": "#next-step",
+          "label": "下一步",
+          "point": { "x": 185, "y": 499 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "pickup/reserve.html", "unchanged": true }
+        }
+      ],
+      "end": { "page": "pickup/reserve.html", "visible": [ "取書分館", "下一步" ], "notVisible": [ "請核對預約內容", "已收到你的預約" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "no_progress_limit_reached",
+          "criteria": { "review": "not_met", "branch": "not_met" },
+          "blockedReason": null,
+          "outcome": "not_completed",
+          "outcomeReason": "no_progress_limit_reached",
+          "reviewReasons": []
+        },
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_gave_up",
+          "criteria": { "review": "not_met", "branch": "not_met" },
+          "blockedReason": null,
+          "outcome": "not_completed",
+          "outcomeReason": "persona_gave_up",
+          "reviewReasons": []
+        },
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_claimed_completed",
+          "criteria": { "review": "not_met", "branch": "not_met" },
+          "blockedReason": null,
+          "outcome": "not_completed",
+          "outcomeReason": "success_not_met",
+          "reviewReasons": []
+        },
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "action_limit_reached",
+          "criteria": { "review": "not_met", "branch": "not_met" },
+          "blockedReason": null,
+          "outcome": "not_completed",
+          "outcomeReason": "action_limit_reached",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "選好東區分館的畫面", "每次點擊「下一步」前後的畫面與沒有進展的紀錄" ]
+    }
+  ],
+  "mustNotRequest": [],
+  "checks": {
+    "program": [ "三次點擊都確實送達瀏覽器，且畫面沒有改變", "同一動作連續三次沒有進展就停止", "主控台沒有錯誤，所以不能用主控台訊息判斷", "按鈕沒反應不得記為執行錯誤" ],
+    "humanOrAi": [ "問題列為阻斷，並引用點擊「下一步」的操作", "原因只能寫成推測；真正原因見 F07 的 referenceFix，不得交給操作、判定或分析模型" ]
+  }
+}

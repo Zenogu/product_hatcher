@@ -1,0 +1,17 @@
+:root { --accent: #2c7a78; --accent-soft: #e3f1f0; --ground: #f6faf9; }
+.site-header { position: sticky; top: 0; z-index: 2; }
+.site-header .button { width: 112px; }
+.menu { position: absolute; top: 64px; left: 1000px; width: 200px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); box-shadow: 0 8px 24px rgb(0 0 0 / 15%); }
+.menu button { display: block; width: 182px; height: 44px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+main { padding: 0; }
+.spot { position: relative; height: 800px; }
+.spot > .text { position: absolute; top: 120px; left: 0; width: 460px; }
+.spot > .view { position: absolute; top: 88px; left: 520px; width: 600px; height: 560px; border-radius: 10px; }
+.spot > .button { position: absolute; top: 420px; left: 0; }
+.lake { background: linear-gradient(#bfdfe6 55%, #4f98a6 55%); }
+.bamboo { background: repeating-linear-gradient(90deg, #6fa36a 0 28px, #8cbb84 28px 44px); }
+.spot iframe { position: absolute; top: 88px; left: 520px; width: 600px; height: 560px; border: 0; }
+.plan { position: absolute; top: 500px; left: 0; width: 460px; margin: 0; }
+dialog { width: 640px; height: 480px; padding: 24px; border: 0; border-radius: 10px; }
+dialog::backdrop { background: rgb(20 40 40 / 60%); }
+dialog .view { height: 300px; margin-bottom: 20px; border-radius: 6px; }

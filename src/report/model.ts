@@ -63,8 +63,8 @@ export function indexReport(data: RunExport) {
     groupName.set(g.screenGroupId, n > 1 ? `${label}（${n}）` : label);
   }
 
-  /** 問題編號的位置：重現步驟中第一個有點擊座標的操作；沒有就只列在清單。 */
-  const anchorOf = (issue: Issue) => issue.reproductionSteps.map((s) => actionById.get(s.actionId)?.click).find((c) => c) ?? null;
+  /** 問題編號的位置：屬於這個問題的操作中第一個有點擊座標的；都沒有才看重現步驟，因為重現步驟的開頭常是正常的前置操作。 */
+  const anchorOf = (issue: Issue) => [...issue.relatedActionIds, ...issue.reproductionSteps.map((s) => s.actionId)].map((id) => actionById.get(id)?.click).find((c) => c) ?? null;
   const attemptsOf = (ids: string[]) => ids.flatMap((id) => attemptById.get(id) ?? []);
   const attemptName = (a: { personaId: string; taskId: string }) => `${personaName.get(a.personaId)}・${taskName.get(a.taskId)}`;
   const actionsOf = (attemptId: string, phase: ActionEvent["phase"]) =>

@@ -1,0 +1,6 @@
+:root { --accent: #1f5f8b; --accent-soft: #e6f0f7; --ground: #f5f8fa; }
+.banner { height: 260px; margin-bottom: 32px; padding: 56px 48px; border-radius: 10px; background: #1f5f8b; color: #fff; }
+.row .card { height: 168px; }
+#courses { min-height: 320px; }
+.plain-list { margin: 0; padding: 0; list-style: none; }
+.plain-list li { padding: 10px 0; border-bottom: 1px solid var(--line); }

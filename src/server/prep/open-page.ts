@@ -7,7 +7,4 @@ export type AccessCheck = NonNullable<Project["accessCheck"]>;
 export type OpenedPage = { access: Omit<AccessCheck, "screenshotPath">; observation: ModelObservation | null; screenshot: Buffer | null };
 export type OpenPage = (url: string, options: { signal?: AbortSignal; blockedPorts?: readonly number[] }) => Promise<OpenedPage>;
 
-// 待接線：T07a 合併後，刪除下面這個函式，改成
-//   export { openAndObserve as openPage } from "../browser/index.ts";
-// 在那之前照實失敗（internal_error），不假裝檢查過網站。
-export const openPage: OpenPage = async () => { throw new Error("測試瀏覽器尚未接上（等待 T07a）"); };
+export { openAndObserve as openPage } from "../browser/index.ts";
