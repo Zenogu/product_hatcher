@@ -1,18 +1,18 @@
 import { useEffect, useRef } from "react";
 import { LinkButton } from "./components/button.tsx";
 import { Card } from "./components/card.tsx";
-import { PageHead, PageLayout, ProjectLayout } from "./components/layout.tsx";
-import { Empty } from "./components/states.tsx";
+import { PageHead, PageLayout } from "./components/layout.tsx";
 import { usePathname } from "./navigation.ts";
 import { ChangePage } from "./pages/change.tsx";
 import { OverviewPage } from "./pages/overview.tsx";
 import { PersonasPage } from "./pages/personas.tsx";
 import { ProjectsPage } from "./pages/projects.tsx";
 import { ReportPage } from "./pages/report.tsx";
+import { RunPage } from "./pages/run.tsx";
 import { SettingsPage } from "./pages/settings.tsx";
 import { NewProjectPage, SitePage } from "./pages/site.tsx";
 import { TasksPage } from "./pages/tasks.tsx";
-import { parseRoute, pathTo, PROJECT_PAGES, type ProjectPage } from "./routes.ts";
+import { parseRoute, pathTo } from "./routes.ts";
 
 export function App() {
   const pathname = usePathname();
@@ -44,19 +44,9 @@ function Page({ pathname }: { pathname: string }) {
     case "tasks": return <TasksPage key={route.projectId} projectId={route.projectId} />;
     case "report": return <ReportPage key={`${route.projectId}/${route.runId}`} {...route} />;
     case "change": return <ChangePage key={`${route.projectId}/${route.runId}`} {...route} />;
-    default: return <NotOpenPage page={route.page} projectId={route.projectId} name="專案" />;
+    case "run": return <RunPage key={route.projectId} projectId={route.projectId} runId={route.runId} />;
   }
 }
-
-/** 還沒做好的頁面：外框與步驟照規格，內容只說明尚未開放，不放假資料。 */
-const NotOpenPage = ({ page, projectId, name }: { page: ProjectPage; projectId: string; name: string }) => (
-  <ProjectLayout page={page} projectId={projectId} name={name} status="專案功能尚未開放">
-    <PageHead title={PROJECT_PAGES[page]} />
-    <Card title="尚未開放">
-      <Empty title="這一頁還在開發中" action={<LinkButton to={pathTo({ page: "projects" })}>回到所有專案</LinkButton>}>目前可以先完成 Claude 設定。</Empty>
-    </Card>
-  </ProjectLayout>
-);
 
 const NotFoundPage = () => (
   <PageLayout>

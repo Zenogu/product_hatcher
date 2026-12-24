@@ -63,7 +63,7 @@ test.describe("示範站與真正的測試瀏覽器", () => {
     await expect(page.getByRole("status").filter({ hasText: "已移到第 2 個" })).toBeVisible();
     await checkLayout(page, "real-task-draft");
     await page.getByRole("button", { name: "確認說明書" }).click();
-    await expect(decision(page).getByRole("button", { name: "開始測試" })).toBeDisabled();
+    await expect(decision(page).getByRole("button", { name: "開始測試" })).toBeEnabled();
     await page.reload();
     await expect(page.locator(".tag").filter({ hasText: "已確認" }).first()).toBeVisible();
     await checkLayout(page, "real-task-confirmed");
@@ -144,7 +144,7 @@ test.describe("指定開頁與 Claude 的結果", () => {
     await page.getByRole("button", { name: "確認並產生任務" }).click();
     await page.getByRole("button", { name: "改成不需登入" }).click();
     await page.getByRole("button", { name: "確認說明書" }).click();
-    await expect(page.getByRole("button", { name: "開始測試" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "開始測試" })).toBeEnabled();
     // 改簡介：人設與任務都要重新確認，內容保留。
     await page.getByRole("link", { name: "網址與簡介" }).click();
     await page.getByRole("button", { name: "修改" }).click();
