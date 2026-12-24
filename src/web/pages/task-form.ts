@@ -69,7 +69,7 @@ export function readForm(form: TaskForm, before?: Task): { task: Task; errors: T
 
   check("name", textError(form.name, SHORT, "請填寫任務名稱。"));
   check("goal", textError(form.goal, TEXT, "請寫出要完成什麼。"));
-  check("startUrl", !startUrl ? "網址要以 http:// 或 https:// 開頭，且不能包含帳號密碼。" : !origins.includes(null) && !origins.includes(new URL(startUrl).origin) ? "起始網址必須在可以操作的網站內。" : null);
+  check("startUrl", !startUrl ? "網址要以 http:// 或 https:// 開頭，且不能包含帳號密碼。" : origins.length > 0 && !origins.includes(null) && !origins.includes(new URL(startUrl).origin) ? "起始網址必須在可以操作的網站內。" : null);
   check("availableData", listError(availableData, RULES.availableData));
   check("requiredData", listError(requiredData, RULES.requiredData));
   form.criteria.forEach((c, i) => {

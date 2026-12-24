@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import type { PersonaSetView, Project, RunSummary, TaskSpecView } from "../../../src/shared/generated/api.schema.d.ts";
-import { projectFlow, type ProjectFacts } from "../../../src/web/flow.ts";
+import { projectFlow, projectStatus, type ProjectFacts } from "../../../src/web/flow.ts";
 import { parseRoute, pathTo, PROJECT_PAGES, type ProjectPage, type Route } from "../../../src/web/routes.ts";
 
 const PAGES = Object.keys(PROJECT_PAGES) as ProjectPage[];
@@ -56,5 +56,18 @@ describe("選單何時開放", () => {
   test("完成的步驟只算已確認或已結束的", () => {
     expect(done({ project, personas: personas("draft") })).toEqual(["site"]);
     expect(done({ ...ready, runs: [run({ status: "running" })] })).toEqual(["site", "personas", "tasks"]);
+  });
+  test("專案狀態帶使用者到該處理的頁面", () => {
+    const idle = { access: false, personas: false, tasks: false }, status = (facts: Partial<ProjectFacts>, working = {}) => projectStatus({ ...none, ...facts }, { ...idle, ...working });
+    expect(status({ project: { ...project, accessCheck: null } })).toEqual({ text: "等你檢查網址", page: "site" });
+    expect(status({ project: { ...project, accessCheck: { ...project.accessCheck!, status: "login_required" } } })).toEqual({ text: "起始頁需要登入", page: "site" });
+    expect(status({ project })).toEqual({ text: "等你產生人設", page: "site" });
+    expect(status({ project }, { personas: true })).toEqual({ text: "產生人設中", page: "personas" });
+    expect(status({ project, personas: personas("draft"), tasks: tasks("needs_review") }).page).toBe("personas");
+    expect(status({ project, personas: personas("confirmed") })).toEqual({ text: "等你產生任務", page: "tasks" });
+    expect(status({ ...ready, tasks: tasks("needs_review") }).text).toBe("任務需重新確認");
+    expect(status({ ...ready, tasks: tasks("draft") }).text).toBe("等你確認任務");
+    expect(status(ready).text).toBe("人設與任務已確認");
+    expect(status({ ...ready, runs: [run({ status: "stopping" })] })).toEqual({ text: "測試中", page: "run" });
   });
 });
