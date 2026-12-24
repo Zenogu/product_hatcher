@@ -28,7 +28,7 @@ export type Brain = (view: View) => Answer | Promise<Answer>;
 export const look: ToolCall = { name: "wait_and_observe", input: { reason: "先看畫面" } };
 export const finish = (claim: string, explanation = "畫面上看到的依據"): ToolCall => ({ name: "finish_task", input: { claim, explanation } });
 export const press = (view: View, label: string | null, role?: string): ToolCall => ({ name: "click", input: { elementId: view.id(label, role), x: null, y: null, clickCount: 1, reason: `畫面上有「${label}」` } });
-/** 沒有語意條件時，模型仍須回傳至少一條；程式會忽略它。 */
+/** 契約要求至少一條；沒有語意條件時補一條，程式會忽略它。 */
 export const verdict = (criteria: SuccessJudgment["criteria"][number][], blocked: Partial<SuccessJudgment> = {}): SuccessJudgment => ({ criteria: (criteria.length ? criteria : [notMet("crt_none")]) as SuccessJudgment["criteria"], blockedReason: null, blockedRationale: null, blockedEvidenceIds: [], ...blocked });
 export const metBy = (criterionId: string, evidenceId: string, quote: string | null = null) => ({ criterionId, verdict: "met" as const, rationale: "畫面上看得到", quote, evidenceIds: [evidenceId] });
 export const notMet = (criterionId: string) => ({ criterionId, verdict: "not_met" as const, rationale: "畫面上沒有出現", quote: null, evidenceIds: [] });

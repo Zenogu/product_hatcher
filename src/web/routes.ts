@@ -16,7 +16,7 @@ export type Route =
   | { page: "projects" | "settings" | "settings-key" | "new-project" | "not-found" }
   /**
    * runId 只用在 run、report、change；沒有就代表最近一輪。
-   * part 是那一輪底下的畫面：report 有 export；change 有計畫（pln_…）、修改版（rev_…）與修改版的 again、test、done。
+   * part 是那一輪底下的畫面：report 有 export、retest；change 有計畫（pln_…）、修改版（rev_…）與修改版的 again、test、done。
    */
   | { page: ProjectPage; projectId: string; runId?: string; part?: string };
 
@@ -29,7 +29,7 @@ const FIXED: Record<string, Route> = {
 // ID 格式同 contracts/schemas/common.schema.json。
 const PROJECT = /^\/projects\/(prj_[A-Za-z0-9-]{1,40})(?:\/([a-z]+)(?:\/(run_[A-Za-z0-9-]{1,40})(?:\/(.+))?)?)?$/;
 const WITH_RUN: readonly string[] = ["run", "report", "change"];
-const PARTS: Partial<Record<string, RegExp>> = { report: /^export$/, change: /^(?:pln_[A-Za-z0-9-]{1,40}|rev_[A-Za-z0-9-]{1,40}(?:\/(?:again|test|done))?)$/ };
+const PARTS: Partial<Record<string, RegExp>> = { report: /^(?:export|retest)$/, change: /^(?:pln_[A-Za-z0-9-]{1,40}|rev_[A-Za-z0-9-]{1,40}(?:\/(?:again|test|done))?)$/ };
 
 export function parseRoute(pathname: string): Route {
   const path = pathname.replace(/(.)\/+$/, "$1");

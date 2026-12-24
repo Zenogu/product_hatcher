@@ -347,7 +347,8 @@ test("測過修改版的報告：只能從那一版再改，說明選填；由�
 
 test("用修改版重測：列出限制，按下才開始；不能測與另一輪執行中", async ({ page }) => {
   let check = data.testCheck(), runs = RUNS, reply = () => contractError("preview_busy") as ReturnType<typeof ok>;
-  const s = await open(page, `${CHANGE}/rev_demo/test`, { checkRevisionTest: () => ok(check), listRuns: () => ok({ items: runs }), createRun: () => reply() });
+  const s = await open(page, `${CHANGE}/rev_demo/test`, { listChanges: () => ok(data.history()), checkRevisionTest: () => ok(check), listRuns: () => ok({ items: runs }), createRun: () => reply() });
+  await expect(page.getByRole("radio", { name: /^修改版第 1 版/ })).toBeChecked(); // 從第 1 版的對照頁進來，不換成最新一版
   await expect(main(page)).toContainText("需要網站裡已有的資料，預覽可能沒有");
   await expect(decision(page)).toContainText("共 18 次");
   await checkLayout(page, "retest-revision");
@@ -368,6 +369,88 @@ test("用修改版重測：列出限制，按下才開始；不能測與另一�
   await expect(main(page)).toContainText("修改版裡找不到這個任務的起始頁");
   await expect(button(page, "開始測試")).toHaveCount(0);
   await checkLayout(page, "retest-revision-blocked");
+  await button(page, "改用其他網址").click();
+  await expect(decision(page)).toContainText("先修改網址？");
+});
+
+const RETEST = "/projects/prj_demo/report/run_revised/retest";
+test("重測：從總覽進入，預設最新修改版；網址不變帶上一輪與目前版本，按下才開始", async ({ page }) => {
+  const checked: string[] = [], s = await open(page, "/projects/prj_demo", {
+    getReport: () => ok(cases.example("run_revised")), listChanges: () => ok(data.history()), createRun: () => ok(data.runView(), 201), getPersonaSet: () => ok(personas({ status: "confirmed", version: 3 })), getTaskSpec: () => ok(tasks({ status: "confirmed", version: 5, personaSetVersion: 3 })),
+    checkRevisionTest: () => { const { url } = s_calls().at(-1)!; checked.push(url.split("/").at(-2)!); return ok(data.testCheck({ revisionId: checked.at(-1)!, revisionNumber: checked.at(-1) === "rev_again" ? 2 : 1 })); },
+  });
+  function s_calls() { return s.api.calls; }
+  await link(page, "準備重新測試").click();
+  await expect(page).toHaveURL(RETEST);
+  await expect(page.getByRole("radio")).toHaveCount(4);
+  await expect(page.getByRole("radio", { name: /^修改版第 2 版/ })).toBeChecked();
+  await expect(decision(page)).toContainText("用修改版開始新的一輪？");
+  await checkLayout(page, "retest-default");
+  await page.getByRole("radio", { name: /^修改版第 2 版/ }).focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("radio", { name: /^修改版第 1 版/ })).toBeChecked();
+  await expect(decision(page)).toContainText("用修改版開始新的一輪？");
+  expect(checked).toEqual(["rev_again", "rev_demo"]);
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("radio", { name: /^網址不變/ })).toBeChecked();
+  await expect(main(page)).toContainText("仍是 https://library.example/");
+  await expect(main(page)).toContainText("本工具不會替你上線");
+  await expect(main(page)).toContainText("沿用第 3 版・6 位");
+  await expect(main(page)).toContainText("沿用第 5 版・3 個");
+  await checkLayout(page, "retest");
+  expect(s.api.count("createRun")).toBe(0);
+  await button(page, "開始測試").click();
+  await expect(page).toHaveURL(/\/projects\/prj_demo\/run\/run_/);
+  expect(s.api.calls.filter((c) => c.id === "createRun").map((c) => c.body)).toEqual([{ target: { kind: "project_url" }, projectId: "prj_demo", personaSetVersion: 3, taskSpecVersion: 5, limits: null, baseRunId: "run_revised" }]);
+});
+
+test("重測改用其他網址：不開始測試，帶回網址頁；返回回到網址不變", async ({ page }) => {
+  const s = await open(page, RETEST, { getReport: () => ok(cases.example("run_revised")) });
+  // 沒有就緒的修改版時，不顯示修改版選項。
+  await expect(page.getByRole("radio")).toHaveCount(2);
+  await expect(page.getByRole("radio", { name: /^網址不變/ })).toBeChecked();
+  await expect(main(page)).not.toContainText("修改版第");
+  await page.getByRole("radio", { name: /^改用其他網址/ }).check();
+  await expect(main(page)).toContainText("需要重新確認兩個步驟");
+  await expect(main(page)).toContainText("內容沿用第 1 版，需重新確認");
+  await expect(button(page, "開始測試")).toHaveCount(0);
+  await checkLayout(page, "retest-newurl");
+  await button(page, "返回").click();
+  await expect(page.getByRole("radio", { name: /^網址不變/ })).toBeChecked();
+  await page.getByRole("radio", { name: /^改用其他網址/ }).check();
+  await link(page, "前往修改網址").click();
+  await expect(page).toHaveURL("/projects/prj_demo/site");
+  expect([s.api.count("createRun"), s.api.count("checkRevisionTest")]).toEqual([0, 0]);
+});
+
+test("重測網址不變：還沒確認、另一輪執行中、送出失敗與斷線都有說明", async ({ page }) => {
+  const failedOnly = data.history().items.map((i) => ({ ...i, revisions: i.revisions.map((r) => ({ ...r, status: "failed" as const })) }));
+  let spec = tasks({ status: "draft" }), runs = RUNS, changes: ReturnType<typeof ok> = ok(data.history(failedOnly)), reply: () => ReturnType<typeof ok> | "offline" = () => contractError("version_conflict");
+  await open(page, RETEST, { getReport: () => ok(cases.example("run_revised")), getTaskSpec: () => ok(spec), listRuns: () => ok({ items: runs }), listChanges: () => changes, createRun: () => reply() });
+  await expect(page.getByRole("radio")).toHaveCount(2); // 失敗的修改版不能測
+  await expect(link(page, "前往確認任務")).toHaveAttribute("href", "/projects/prj_demo/tasks");
+  await expect(button(page, "開始測試")).toHaveCount(0);
+  await checkLayout(page, "retest-unconfirmed");
+  spec = tasks({ status: "confirmed" });
+  await page.reload();
+  await button(page, "開始測試").click();
+  await expect(page.getByRole("alert")).toContainText("內容已有較新版本");
+  await checkLayout(page, "retest-conflict");
+  await button(page, "重新讀取").click();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  reply = () => contractError("api_key_missing");
+  await button(page, "開始測試").click();
+  await expect(main(page)).toContainText("還沒連接 Claude 帳號");
+  reply = () => "offline";
+  await button(page, "開始測試").click();
+  await expect(page.getByRole("alert")).toContainText("不確定是否已開始測試");
+  changes = contractError("internal_error") as ReturnType<typeof ok>;
+  await page.reload();
+  await expect(page.getByRole("alert")).toContainText("讀不到修改版清單");
+  await expect(button(page, "開始測試")).toBeEnabled();
+  runs = [{ ...RUNS.at(-1)!, runId: "run_now", status: "running", analysisStatus: "not_started", issueCount: null, completeness: null } as never];
+  await page.reload();
+  await expect(decision(page)).toContainText("先處理執行中的測試");
 });
 
 test("總覽的修改紀錄：每個修改版都能打開對照與測過的報告", async ({ page }) => {

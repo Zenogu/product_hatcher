@@ -2,6 +2,7 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { describe, expect, test } from "vitest";
 import { BrowserError } from "../../../src/server/browser/errors.ts";
+import type { SuccessJudgment } from "../../../src/shared/generated/model-outputs.schema.d.ts";
 import type { Storage } from "../../../src/server/storage/index.ts";
 import { ApiError } from "../../../src/server/errors.ts";
 import { failure } from "../server/helpers.ts";
@@ -71,6 +72,19 @@ describe("限制", () => {
     expect(outcomeOf(result)).toEqual(["finished", "no_progress_limit_reached", "not_completed", "no_progress_limit_reached", []]);
     expect(result.attempt).toMatchObject({ actionCount: 4, deadEndCount: 1 });
     await w.audit(result);
+  });
+
+  test("只有程式能核對的條件時，判定回覆空清單也算有效；有語意條件時仍是格式錯誤", async () => {
+    const none = { ...verdict([]), criteria: [] } as unknown as SuccessJudgment;
+    const w = await world(), ai = await claude(steps(next), () => none), result = await w.attempt(ai, fakeBrowser(stuck).browser);
+    expect(outcomeOf(result)).toEqual(["finished", "no_progress_limit_reached", "not_completed", "no_progress_limit_reached", []]);
+    expect(ai.judgments).toHaveLength(1);
+    expect(result.attempt.judgment!.criteria).toEqual([expect.objectContaining({ judgedBy: "executor", verdict: "not_met" })]);
+    await w.audit(result);
+
+    const other = await world({ tasks: [{ successCriteria: [semantic("看得到結果")] }] }), strict = await claude(steps(next), () => none), rejected = await other.attempt(strict, fakeBrowser(stuck).browser);
+    expect(rejected.attempt).toMatchObject({ outcome: "execution_error", outcomeReason: "model_output_invalid", judgmentStatus: "failed" });
+    await other.audit(rejected);
   });
 
   test("最後一次操作剛好完成，仍是完成", async () => {

@@ -129,7 +129,7 @@ function RunStatus({ feed, view, state }: { feed: RunFeed; view: RunView; state:
     : phase === "stopped" ? <DecisionCard title="接下來要看部分報告嗎？" actions={<LinkButton primary to={report}>看部分報告</LinkButton>}><p>紀錄都已保存。停止後不會自動分析，也不會再產生費用。</p></DecisionCard>
     : phase === "completed" ? <AnalysisStep runId={runId} status={analysis} report={report} onStarted={() => setAnalysisAccepted(true)} />
     : <DecisionCard title="要看保存下來的結果嗎？" actions={<>
-        {run.error?.code === "model_auth_failed" ? <LinkButton to={pathTo({ page: "settings" })}>前往 Claude 設定</LinkButton> : <LinkButton to={pathTo({ page: "tasks", projectId })}>回到測試任務</LinkButton>}
+        {run.error?.code === "model_auth_failed" ? <LinkButton to={pathTo({ page: "settings" })}>前往 Claude 設定</LinkButton> : <LinkButton to={pathTo({ page: "report", projectId, runId, part: "retest" })}>準備重新測試</LinkButton>}
         <LinkButton primary to={report}>看部分報告</LinkButton>
       </>}><p>這一輪不能接續。{!interrupted && "處理原因後，"}要再測請另開一輪。</p></DecisionCard>;
 
