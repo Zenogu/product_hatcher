@@ -96,7 +96,6 @@
 
 其他資料：`accessCheck.message`、`checkedAt`、`finalUrl`；截圖用 `getAccessScreenshot`，沒有圖片時隱藏該卡片。
 
-- 起始頁本身就要登入：第一版不支援（[決策 0006](../decisions/0006-login-start-page-and-moving-pages.md)）。說明原因，建議改用公開頁面當起始頁；不可暗示補上帳號就能產生人設。只有部分任務要登入時不受影響。
 - 登入條件：先 `createCredential`，再以 `updateProject` 把 `credentialRef` 與說明寫入 `accessConditions`（`login`）。儲存後重新檢查網址。
 - 資料條件：`accessConditions` 的 `test_data` 或 `other`，只有說明文字。
 - 只有「可以開啟」能產生人設。這五種結果都不寫成網站的易用性問題。
@@ -345,7 +344,7 @@
 
 | `visualChange` | 顯示 |
 |---|---|
-| `changed` | 並排兩張截圖，標「畫面有改變」，並提醒網頁自己會變動的內容（時鐘、輪播）也會算進去 |
+| `changed` | 並排兩張截圖，標「畫面有改變」 |
 | `same` | 並排兩張截圖，標「截圖看起來相同」，說明可能要操作後才看得到 |
 | `not_comparable` | 沒拍到的一邊寫原因，不放替代圖（`revision-nocapture`） |
 
