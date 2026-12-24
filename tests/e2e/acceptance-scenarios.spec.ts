@@ -118,7 +118,7 @@ test("F03～F05、F10：同一專案連續三輪（強制關閉、停止、跑�
     await p.stop(false);
     const killed = Date.now();
     claude.state.hold = null;
-    await expect.poll(() => processesUsing(dir), { message: "產品被強制結束後，測試瀏覽器也要結束", timeout: 60_000 }).toEqual([]);
+    await expect.poll(() => processesUsing(dir), { message: "產品被強制結束後，測試瀏覽器也要結束", timeout: 120_000 }).toEqual([]);
     console.log(`產品被強制結束後，測試瀏覽器最慢 ${Math.round((Date.now() - killed) / 1000)} 秒內結束`);
     const asked = claude.prompts.length;
     await p.start();

@@ -30,11 +30,11 @@
 
 | 代號 | 指令 | 實際結果 |
 |---|---|---|
-| R1 | `npx tsc -p tsconfig.json`（型別檢查） | 結束碼 0 |
+| R1 | `npm run typecheck` | 結束碼 0 |
 | R2 | `npm run test:code` | 43 個檔案、661 項通過 |
 | R3 | 乾淨複本：`npm ci`、`npx playwright install chromium`、`npm run build` | 都成功；環境中 Orca 變數 0 個，找不到 `orca` 指令 |
 | R4 | `npx playwright test acceptance-journey --workers=1`（對 R3 的複本） | 1 項通過 |
-| R5 | `npx playwright test acceptance-scenarios --workers=2` | 待填 |
+| R5 | `npx playwright test acceptance-scenarios --workers=2` | 2 項通過。之後只把等待瀏覽器結束的上限由 60 秒改為 120 秒，未再重跑 |
 | R6 | `npx playwright test acceptance-key --workers=1` | 2 項通過 |
 | R7 | `npx playwright test full-flow export change-flow prep-flow --workers=2` | 17 項通過 |
 | R8 | `npx vitest run --project browser --maxWorkers=2` | 231 項通過、1 項逾時，另有 1 個檔案收尾逾時 |
@@ -176,7 +176,7 @@ R4、R5、R6 結束後，在產品資料、加密檔、匯出檔、解壓縮後�
 | 編號 | 現象 | 位置 |
 |---|---|---|
 | K1 | 沒有金鑰時，重測頁要按「開始測試」後才說明，其他頁一打開就提醒。不會建立新的一輪 | `src/web/pages/retest.tsx:83` |
-| K2 | 強制結束產品後，測試瀏覽器可能要約 40 秒才消失（實測 37 秒，會自行結束） | `tests/integration/demo-site/scenarios.test.ts` 也記錄這台電腦上 Chromium 結束較慢 |
+| K2 | 強制結束產品後，測試瀏覽器可能要將近 1 分鐘才消失（兩次實測 37 與 51 秒，會自行結束） | `tests/integration/demo-site/scenarios.test.ts` 也記錄這台電腦上 Chromium 結束較慢 |
 | K3 | 電腦很忙時，拍預覽圖可能逾時（R8 的失敗項目） | `src/server/browser/preview.ts:76` |
 
 K1 重現：移除金鑰，從停止的報告開啟「重新測試」。K2 重現：測試途中從工作管理員結束產品的 `node.exe`。
