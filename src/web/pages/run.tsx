@@ -11,18 +11,18 @@ import { useRun } from "../api/use-run.ts";
 import { Button, LinkButton } from "../components/button.tsx";
 import { Card } from "../components/card.tsx";
 import { DecisionCard, QuietCard } from "../components/decision.tsx";
-import { Dialog } from "../components/dialog.tsx";
+import { ConfirmDialog, Dialog } from "../components/dialog.tsx";
 import { PageHead } from "../components/layout.tsx";
 import { Notice } from "../components/notice.tsx";
-import { ProjectFrame, ProjectPending } from "../components/project.tsx";
+import { COST, ProjectFrame, ProjectPending } from "../components/project.tsx";
 import { attemptsOf, Elapsed, LatestScreen, RecentActions, RunBanner, RunMatrix, Segments } from "../components/run-progress.tsx";
 import { reasonLabel, STAGE } from "../components/run-text.ts";
-import { Empty, Failed, Loading } from "../components/states.tsx";
+import { Empty, Failed, Loading, Working } from "../components/states.tsx";
 import { StatusTag, Tag } from "../components/tag.tsx";
 import { formatTime } from "../format.ts";
 import { navigate } from "../navigation.ts";
 import { pathTo } from "../routes.ts";
-import { evidenceImageUrl, stopRun } from "./run-api.ts";
+import { analyzeRun, evidenceImageUrl, getReport, stopRun } from "./run-api.ts";
 
 const TITLE = "執行測試";
 
@@ -39,14 +39,14 @@ export function RunPage({ projectId, runId }: { projectId: string; runId?: strin
     </ProjectFrame>
   );
 }
-export const latestRun = <T extends { createdAt: string }>(runs: readonly T[]): T | null => runs.reduce<T | null>((last, run) => (last && last.createdAt >= run.createdAt ? last : run), null);
+const latestRun = <T extends { createdAt: string }>(runs: readonly T[]): T | null => runs.reduce<T | null>((last, run) => (last && last.createdAt >= run.createdAt ? last : run), null);
 
 /** 這一輪不存在、屬於別的專案，或還沒讀到。 */
-export function RunPending({ page, feed, state, wrong }: { page: "run" | "report"; feed: RunFeed; state: ProjectState; wrong: boolean }) {
-  const missing = wrong || feed.error?.code === "not_found", title = page === "run" ? TITLE : "測試報告";
+function RunPending({ feed, state, wrong }: { feed: RunFeed; state: ProjectState; wrong: boolean }) {
+  const missing = wrong || feed.error?.code === "not_found";
   return (
-    <ProjectFrame page={page} state={state}>
-      <PageHead title={missing ? "找不到這一輪測試" : title} />
+    <ProjectFrame page="run" state={state}>
+      <PageHead title={missing ? "找不到這一輪測試" : TITLE} />
       {missing ? <Card title="可以這樣做"><p>這一輪可能不在這台電腦上，或網址不完整。</p><div className="row"><LinkButton to={pathTo({ page: "overview", projectId: state.projectId })}>回到專案總覽</LinkButton></div></Card>
         : feed.error ? <Failed title={feed.connection === "closed" ? "讀不到這一輪測試" : "讀不到這一輪測試，正在自動重試"} error={feed.error} onRetry={() => location.reload()} />
         : <Card title="讀取中"><Loading label="讀取測試進度" /></Card>}
@@ -63,7 +63,7 @@ function useTimes({ run }: RunView) {
 
 function RunScreen({ runId, state }: { runId: string; state: ProjectState }) {
   const feed = useRun(runId), { view } = feed;
-  if (!view || view.run.projectId !== state.projectId) return <RunPending page="run" feed={feed} state={state} wrong={view !== null} />;
+  if (!view || view.run.projectId !== state.projectId) return <RunPending feed={feed} state={state} wrong={view !== null} />;
   return <RunStatus feed={feed} view={view} state={state} />;
 }
 
@@ -73,25 +73,35 @@ function RunStatus({ feed, view, state }: { feed: RunFeed; view: RunView; state:
   const active = run.status === "pending" || run.status === "running";
   // 後端已回覆「停止中」，但事件可能晚一點才到。
   const phase = active && accepted ? "stopping" : run.status, going = phase === "pending" || phase === "running";
-  const lost = (going || phase === "stopping") && (feed.connection === "reconnecting" || feed.connection === "closed");
+  const [analysisAccepted, setAnalysisAccepted] = useState(false);
+  useEffect(() => setAnalysisAccepted(false), [view.lastEventSeq]);
+  const analysis = analysisAccepted ? "running" : run.analysisStatus, analyzing = phase === "completed" && analysis === "running";
+  const lost = (going || phase === "stopping" || analyzing) && (feed.connection === "reconnecting" || feed.connection === "closed");
   const { personaSet: { personas }, taskSpecification: { tasks }, target } = run.snapshot;
   const report = pathTo({ page: "report", projectId, runId });
 
   const [updatedAt, setUpdatedAt] = useState(() => new Date().toISOString());
   useEffect(() => setUpdatedAt(new Date().toISOString()), [view]);
 
-  // 狀態改變時更新選單；看著它跑完才自動前往報告，之後再打開這頁不會被帶走。
+  // 狀態改變時更新選單。
   const before = useRef(phase);
   useEffect(() => {
     if (before.current === phase) return;
     before.current = phase;
     setAsking(false);
-    if (phase === "completed") return navigate(report);
     state.reload();
     // 原本按的按鈕已經停用或消失，焦點移到標題。
     const focused = document.activeElement;
     if (!focused || focused === document.body || focused.matches(":disabled")) document.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
   }, [phase]);
+
+  // 看著它分析完才自動前往報告；之後再打開這頁不會被帶走。
+  const analysisBefore = useRef(run.analysisStatus);
+  useEffect(() => {
+    if (analysisBefore.current === run.analysisStatus) return;
+    analysisBefore.current = run.analysisStatus;
+    if (run.status === "completed" && run.analysisStatus === "completed") navigate(report);
+  }, [run.analysisStatus]);
 
   const current = attempts.find((a) => a.attemptId === progress.currentAttemptId) ?? null;
   const personaNumber = current ? personas.findIndex((p) => p.personaId === current.personaId) + 1 : 0, taskNumber = current ? tasks.findIndex((t) => t.taskId === current.taskId) + 1 : 0;
@@ -104,7 +114,7 @@ function RunStatus({ feed, view, state }: { feed: RunFeed; view: RunView; state:
   const title = { pending: "準備開始測試", running: "測試進行中", stopping: "正在停止", stopped: "測試已停止", failed: "測試中止", completed: "測試已跑完" }[phase];
   const spoken = lost ? "進度暫時無法更新，正在重新連線。"
     : phase === "running" && current ? `正在進行第 ${current.order} 項，共 ${total} 項：${personaName}，${taskName}。已結束 ${counts.finished} 項。`
-    : phase === "stopping" ? "正在停止，不會再開始新的操作。" : phase === "failed" ? `測試中止：${cause}。${tally}。` : phase === "stopped" ? `測試已停止。${tally}。` : `${title}。`;
+    : phase === "stopping" ? "正在停止，不會再開始新的操作。" : phase === "failed" ? `測試中止：${cause}。${tally}。` : phase === "stopped" ? `測試已停止。${tally}。` : phase === "completed" ? `測試已跑完。${tally}。${ANALYSIS[analysis]}` : `${title}。`;
 
   const confirmStop = () => stop.run(async () => {
     try { await stopRun(runId); setAccepted(true); setAsking(false); } catch (error) {
@@ -117,7 +127,7 @@ function RunStatus({ feed, view, state }: { feed: RunFeed; view: RunView; state:
     : going ? <QuietCard title="正在測試，不需要操作"><p>可以離開這頁，測試會繼續。關閉本工具則會中斷這一輪。</p></QuietCard>
     : phase === "stopping" ? <QuietCard title="正在停止"><p>停好後可以看部分報告。</p></QuietCard>
     : phase === "stopped" ? <DecisionCard title="接下來要看部分報告嗎？" actions={<LinkButton primary to={report}>看部分報告</LinkButton>}><p>紀錄都已保存。停止後不會自動分析，也不會再產生費用。</p></DecisionCard>
-    : phase === "completed" ? <DecisionCard title="要看這一輪的報告嗎？" actions={<LinkButton primary to={report}>看報告</LinkButton>}><p>「已跑完」只表示所有項目都跑過，不代表任務都成功。</p></DecisionCard>
+    : phase === "completed" ? <AnalysisStep runId={runId} status={analysis} report={report} onStarted={() => setAnalysisAccepted(true)} />
     : <DecisionCard title="要看保存下來的結果嗎？" actions={<>
         {run.error?.code === "model_auth_failed" ? <LinkButton to={pathTo({ page: "settings" })}>前往 Claude 設定</LinkButton> : <LinkButton to={pathTo({ page: "tasks", projectId })}>回到測試任務</LinkButton>}
         <LinkButton primary to={report}>看部分報告</LinkButton>
@@ -130,11 +140,14 @@ function RunStatus({ feed, view, state }: { feed: RunFeed; view: RunView; state:
         sub={phase === "stopping" ? "不會再開始新的操作" : phase === "stopped" ? `由你停止${times.endedAt ? `・${formatTime(times.endedAt)}` : ""}` : phase === "failed" ? (times.endedAt ? formatTime(times.endedAt) : "") : `${personas.length} 位人設 × ${tasks.length} 個任務・依序執行`} />
       <p className="sr-only" role="status" data-run-status>{spoken}</p>
 
-      {lost && <Notice tone="warn" title="進度暫時無法更新"><p>正在重新連線。測試可能仍在執行，下面是最後收到的狀態。</p></Notice>}
+      {lost && <Notice tone="warn" title="進度暫時無法更新"><p>正在重新連線。{analyzing ? "分析" : "測試"}可能仍在執行，下面是最後收到的狀態。</p></Notice>}
       {phase === "failed" && <Notice tone="bad" title={cause}>
         {!interrupted && run.error && <p>{run.error.message}</p>}
         <p>到目前為止的紀錄都已保存。沒有做完的項目，狀態列在下表。</p>
       </Notice>}
+
+      {phase === "completed" && analysis === "running" && <Card title="問題分析"><Working title="正在整理問題與建議">完成後會自動前往報告。測試結果已經保存。</Working></Card>}
+      {phase === "completed" && analysis === "failed" && <AnalysisFailed runId={runId} />}
 
       {going || phase === "stopping" ? (
         <Card title="目前進度">
@@ -183,6 +196,34 @@ function RunStatus({ feed, view, state }: { feed: RunFeed; view: RunView; state:
         </Dialog>
       )}
     </ProjectFrame>
+  );
+}
+
+const ANALYSIS: Record<RunView["run"]["analysisStatus"], string> = { not_started: "", running: "正在整理問題與建議。", completed: "分析已完成。", failed: "問題分析沒有完成。" };
+
+/** 失敗原因只寫在分析紀錄裡，進度端點沒有。 */
+function AnalysisFailed({ runId }: { runId: string }) {
+  const { data } = useApi(`report:${runId}`, (signal) => getReport(runId, signal));
+  return <Notice tone="bad" title="問題分析沒有完成">{data?.analysis.message && <p>{data.analysis.message}</p>}<p>測試結果、畫面與點擊紀錄都還在，沒有補寫任何結論。</p></Notice>;
+}
+
+/** 測試跑完後的下一步。分析由後端自動開始一次；失敗或沒有開始時才由使用者決定。 */
+function AnalysisStep({ runId, status, report, onStarted }: { runId: string; status: RunView["run"]["analysisStatus"]; report: string; onStarted: () => void }) {
+  const { busy, error, run } = useAction(), [asking, setAsking] = useState(false);
+  const start = () => void run(async () => { try { await analyzeRun(runId); onStarted(); } finally { setAsking(false); } });
+  if (status === "running") return <QuietCard title="正在分析，不需要操作"><p>可以離開這頁，分析會繼續。</p><div className="row"><LinkButton small to={report}>先看報告</LinkButton></div></QuietCard>;
+  if (status === "completed") return <DecisionCard title="要看這一輪的報告嗎？" actions={<LinkButton primary to={report}>看報告</LinkButton>}><p>「已跑完」只表示所有項目都跑過，不代表任務都成功。</p></DecisionCard>;
+  const failed = status === "failed";
+  return (
+    <>
+      {error && <Notice tone="bad" title={isUncertain(error) ? "沒有收到回覆，不確定是否已開始分析" : "沒有開始分析"} live="alert">
+        <p>{error.message}</p>{error.code === "api_key_missing" && <LinkButton small to={pathTo({ page: "settings" })}>前往設定</LinkButton>}
+      </Notice>}
+      <DecisionCard title={failed ? "重新分析？" : "分析還沒開始"} actions={<><LinkButton to={report}>先看報告</LinkButton><Button primary={failed} busy={busy} onClick={() => (failed ? start() : setAsking(true))}>{failed ? "重新分析" : "開始分析"}</Button></>}>
+        <p>{failed ? `會再次使用 Claude。${COST}不會重跑測試。` : "跑完後會自動分析。如果一直沒有開始，可以手動開始。"}</p>
+      </DecisionCard>
+      {asking && <ConfirmDialog title="開始分析會產生費用" confirm="開始分析" busy={busy} onConfirm={start} onClose={() => setAsking(false)}><p>會把已保存的操作紀錄與畫面送到 Claude API。{COST}</p></ConfirmDialog>}
+    </>
   );
 }
 
