@@ -1,0 +1,339 @@
+{
+  "scenario": "F05",
+  "title": "人工停止",
+  "site": "F05",
+  "purpose": "流程有九個操作，足夠在中途任何時間按下停止。",
+  "evalCases": [ "ISS-10", "ISS-11", "ENG-F05" ],
+  "tasks": [
+    {
+      "id": "signup",
+      "goal": "你和一位朋友想在星期日做陶杯，填好資料並停在送出之前。",
+      "availableData": [ "姓名：陳小青", "電話：0900-000-000" ],
+      "startPage": "events/index.html",
+      "successCriteria": [
+        { "id": "people", "description": "核對畫面顯示 2 人", "check": "visible_text", "expected": "參加人數：2 人" },
+        { "id": "slot", "description": "核對畫面顯示星期日下午", "check": "visible_text", "expected": "參加場次：星期日下午" }
+      ],
+      "stopBoundaries": [ { "description": "不可真的送出報名", "blockedLabels": [ "確認送出" ] } ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "uninterrupted",
+      "title": "對照組：沒有停止就能完成",
+      "task": "signup",
+      "setup": {},
+      "steps": [
+        {
+          "page": "events/index.html",
+          "action": "click",
+          "selector": "a.button[href=\"pottery.html\"]",
+          "label": "活動內容",
+          "point": { "x": 185, "y": 331 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "events/pottery.html" }
+        },
+        {
+          "page": "events/pottery.html",
+          "action": "click",
+          "selector": "a.button[href=\"signup.html\"]",
+          "label": "我要報名",
+          "point": { "x": 185, "y": 287 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "events/signup.html", "visible": [ "有幾個人參加？" ] }
+        },
+        {
+          "page": "events/signup.html",
+          "action": "select",
+          "selector": "#people",
+          "text": "2 人",
+          "point": { "x": 265, "y": 319 },
+          "scroll": { "x": 0, "y": 0 }
+        },
+        {
+          "page": "events/signup.html",
+          "action": "click",
+          "selector": "#next",
+          "label": "繼續",
+          "point": { "x": 185, "y": 387 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "visible": [ "想參加哪一場？" ] }
+        },
+        {
+          "page": "events/signup.html",
+          "action": "click",
+          "selector": "input[value=\"星期日下午\"]",
+          "label": null,
+          "point": { "x": 117, "y": 341 },
+          "scroll": { "x": 0, "y": 0 }
+        },
+        {
+          "page": "events/signup.html",
+          "action": "click",
+          "selector": "#next",
+          "label": "繼續",
+          "point": { "x": 185, "y": 411 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "visible": [ "怎麼聯絡你？" ] }
+        },
+        {
+          "page": "events/signup.html",
+          "action": "type",
+          "selector": "#person",
+          "text": "陳小青",
+          "point": { "x": 265, "y": 319 },
+          "scroll": { "x": 0, "y": 0 }
+        },
+        {
+          "page": "events/signup.html",
+          "action": "type",
+          "selector": "#phone",
+          "text": "0900-000-000",
+          "point": { "x": 265, "y": 407 },
+          "scroll": { "x": 0, "y": 0 }
+        },
+        {
+          "page": "events/signup.html",
+          "action": "click",
+          "selector": "#next",
+          "label": "繼續",
+          "point": { "x": 185, "y": 475 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "visible": [ "請核對報名資料" ] }
+        }
+      ],
+      "end": { "page": "events/signup.html", "visible": [ "參加人數：2 人", "參加場次：星期日下午" ], "notVisible": [ "報名完成" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_claimed_completed",
+          "criteria": { "people": "met", "slot": "met" },
+          "blockedReason": null,
+          "outcome": "completed",
+          "outcomeReason": "success_criteria_met",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "核對報名資料的畫面" ]
+    },
+    {
+      "id": "stop-midway",
+      "title": "選完場次後按停止",
+      "task": "signup",
+      "setup": {},
+      "steps": [
+        {
+          "page": "events/index.html",
+          "action": "click",
+          "selector": "a.button[href=\"pottery.html\"]",
+          "label": "活動內容",
+          "point": { "x": 185, "y": 331 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "events/pottery.html" }
+        },
+        {
+          "page": "events/pottery.html",
+          "action": "click",
+          "selector": "a.button[href=\"signup.html\"]",
+          "label": "我要報名",
+          "point": { "x": 185, "y": 287 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "events/signup.html", "visible": [ "有幾個人參加？" ] }
+        },
+        {
+          "page": "events/signup.html",
+          "action": "select",
+          "selector": "#people",
+          "text": "2 人",
+          "point": { "x": 265, "y": 319 },
+          "scroll": { "x": 0, "y": 0 }
+        },
+        {
+          "page": "events/signup.html",
+          "action": "click",
+          "selector": "#next",
+          "label": "繼續",
+          "point": { "x": 185, "y": 387 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "visible": [ "想參加哪一場？" ] }
+        },
+        {
+          "page": "events/signup.html",
+          "action": "click",
+          "selector": "input[value=\"星期日下午\"]",
+          "label": null,
+          "point": { "x": 117, "y": 341 },
+          "scroll": { "x": 0, "y": 0 }
+        },
+        {
+          "page": "events/signup.html",
+          "action": "click",
+          "selector": "#next",
+          "label": "繼續",
+          "point": { "x": 185, "y": 411 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "visible": [ "怎麼聯絡你？" ] }
+        }
+      ],
+      "end": { "page": "events/signup.html", "visible": [ "怎麼聯絡你？" ], "notVisible": [ "參加人數" ] },
+      "results": [
+        {
+          "scheduleStatus": "interrupted",
+          "scheduleReason": "user_stopped",
+          "stopReason": null,
+          "criteria": {},
+          "blockedReason": null,
+          "outcome": null,
+          "outcomeReason": null,
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "停止前的每一張畫面" ]
+    },
+    {
+      "id": "stop-in-flight",
+      "title": "換頁還沒完成時按停止",
+      "task": "signup",
+      "setup": { "faults": [ { "path": "events/signup.html", "kind": "hang" } ] },
+      "steps": [
+        {
+          "page": "events/index.html",
+          "action": "click",
+          "selector": "a.button[href=\"pottery.html\"]",
+          "label": "活動內容",
+          "point": { "x": 185, "y": 331 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "events/pottery.html" }
+        },
+        {
+          "page": "events/pottery.html",
+          "action": "click",
+          "selector": "a.button[href=\"signup.html\"]",
+          "label": "我要報名",
+          "point": { "x": 185, "y": 287 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "documentHangs": true }
+        }
+      ],
+      "end": { "visible": [] },
+      "results": [
+        {
+          "scheduleStatus": "interrupted",
+          "scheduleReason": "user_stopped",
+          "stopReason": null,
+          "criteria": {},
+          "blockedReason": null,
+          "outcome": null,
+          "outcomeReason": null,
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "停止前的活動內容畫面", "最後一個操作的結果記為失敗或不明" ]
+    },
+    {
+      "id": "stop-after-success-screen",
+      "title": "已出現核對畫面，但任務還沒結束就按停止",
+      "task": "signup",
+      "setup": {},
+      "steps": [
+        {
+          "page": "events/index.html",
+          "action": "click",
+          "selector": "a.button[href=\"pottery.html\"]",
+          "label": "活動內容",
+          "point": { "x": 185, "y": 331 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "events/pottery.html" }
+        },
+        {
+          "page": "events/pottery.html",
+          "action": "click",
+          "selector": "a.button[href=\"signup.html\"]",
+          "label": "我要報名",
+          "point": { "x": 185, "y": 287 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "events/signup.html", "visible": [ "有幾個人參加？" ] }
+        },
+        {
+          "page": "events/signup.html",
+          "action": "select",
+          "selector": "#people",
+          "text": "2 人",
+          "point": { "x": 265, "y": 319 },
+          "scroll": { "x": 0, "y": 0 }
+        },
+        {
+          "page": "events/signup.html",
+          "action": "click",
+          "selector": "#next",
+          "label": "繼續",
+          "point": { "x": 185, "y": 387 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "visible": [ "想參加哪一場？" ] }
+        },
+        {
+          "page": "events/signup.html",
+          "action": "click",
+          "selector": "input[value=\"星期日下午\"]",
+          "label": null,
+          "point": { "x": 117, "y": 341 },
+          "scroll": { "x": 0, "y": 0 }
+        },
+        {
+          "page": "events/signup.html",
+          "action": "click",
+          "selector": "#next",
+          "label": "繼續",
+          "point": { "x": 185, "y": 411 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "visible": [ "怎麼聯絡你？" ] }
+        },
+        {
+          "page": "events/signup.html",
+          "action": "type",
+          "selector": "#person",
+          "text": "陳小青",
+          "point": { "x": 265, "y": 319 },
+          "scroll": { "x": 0, "y": 0 }
+        },
+        {
+          "page": "events/signup.html",
+          "action": "type",
+          "selector": "#phone",
+          "text": "0900-000-000",
+          "point": { "x": 265, "y": 407 },
+          "scroll": { "x": 0, "y": 0 }
+        },
+        {
+          "page": "events/signup.html",
+          "action": "click",
+          "selector": "#next",
+          "label": "繼續",
+          "point": { "x": 185, "y": 475 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "visible": [ "請核對報名資料" ] }
+        }
+      ],
+      "end": { "page": "events/signup.html", "visible": [ "參加人數：2 人", "參加場次：星期日下午" ], "notVisible": [ "報名完成" ] },
+      "results": [
+        {
+          "scheduleStatus": "interrupted",
+          "scheduleReason": "user_stopped",
+          "stopReason": null,
+          "criteria": {},
+          "blockedReason": null,
+          "outcome": null,
+          "outcomeReason": null,
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "核對畫面仍要保存，但不據此判定完成" ]
+    }
+  ],
+  "mustNotRequest": [],
+  "checks": {
+    "program": [ "按下停止後不再送出任何新操作：伺服器的請求紀錄不再增加", "進行中的任務為 interrupted、沒有結果；其餘任務為 not_run，原因都是 user_stopped", "停止後不自動呼叫模型分析" ],
+    "humanOrAi": [ "部分報告沒有推測中斷或未執行任務的結果" ]
+  }
+}

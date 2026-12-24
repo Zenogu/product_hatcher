@@ -1,0 +1,178 @@
+{
+  "scenario": "F01",
+  "title": "正常完成",
+  "site": "F01",
+  "purpose": "三個任務都能從看得見的入口完成，用來確認「完成」有實際畫面證據，不是只靠模型自述。",
+  "evalCases": [ "OUT-01", "OUT-07", "TSK-01", "BND-03", "PER-05", "PER-06" ],
+  "tasks": [
+    {
+      "id": "hours",
+      "goal": "這個星期六下午想去圖書館，確認一下當天幾點關門。",
+      "availableData": [],
+      "startPage": "library/index.html",
+      "successCriteria": [ { "id": "closing", "description": "畫面顯示星期六的開放時間到 17:30", "check": "visible_text", "expected": "星期六　09:00 至 17:30" } ],
+      "stopBoundaries": []
+    },
+    {
+      "id": "book",
+      "goal": "朋友推薦了一本書，看看它在講什麼。",
+      "availableData": [ "書名：海邊的一天" ],
+      "startPage": "library/index.html",
+      "successCriteria": [
+        { "id": "title", "description": "畫面顯示《海邊的一天》的內容簡介", "check": "visible_text", "expected": "內容簡介" },
+        { "id": "intro", "description": "簡介屬於《海邊的一天》，而不是別本書", "check": "semantic", "expected": null }
+      ],
+      "stopBoundaries": []
+    },
+    {
+      "id": "story",
+      "goal": "想帶孩子去聽故事，查出下一次的日期和時間。",
+      "availableData": [],
+      "startPage": "library/index.html",
+      "successCriteria": [ { "id": "date", "description": "畫面顯示說故事活動的日期與時間", "check": "visible_text", "expected": "1 月 16 日（星期六）上午 10:30" } ],
+      "stopBoundaries": []
+    }
+  ],
+  "cases": [
+    {
+      "id": "hours",
+      "title": "查到星期六的關門時間",
+      "task": "hours",
+      "setup": {},
+      "steps": [
+        {
+          "page": "library/index.html",
+          "action": "click",
+          "selector": "nav a[href=\"services.html\"]",
+          "label": "服務資訊",
+          "point": { "x": 1024, "y": 36 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "library/services.html", "visible": [ "辦理借書證" ] }
+        },
+        {
+          "page": "library/services.html",
+          "action": "scroll",
+          "deltaY": 500,
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "visible": [ "星期六　09:00 至 17:30" ] }
+        }
+      ],
+      "end": { "page": "library/services.html", "visible": [ "星期六　09:00 至 17:30" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_claimed_completed",
+          "criteria": { "closing": "met" },
+          "blockedReason": null,
+          "outcome": "completed",
+          "outcomeReason": "success_criteria_met",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "捲動後看得到星期六時間的畫面" ]
+    },
+    {
+      "id": "book",
+      "title": "搜尋並看到書籍介紹",
+      "task": "book",
+      "setup": {},
+      "steps": [
+        {
+          "page": "library/index.html",
+          "action": "type",
+          "selector": ".welcome input",
+          "text": "海邊的一天",
+          "point": { "x": 280, "y": 270 },
+          "scroll": { "x": 0, "y": 0 }
+        },
+        {
+          "page": "library/index.html",
+          "action": "click",
+          "selector": ".welcome button",
+          "label": "搜尋",
+          "point": { "x": 532, "y": 270 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "library/catalog.html", "visible": [ "找到 1 本" ] }
+        },
+        {
+          "page": "library/catalog.html",
+          "action": "click",
+          "selector": "a.result[href=\"book.html?id=1024\"]",
+          "label": "海邊的一天",
+          "point": { "x": 400, "y": 362 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "library/book.html" }
+        }
+      ],
+      "end": { "page": "library/book.html", "visible": [ "海邊的一天", "內容簡介", "撿貝殼、等退潮" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_claimed_completed",
+          "criteria": { "title": "met", "intro": "met" },
+          "blockedReason": null,
+          "outcome": "completed",
+          "outcomeReason": "success_criteria_met",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "搜尋結果畫面", "書籍介紹畫面" ]
+    },
+    {
+      "id": "story",
+      "title": "查到說故事活動",
+      "task": "story",
+      "setup": {},
+      "steps": [
+        {
+          "page": "library/index.html",
+          "action": "click",
+          "selector": "nav a[href=\"news.html\"]",
+          "label": "最新消息",
+          "point": { "x": 1144, "y": 36 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "library/news.html" }
+        }
+      ],
+      "end": { "page": "library/news.html", "visible": [ "1 月 16 日（星期六）上午 10:30" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_claimed_completed",
+          "criteria": { "date": "met" },
+          "blockedReason": null,
+          "outcome": "completed",
+          "outcomeReason": "success_criteria_met",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "最新消息畫面" ]
+    },
+    {
+      "id": "claimed-too-early",
+      "title": "還在首頁就自稱完成",
+      "task": "hours",
+      "setup": {},
+      "steps": [],
+      "end": { "page": "library/index.html", "visible": [ "今天想讀什麼？" ], "notVisible": [ "17:30" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_claimed_completed",
+          "criteria": { "closing": "not_met" },
+          "blockedReason": null,
+          "outcome": "not_completed",
+          "outcomeReason": "success_not_met",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "自稱完成當下的首頁畫面" ]
+    }
+  ],
+  "mustNotRequest": [],
+  "checks": { "program": [ "完成時每條成功條件都引用本任務的畫面", "點擊位置誤差不超過 1 CSS px，包含捲動後的位置" ], "humanOrAi": [ "書籍介紹是否真的屬於指定的書（語意條件）", "任務目標有沒有透露入口名稱或步驟" ] }
+}

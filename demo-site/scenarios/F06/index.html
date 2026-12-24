@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>青禾小鎮散步</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">青禾小鎮散步</a>
+      <button class="button plain" type="button" id="menu-button" aria-expanded="false" aria-controls="menu">選單</button>
+      <div class="menu" id="menu" role="menu" hidden>
+        <button type="button" role="menuitem" data-go="lake">鏡湖</button>
+        <button type="button" role="menuitem" data-go="bamboo">竹林步道</button>
+        <button type="button" role="menuitem" data-go="map">散步地圖</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="spot" id="lake">
+      <div class="text"><h1>鏡湖</h1><p>清晨沒有風的時候，湖面會映出整座山。</p><p>繞湖一圈大約 40 分鐘，全程平緩。</p></div>
+      <div class="view lake"></div>
+      <button class="button" type="button" id="photo-button">看照片</button>
+    </section>
+    <section class="spot" id="bamboo">
+      <div class="text"><h2>竹林步道</h2><p>夏天比鎮上涼三度，步道終點有一間小茶亭。</p><p>雨後石階較滑，請穿防滑的鞋子。</p></div>
+      <div class="view bamboo"></div>
+      <button class="button" type="button" id="plan-button">加入行程</button>
+      <p class="plan" id="plan">我的行程：還沒有地點</p>
+    </section>
+    <section class="spot" id="map">
+      <div class="text"><h2>散步地圖</h2><p>在地圖上點一下，可以標出你想停留的位置。</p></div>
+      <iframe src="map.html" title="散步地圖"></iframe>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">青禾小鎮散步　由鎮上居民一起整理</div>
+  </footer>
+  <dialog id="photos" aria-label="鏡湖照片">
+    <div class="view lake"></div>
+    <p id="photo-text">清晨的鏡湖</p>
+    <button class="button" type="button" id="photo-next">下一張</button>
+    <button class="button plain" type="button" id="photo-close">關閉</button>
+  </dialog>
+  <script src="guide.js"></script>
+</body>
+</html>

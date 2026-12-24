@@ -1,0 +1,8 @@
+:root { --accent: #8a4b2d; --accent-soft: #f7ece4; --ground: #fbf8f4; }
+.photo { height: 180px; margin-bottom: 16px; border-radius: 6px; background: #d9b38c; }
+.photo.tea { background: #9fb59a; }
+.photo.cloth { background: #a9b6c9; }
+.row .card { height: 364px; }
+.login { width: 420px; margin: 0 auto; }
+.order { display: grid; grid-template-columns: 200px 1fr 160px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+#orders { min-height: 220px; }

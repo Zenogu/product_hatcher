@@ -1,0 +1,4 @@
+:root { --accent: #3d4a5c; --accent-soft: #eaedf1; --ground: #f7f7f8; }
+.row .card { height: 200px; }
+.login { width: 420px; margin: 0 auto; }
+.pass { font: 700 22px/32px Consolas, monospace; }
