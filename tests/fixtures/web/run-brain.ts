@@ -42,8 +42,10 @@ export function decide(body: any): Call {
 const kindOf = (body: any): string => JSON.stringify(body.output_config.format.schema);
 export const isJudgment = (body: any): boolean => kindOf(body).includes("blockedRationale");
 export function judge(body: any) {
-  const text: string = body.messages[0].content[0].text, shown = rows(text, "evidenceId").at(-1), [criterion] = rows(text, "criterionId");
-  return { criteria: [{ criterionId: criterion.criterionId, verdict: "met", rationale: "畫面列出說故事時間的日期。", quote: "1 月 16 日（星期六）上午 10:30", evidenceIds: [shown.evidenceId] }], blockedReason: null, blockedRationale: null, blockedEvidenceIds: [] };
+  const text: string = body.messages[0].content[0].text, shown = rows(text, "evidenceId").at(-1);
+  // 條件都由程式核對、但沒有達成時也會送來，只問是不是缺少前置條件；這時沒有要核對的條件。
+  const criteria = rows(text, "criterionId").map(({ criterionId }) => ({ criterionId, verdict: "met", rationale: "畫面列出說故事時間的日期。", quote: "1 月 16 日（星期六）上午 10:30", evidenceIds: [shown.evidenceId] }));
+  return { criteria, blockedReason: null, blockedRationale: null, blockedEvidenceIds: [] };
 }
 
 export const isAnalysis = (body: any): boolean => kindOf(body).includes("reproductionSteps");

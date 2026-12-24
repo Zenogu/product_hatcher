@@ -51,7 +51,7 @@ async function start(page: Page): Promise<string> {
 /** 停在指定的任務時，畫面必須和後端一樣。 */
 async function checkHeld(page: Page, runId: string, order: number) {
   await expect(main(page)).toContainText(`第 ${order} 項`, { timeout: SLOW });
-  await expect(main(page)).toContainText("已操作 1 次");
+  await expect(main(page)).toContainText("已操作 1 次", { timeout: SLOW }); // 開啟起始頁要一點時間
   const view = await get<RunView>(`/runs/${runId}`), attempts = attemptsOf(view);
   expect(view.progress).toMatchObject({ currentAttemptId: attempts[order - 1]!.attemptId, currentActionCount: 1, counts: { finished: order - 1, running: 1, pending: TOTAL - order } });
   await expect.poll(() => shown(page)).toEqual(expected(attempts));
