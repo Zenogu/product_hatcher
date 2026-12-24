@@ -1,12 +1,13 @@
 // 用真的 Chromium 與示範站跑整輪測試；模型是本機假伺服器。只挑代表情境，完整的 6 人 × 3 任務規則在 runs.test.ts。
 import { cpSync, readFileSync, realpathSync } from "node:fs";
+import { createServer as createHttpServer } from "node:http";
 import { createServer } from "node:net";
 import { join } from "node:path";
 import { afterAll, expect, onTestFinished, test, vi } from "vitest";
 import { startDemoSite, type DemoSiteOptions } from "../../../demo-site/server.ts";
 import type { createTaskBrowser } from "../../../src/server/browser/index.ts";
 import { scan } from "../../../src/server/revision/scan.ts";
-import { ownBrowsers } from "../browser/support.ts";
+import { ownBrowsers, serve } from "../browser/support.ts";
 import { revisedCopy, scenarioDir } from "../demo-site/walk.ts";
 import { example } from "../server/helpers.ts";
 import { click, done, look, start as startWorld, statuses, tally, type Reply, type StartOptions, type TaskChange, type Turn } from "./helpers.ts";
@@ -71,6 +72,7 @@ test("測試修改版：瀏覽器真的開啟 4312 的副本，原網站沒有�
     const branch = () => t.elements.find((e) => e.role === "select")!.elementId;
     return [
       () => click(t, "預約這本書"),
+      (): Reply => ({ name: "click", input: { elementId: branch(), x: null, y: null, clickCount: 1, reason: "點開選單" } }),
       (): Reply => ({ name: "select_option", input: { elementId: branch(), optionLabel: "東區分館", reason: "住在東區" } }),
       () => click(t, "下一步"),
     ][t.turn - 2]?.() ?? done;
@@ -115,4 +117,33 @@ test("測試修改版：瀏覽器真的開啟 4312 的副本，原網站沒有�
   expect(readFileSync(join(original, "reserve.js"), "utf8")).toContain("next-button");
   await t.close();
   for (const port of [4311, 4312]) expect(await portFree(port)).toBe(true);
+});
+
+test("測修改版時記錄實際遇到的限制；換任務重新計算，字型與圖片不算", { timeout: 300_000 }, async () => {
+  expect(await portFree(4312), "4312 埠被其他程式占用，無法驗證預覽限制").toBe(true);
+  const other = await serve((_, response) => { response.writeHead(200, { "access-control-allow-origin": "*" }).end("{}"); }), official = `http://127.0.0.1:${other.port}`, outside = `http://localhost:${other.port}`;
+  onTestFinished(() => other.close());
+  const page = `<!doctype html><meta charset="utf-8"><title>預覽</title><img src="/none.png" alt=""><style>@font-face { font-family: x; src: url(/none.woff2) } p { font-family: x }</style><p>內容</p>
+    <button onclick="fetch('${outside}/api')">外部資料</button><button onclick="fetch('/api/books')">本機資料</button><a href="${official}/books">正式網站</a><button onclick="fetch('/ok.json')">正常資料</button>`;
+  const preview = createHttpServer((request, response) => {
+    if (request.url === "/index.html") return void response.writeHead(200, { "content-type": "text/html" }).end(page);
+    if (request.url === "/ok.json") return void response.writeHead(200, { "content-type": "application/json" }).end("{}");
+    response.writeHead(404).end();
+  });
+  await new Promise<void>((go) => preview.listen({ host: "127.0.0.1", port: 4312, exclusive: true }, go));
+  onTestFinished(() => new Promise<void>((go) => { preview.close(() => go()); preview.closeAllConnections(); }));
+  const browser = await real({ previewPort: 4312, limits: { actionTimeoutMs: 30_000, navigationTimeoutMs: 60_000, settleTimeoutMs: 5000, noiseSampleIntervalMs: 200 } });
+  onTestFinished(() => browser.close());
+  const met: Record<string, string[]> = {};
+  for (const label of ["外部資料", "本機資料", "正式網站", "正常資料"]) {
+    const task = await browser.start({
+      runId: "run_a", personaId: "per_01", taskId: "tsk_01", attemptId: "att_a", startUrl: "http://127.0.0.1:4312/index.html", origins: ["http://127.0.0.1:4312"], siteUrl: `${official}/`,
+      stopBoundaries: [], credential: null, redact: String, recorder: { evidence: async () => {}, action: async () => {} },
+    });
+    expect(task.previewLimits()).toEqual([]);
+    const target = task.started.observation!.elements.find((e) => e.visibleLabel === label)!;
+    await task.act({ name: "click", input: { elementId: target.elementId, x: null, y: null, clickCount: 1, reason: "試試看" } }, { modelTurn: 1 });
+    met[label] = task.previewLimits();
+  }
+  expect(met).toEqual({ 外部資料: ["external_request"], 本機資料: ["local_request_missing"], 正式網站: ["site_link"], 正常資料: [] });
 });

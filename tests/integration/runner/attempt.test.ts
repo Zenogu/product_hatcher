@@ -398,6 +398,16 @@ describe("起始條件", () => {
     const blocked = await w.attempt(await claude(steps(next)), async () => { throw new Error("不該開啟"); }, { task: 1 });
     expect(blocked.attempt).toMatchObject({ outcome: "blocked_precondition", outcomeReason: "login_required" });
   });
+
+  test.each(["external_request", "local_request_missing", "site_link"] as const)("測修改版時遇到 %s：寫進紀錄；沒完成才需要複查", async (limit) => {
+    const target = { kind: "revision", revisionId: "rev_a", revisionNumber: 1, copyManifestSha256: "0".repeat(64), entryHtml: "index.html", previewOrigin: "http://127.0.0.1:4312" } as const;
+    const run = async (options: object, script: Script) => { const w = await world(options); return (await w.attempt(await claude(steps(next, finish("completed")), () => verdict([notMet("crt_0")])), fakeBrowser({ ...script, limits: [limit] }).browser)).attempt; };
+    const stuck: Script = { ...toDone, act: () => ({ to: { text: "沒有反應" } }) };
+    const [failed, completed, site] = await Promise.all([run({ target }, { ...stuck, origin: target.previewOrigin }), run({ target }, { ...toDone, origin: target.previewOrigin }), run({}, stuck)]);
+    expect(failed).toMatchObject({ outcome: "not_completed", previewLimits: [limit], reviewReasons: ["preview_limited"] });
+    expect(completed).toMatchObject({ outcome: "completed", previewLimits: [limit], reviewReasons: [] });
+    expect(site).toMatchObject({ outcome: "not_completed", previewLimits: [], reviewReasons: [] }); // 測專案網址時沒有預覽限制
+  });
 });
 
 /** RUL 的進展案例，實際經過任務迴圈重跑一次。 */

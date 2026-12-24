@@ -24,6 +24,8 @@ export type Script = {
   act?: (call: ToolCall & { label: string | null }, now: Screen, count: number) => Effect | Promise<Effect>;
   /** 等待時的新畫面，或停止原因。 */
   wait?: (now: Screen) => { to?: Screen; stopReason?: StopReason };
+  /** 測修改版時，這個任務實際遇到的限制。 */
+  limits?: ReturnType<TaskSession["previewLimits"]>;
 };
 const VIEWPORT = { width: 1280, height: 800, deviceScaleFactor: 1 } as const, SCROLL = { x: 0, y: 0 }, NO_SCROLL = { up: false, down: false, left: false, right: false };
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), now = () => new Date().toISOString();
@@ -83,7 +85,7 @@ export function fakeBrowser(script: Script) {
       const opened = script.access?.status === "unreachable" ? null : await save(screen, "task");
       return {
         started: { access: { status: "reachable", message: "可以開啟。", checkedAt: now(), finalUrl: scope.startUrl, ...script.access }, evidence: opened?.evidence ?? null, observation: opened?.observation ?? null, screenshot: opened?.screenshot ?? null, stopReason: script.startStop ?? null },
-        act, actions: (phase = "task") => actions.filter((a) => a.phase === phase), evidenceById,
+        act, actions: (phase = "task") => actions.filter((a) => a.phase === phase), evidenceById, previewLimits: () => script.limits ?? [],
         async waitAndObserve() {
           const next = script.wait?.(screen) ?? {};
           screen = next.to ?? screen;

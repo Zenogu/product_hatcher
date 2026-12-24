@@ -12,6 +12,7 @@ import { atBoundary, DIALOG_FIRST, MESSAGES, NO_PICTURE, NO_PREVIOUS_PAGE, NO_PR
 import { BrowserError } from "./errors.ts";
 import { buildEvidence, safeUrl, type Ids } from "./evidence.ts";
 import { inspect, locate, type Link } from "./inspect.ts";
+import { createLimits, type EncounteredLimit } from "./limits.ts";
 import { Noise } from "./noise.ts";
 import { isScreen, keepKnown, maskPng } from "./png.ts";
 import { createEngine, type Look, type SessionOptions, type Tab } from "./session.ts";
@@ -33,6 +34,8 @@ export type TaskScope = Ids & {
   startUrl: string;
   /** 允許的網站；測修改版時先用 effectiveOrigins 換算。 */
   origins: readonly string[];
+  /** 專案的正式網址；測修改版時用來分辨寫死的正式網址與其他外部服務。 */
+  siteUrl?: string;
   stopBoundaries: readonly { blockedLabels: readonly string[] }[];
   credential: { credentialRef: string; login: () => Promise<{ username: string; password: string } | null> } | null;
   /** secrets.redactor() 的結果，必須涵蓋 credential。 */
@@ -51,6 +54,8 @@ export type TaskSession = {
   /** 目前為止的操作與證據，可直接交給 derive.ts。 */
   actions(phase?: ActionEvent["phase"]): ActionEvent[];
   evidenceById: ReadonlyMap<string, Evidence>;
+  /** 這個任務到目前為止實際遇到的預覽限制；不是測修改版時一律是空的。 */
+  previewLimits(): EncounteredLimit[];
 };
 export type TaskBrowser = {
   /** 開啟起始頁並存下第一份證據。同一個 TaskBrowser 可接著做下一個任務，會沿用登入狀態。 */
@@ -78,21 +83,25 @@ const ACCESS_STOP: Record<AccessResult["status"], StopReason | null> = { reachab
 
 export async function createTaskBrowser({ signal, blockedPorts, previewPort, limits }: TaskBrowserOptions): Promise<TaskBrowser> {
   let allowed: ReadonlySet<string> = new Set(), blocked = 0;
+  const limitsMet = previewPort ? createLimits(`http://127.0.0.1:${previewPort}`) : null;
   const engine = await createEngine({
     ...(signal && { signal }), ...(blockedPorts && { blockedPorts }), ...(previewPort && { previewPort }),
     navigationTimeoutMs: limits.navigationTimeoutMs, settleTimeoutMs: limits.settleTimeoutMs, sampleIntervalMs: limits.noiseSampleIntervalMs,
     allow: { every: false, check({ url, mainFrame }) {
       if (!mainFrame || !/^https?:/.test(url) || allowed.has(new URL(url).origin)) return true;
       blocked++;
+      limitsMet?.outside(url); // 新分頁的第一個請求可能只在這裡看得到
       return false;
     } },
   });
+  limitsMet?.watch(engine.context);
   const { view, current, step } = engine;
 
   async function start(scope: TaskScope): Promise<TaskSession> {
     const noise = new Noise(), evidenceById = new Map<string, Evidence>(), actions: ActionEvent[] = [], ids: Ids = { runId: scope.runId, personaId: scope.personaId, taskId: scope.taskId, attemptId: scope.attemptId };
     allowed = new Set(scope.origins.map((o) => new URL(o).origin));
     blocked = 0;
+    limitsMet?.reset(scope.siteUrl);
     view.redact = scope.redact;
     view.noise = noise;
     view.opened = null;
@@ -488,7 +497,7 @@ export async function createTaskBrowser({ signal, blockedPorts, previewPort, lim
     return {
       started: { access, evidence: saved?.evidence ?? null, observation: first?.observation ?? null, screenshot: saved?.screenshot ?? null, stopReason: ACCESS_STOP[access.status] },
       act: (call, context) => alone(() => act(call, context)), waitAndObserve: () => alone(waitAndObserve),
-      actions: (phase = "task") => actions.filter((a) => a.phase === phase), evidenceById,
+      actions: (phase = "task") => actions.filter((a) => a.phase === phase), evidenceById, previewLimits: () => limitsMet?.list() ?? [],
     };
   }
   return { start, close: engine.close };
