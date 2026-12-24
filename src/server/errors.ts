@@ -14,8 +14,8 @@ export class ApiError extends Error {
   readonly code: Code;
   readonly details: Details;
   readonly entryCandidates: string[] | undefined;
-  constructor(code: Code, options: { details?: Details; entryCandidates?: string[] } = {}) {
-    super(code);
+  constructor(code: Code, options: { details?: Details; entryCandidates?: string[]; cause?: unknown } = {}) {
+    super(code, { cause: options.cause });
     this.name = "ApiError";
     this.code = code;
     this.details = options.details ?? [];
@@ -37,19 +37,23 @@ function toApiError(error: FastifyError | ApiError): ApiError {
   return new ApiError("internal_error");
 }
 
-/** 寫進日誌的錯誤：只留名稱與程式位置，因為原始訊息可能含使用者輸入或金鑰。 */
-export function safeError(error: Error) {
-  const { name, message, stack = "" } = error, at = stack.indexOf(message);
+/** 寫進日誌的錯誤：只留名稱、代碼與程式位置，因為原始訊息可能含使用者輸入或金鑰。 */
+export function safeError(error: Error & { code?: unknown; reason?: unknown; status?: unknown; claudeRequestId?: unknown }): { type: string; message: string; stack: string } {
+  const { name, message, stack = "", code, reason, status, claudeRequestId, cause } = error, at = stack.indexOf(message);
   // stack 開頭會重複整段訊息（可能有多行），找不到訊息時就整段不記。
   const frames = at < 0 ? [] : stack.slice(at + message.length).split("\n").filter((line) => /^\s+at /.test(line)).slice(0, 8);
-  return { type: name, message: "(omitted)", stack: frames.join("\n") };
+  const safe = (value: unknown) => (typeof value === "number" || (typeof value === "string" && /^[\w-]{1,80}$/.test(value)) ? value : undefined);
+  return {
+    type: name, message: "(omitted)", stack: frames.join("\n"),
+    ...{ code: safe(code), reason: safe(reason), status: safe(status), claudeRequestId: safe(claudeRequestId), cause: cause instanceof Error ? safeError(cause) : undefined },
+  };
 }
 
 export function sendError(error: FastifyError | ApiError, request: FastifyRequest, reply: FastifyReply): FastifyReply {
   const { code, details, entryCandidates } = toApiError(error);
   const entry = byCode.get(code);
   if (!entry) throw new Error(`契約沒有錯誤碼 ${code}`);
-  if (code === "internal_error") request.log.error({ code, err: error }, "request failed");
+  if (entry.httpStatus >= 500) request.log.error({ code, err: error }, "request failed");
   else request.log.info({ code }, "request failed");
   const body: ApiErrorBody = { error: { code, message: entry.message, retryable: entry.retryable, requestId: request.id, details, ...(entryCandidates && { entryCandidates: entryCandidates as [string, string] }) } };
   return reply.status(entry.httpStatus).type("application/json; charset=utf-8").serializer(JSON.stringify).send(body);
