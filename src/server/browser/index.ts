@@ -7,6 +7,11 @@ export { BrowserError, type BrowserErrorCode } from "./errors.ts";
 export type { AccessResult, AccessStatus } from "./access.ts";
 export { createSession, type BrowserSession, type Observed, type OpenResult, type SessionOptions } from "./session.ts";
 
+export { planAction, type ToolCall } from "./actions.ts";
+export { createTaskBrowser, type ActionResult, type Recorder, type Started, type TaskBrowser, type TaskBrowserOptions, type TaskScope, type TaskSession, type WaitResult } from "./task.ts";
+export { storageRecorder } from "./recorder.ts";
+export { openPreviewPage, PreviewPageError, type CaptureFailure, type PreviewPage, type PreviewRequest } from "./preview.ts";
+
 /** 只檢查 Playwright 的 Chromium 是否已下載，不啟動瀏覽器。 */
 export const isBrowserReady = (): boolean => existsSync(chromium.executablePath());
 

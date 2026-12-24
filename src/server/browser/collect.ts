@@ -9,18 +9,23 @@ type ObservedElement = ModelObservation["elements"][number];
 export type RawElement = Omit<ObservedElement, "elementId" | "visibleLabel"> & { label: string | null; newPassword: boolean };
 /** iframe 內每一格（cell px）在外層是否看得見；bits 依列排序，"1" 為看得見。 */
 export type FrameMask = { cell: number; columns: number; bits: string };
+type Box = ObservedElement["box"];
+/** 一段看得見的文字。at 是所在區塊的位置；raw 只在畫面上的字和原文不同（被裁切、轉大寫）時提供，用來核對機密。 */
+export type RawPiece = { at: string; lead: string; text: string; raw: string | null; box: Box | null };
+/** 只供執行器使用，不得交給模型。at 是元素在網頁結構中的位置；filled 是欄位字數；choices 是還沒展開的下拉選項。 */
+export type RawMeta = { at: string; region: "navigation" | "main" | "other"; rawLabel: string | null; filled: number; choices: string[] | null };
 export type RawItem =
-  | { kind: "text"; text: string }
-  | { kind: "element"; element: RawElement }
+  | { kind: "text"; pieces: RawPiece[] }
+  | { kind: "element"; element: RawElement; meta: RawMeta }
   | { kind: "frame"; frame: number; at: { x: number; y: number; scaleX: number; scaleY: number }; mask: FrameMask };
-export type RawPage = { items: RawItem[]; loaded: boolean; scroll: ModelObservation["scroll"]; canScroll: ModelObservation["canScroll"] };
+export type RawPage = { items: RawItem[]; loaded: boolean; scroll: ModelObservation["scroll"]; canScroll: ModelObservation["canScroll"]; title: string; layers: string[]; scrollers: { at: string; x: number; y: number }[] };
 
 export function collect({ mask, frames }: { mask: FrameMask | null; frames: (Node | null)[] }): RawPage {
   type Info = { style: CSSStyleDeclaration; opacity: number; block: Element; iconFont: boolean; pointer: boolean; interactive: boolean; passThrough: boolean };
   type Role = ObservedElement["role"];
   type Rgba = [number, number, number, number];
   type Rect = { left: number; top: number; right: number; bottom: number };
-  type Piece = { text: string; block: Element | null; node: Node | null; start: number; end: number };
+  type Piece = { text: string; block: Element | null; node: Node | null; start: number; end: number; raw?: string | null; rect?: DOMRect };
 
   const width = innerWidth, height = innerHeight, HIDDEN = 0.05, SOLID = 0.95;
   const infos = new Map<Element, Info>(), order: (Element | Text)[] = [], roots: (Document | ShadowRoot)[] = [document];
@@ -52,6 +57,26 @@ export function collect({ mask, frames }: { mask: FrameMask | null; frames: (Nod
     order.push(node);
     if (node.shadowRoot) roots.push(node.shadowRoot);
     if (!OWN_TEXT.has(node.tagName)) pending.push(...children(node).reverse());
+  }
+
+  // ---- 元素在網頁結構中的位置：同一位置的內容改變，才認得出是同一個區塊（inspect.ts 用相同寫法找回元素） ----
+  const paths = new Map<Element, string>([[document.documentElement, ""]]);
+  function pathOf(e: Element): string {
+    const known = paths.get(e);
+    if (known !== undefined) return known;
+    const parent = e.parentNode, host = parent instanceof ShadowRoot ? parent.host : parent instanceof Element ? parent : null;
+    if (!host) return "?";
+    const prefix = pathOf(host) + (parent instanceof ShadowRoot ? "^" : "/");
+    [...(parent as Element | ShadowRoot).children].forEach((c, i) => paths.set(c, prefix + i));
+    return paths.get(e) ?? "?";
+  }
+  function regionOf(e: Element): RawMeta["region"] {
+    for (let x: Element | null = e; x; x = flatParent(x)) {
+      const tag = x.tagName, role = x.getAttribute("role");
+      if (tag === "MAIN" || role === "main") return "main";
+      if (tag === "NAV" || tag === "HEADER" || role === "navigation" || role === "banner" || role === "menu" || role === "menubar") return "navigation";
+    }
+    return "other";
   }
 
   // ---- 顏色 ----
@@ -161,15 +186,8 @@ export function collect({ mask, frames }: { mask: FrameMask | null; frames: (Nod
     else if (style.textTransform === "lowercase") text = text.toLowerCase();
     return text;
   }
-  function join(pieces: Piece[]): string {
-    let out = "", last: Piece | null = null;
-    for (const p of pieces) {
-      if (last) out += p.block !== last.block || !p.block ? "\n" : p.node === last.node && p.start !== last.end ? " " : "";
-      out += p.text;
-      last = p;
-    }
-    return out;
-  }
+  const lead = (p: Piece, last: Piece | undefined) => (!last ? "" : p.block !== last.block || !p.block ? "\n" : p.node === last.node && p.start !== last.end ? " " : "");
+  const join = (pieces: Piece[], text = (p: Piece) => p.text) => pieces.map((p, i) => lead(p, pieces[i - 1]) + text(p)).join("");
   const label = (pieces: Piece[]) => join(pieces).replace(/\s+/g, " ").trim() || null;
 
   // ---- 可操作的元素 ----
@@ -247,7 +265,13 @@ export function collect({ mask, frames }: { mask: FrameMask | null; frames: (Nod
       if (node instanceof Text) {
         const parent = flatParent(node), info = parent && infos.get(parent);
         if (!info) continue;
-        for (const { start, end } of visibleRuns(node, parent)) { const text = shown(node, start, end, info.style); if (text) write({ text, block: info.block, node, start, end }, parent); }
+        for (const { start, end } of visibleRuns(node, parent)) {
+          const text = shown(node, start, end, info.style);
+          if (!text) continue;
+          range.setStart(node, start);
+          range.setEnd(node, end);
+          write({ text, block: info.block, node, start, end, raw: text === node.data ? null : node.data, rect: range.getBoundingClientRect() }, parent);
+        }
         continue;
       }
       const info = infos.get(node)!, parent = flatParent(node);
@@ -286,7 +310,7 @@ export function collect({ mask, frames }: { mask: FrameMask | null; frames: (Nod
         const button = node instanceof HTMLInputElement && ["button", "submit", "reset"].includes(node.type);
         const hint = finalRole === "textbox" || finalRole === "password" ? getComputedStyle(node, "::placeholder") : null;
         const text = button ? (rgba(info.style.color)[3] > HIDDEN ? node.value : "") : hint && !node.value && rgba(hint.color)[3] * Number(hint.opacity) > HIDDEN ? node.placeholder : "";
-        if (text.trim()) write({ text, block: node, node, start: 0, end: 0 }, node);
+        if (text.trim()) write({ text, block: node, node, start: 0, end: 0, rect: node.getBoundingClientRect() }, node);
       }
     }
 
@@ -295,7 +319,7 @@ export function collect({ mask, frames }: { mask: FrameMask | null; frames: (Nod
 
     const items: RawItem[] = [];
     let run: Piece[] = [];
-    const flush = () => { if (run.length) items.push({ kind: "text", text: join(run) }); run = []; };
+    const flush = () => { if (run.length) items.push({ kind: "text", pieces: run.map((p, i) => ({ at: p.block ? pathOf(p.block) : "?", lead: lead(p, run[i - 1]), text: p.text, raw: p.raw ?? null, box: p.rect ? { x: p.rect.x, y: p.rect.y, width: p.rect.width, height: p.rect.height } : null })) }); run = []; };
     for (const slot of slots) {
       if ("piece" in slot) { run.push(slot.piece); continue; }
       if ("frame" in slot) { flush(); items.push(slot.frame); continue; }
@@ -325,15 +349,30 @@ export function collect({ mask, frames }: { mask: FrameMask | null; frames: (Nod
       items.push({ kind: "element", element: {
         role, label: name, box: { x, y, width: Math.max(...rects.map((r) => r.right)) - x, height: Math.max(...rects.map((r) => r.bottom)) - y },
         enabled: !control.matches(":disabled") && !on("aria-disabled"), states, value, options, newPassword: role === "password" && control.getAttribute("autocomplete") === "new-password",
+      }, meta: {
+        at: pathOf(e), region: regionOf(e), filled: control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement ? control.value.length : 0,
+        rawLabel: inside.get(e)?.some((p) => p.raw) ? join(inside.get(e)!, (p) => p.raw ?? p.text) : null,
+        choices: control instanceof HTMLSelectElement && !options ? [...control.options].filter((o) => !o.hidden).slice(0, 200).map((o) => o.label.trim()) : null,
       } });
     }
     flush();
+
+    // 開啟中的彈窗與選單，只用畫面上看得到的字命名；另記內層容器的捲動位置。
+    const LAYER: Record<string, string> = { dialog: "彈窗", alertdialog: "彈窗", menu: "選單", listbox: "選單" };
+    const layers: string[] = [], scrollers: RawPage["scrollers"] = [];
+    for (const [e, info] of infos) {
+      if (info.style.overflow !== "visible" && e !== document.documentElement && (e.scrollTop || e.scrollLeft)) scrollers.push({ at: pathOf(e), x: Math.round(e.scrollLeft), y: Math.round(e.scrollTop) });
+      const kind = e instanceof HTMLDialogElement && e.open ? "彈窗" : LAYER[e.getAttribute("role") ?? ""] ?? (e.getAttribute("aria-modal") === "true" ? "彈窗" : e.matches(":popover-open") ? "浮動視窗" : null);
+      if (!kind || e instanceof HTMLSelectElement || info.style.visibility !== "visible" || info.opacity <= HIDDEN || !visibleStack(e, rectsOf(e))) continue;
+      const name = join(inside.get(e) ?? []).trim().split("\n")[0]!.trim();
+      layers.push(name ? `${kind}：${name}` : kind);
+    }
 
     const page = document.scrollingElement ?? document.documentElement;
     const styles = [document.documentElement, document.body].filter(Boolean).map((e) => getComputedStyle(e));
     const lockedX = styles.some((s) => /hidden|clip/.test(s.overflowX)), lockedY = styles.some((s) => /hidden|clip/.test(s.overflowY));
     return {
-      items, loaded: document.readyState === "complete",
+      items, layers, scrollers, title: document.title, loaded: document.readyState === "complete",
       scroll: { x: Math.max(0, Math.round(scrollX)), y: Math.max(0, Math.round(scrollY)) },
       canScroll: {
         up: !lockedY && page.scrollTop > 1, down: !lockedY && page.scrollTop + page.clientHeight < page.scrollHeight - 1,
