@@ -166,7 +166,8 @@ export async function walk({ browser, expect, expectation, item, screenshot }: W
     await checkLayout();
     await screenshot?.(page, `${item.id}-end`);
     if (item.setup.crashAfterSteps) {
-      const crashed = page.waitForEvent("crash");
+      // 要等分頁的程序真的結束才會收到通知；有些 Windows 電腦需要 30 秒以上。
+      const crashed = page.waitForEvent("crash", { timeout: 90_000 });
       const session = await context.newCDPSession(page);
       void session.send("Page.crash" as never).catch(() => {});
       await crashed;

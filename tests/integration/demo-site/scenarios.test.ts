@@ -10,6 +10,9 @@ import { DEMO_ACCOUNTS, startDemoSite } from "../../../demo-site/server.ts";
 import { CONTEXT, copyOf, overflowing, scenarioDir, visibleText, walk } from "./walk.ts";
 
 const all = loadExpected();
+// 等分頁當掉可能很久，所以排在最前面，與其他案例同時進行。
+const cases = all.flatMap((expectation) => expectation.cases.map((item) => ({ name: `${expectation.scenario} ${item.id}：${item.title}`, expectation, item })))
+  .sort((a, b) => Number(!!b.item.setup.crashAfterSteps) - Number(!!a.item.setup.crashAfterSteps));
 const shots = process.env.UXT_DEMO_SHOTS;
 let server: BrowserServer, browser: Browser;
 beforeAll(async () => {
@@ -28,7 +31,7 @@ afterAll(async () => {
 
 // 全部案例共用一個瀏覽器，各自使用獨立的工作階段與示範站。
 describe.concurrent("逐一走過情境", () => {
-  test.for(all.flatMap((expectation) => expectation.cases.map((item) => ({ name: `${expectation.scenario} ${item.id}：${item.title}`, expectation, item }))))("$name", { timeout: 120_000 }, async ({ expectation, item }, { expect }) => {
+  test.for(cases)("$name", { timeout: 240_000 }, async ({ expectation, item }, { expect }) => {
     const screenshot = shots && ((page: Page, name: string) => page.screenshot({ path: join(shots, `${expectation.scenario}-${name}.png`) }));
     const first = await walk({ browser, expect, expectation, item, ...(screenshot && { screenshot }) });
     const second = await walk({ browser, expect, expectation, item });
