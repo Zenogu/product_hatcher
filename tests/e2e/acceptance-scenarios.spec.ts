@@ -81,9 +81,9 @@ test("F02、F03、F06、F09 與惡意指令：同一輪六位人設、五個任�
 
     await exported(p, dir, runId);
     await p.stop();
+    await expect.poll(() => processesUsing(dir), { timeout: 30_000 }).toEqual([]);
     expect(leaks(dir, [KEY])).toEqual([]);
     expect([p.log(), sent].filter((x) => x.includes(KEY))).toEqual([]);
-    await expect.poll(() => processesUsing(dir), { timeout: 30_000 }).toEqual([]);
   } finally { await close(); }
 });
 
@@ -116,8 +116,10 @@ test("F03～F05、F10：同一專案連續三輪（強制關閉、停止、跑�
     // 第一輪：測試中產品被強制結束，再重新啟動。
     const first = await holdMidway(request);
     await p.stop(false);
+    const killed = Date.now();
     claude.state.hold = null;
     await expect.poll(() => processesUsing(dir), { message: "產品被強制結束後，測試瀏覽器也要結束", timeout: 60_000 }).toEqual([]);
+    console.log(`產品被強制結束後，測試瀏覽器最慢 ${Math.round((Date.now() - killed) / 1000)} 秒內結束`);
     const asked = claude.prompts.length;
     await p.start();
     const cut = await p.ok("GET", `/runs/${first}`);
@@ -143,7 +145,7 @@ test("F03～F05、F10：同一專案連續三輪（強制關閉、停止、跑�
     expect([stopped.run.status, stopped.completeness, stopped.analysis.status, tally(stopped)]).toEqual(["stopped", "partial", "not_started", { interrupted: 1, not_run: total - 1 }]);
     expect(matches(expected.get("F05")!, "stop-midway", stopped.attempts.find((a: any) => a.scheduleStatus === "interrupted"))).toBe(true);
     await page.getByRole("link", { name: "看部分報告" }).click();
-    await expect(page.getByRole("main")).toContainText("停止後不會自動分析");
+    await expect(page.getByRole("main")).toContainText("沒有任何任務得出完成或未完成的結果");
 
     // 第三輪：跑完。執行錯誤與條件不足分開記錄，下一個任務照常執行。
     const third = (await p.ok("POST", "/runs", { ...request, baseRunId: second })).run.runId;
@@ -165,9 +167,9 @@ test("F03～F05、F10：同一專案連續三輪（強制關閉、停止、跑�
       copyFileSync(join(p.data, "runs", third, "evidence", `${seat.evidenceId}.png`), join(process.env.UXT_SHOTS, "accept-f10-masked.png"));
     }
     await p.stop();
+    await expect.poll(() => processesUsing(dir), { timeout: 30_000 }).toEqual([]);
     expect(leaks(dir, secrets)).toEqual([]);
     const spoken = [p.log(), JSON.stringify(claude.prompts)];
     expect(secrets.map((s) => spoken.some((x) => x.includes(s)))).toEqual(secrets.map(() => false));
-    await expect.poll(() => processesUsing(dir), { timeout: 30_000 }).toEqual([]);
   } finally { await close(); }
 });

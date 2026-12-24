@@ -84,8 +84,9 @@ test("沒有金鑰、金鑰失效、額度不足：每一頁都說明原因與�
       await page.getByRole("button", { name: /^(開始|重新)分析$/ }).click();
       const dialog = page.getByRole("dialog").getByRole("button", { name: "開始分析" });
       if (mode === "rejected") await dialog.click(); // 失敗之後是「重新分析」，不再詢問
-      await expect.poll(async () => (await p.ok("GET", `/runs/${stopped.run.runId}/report`)).analysis.status, { timeout: SLOW }).toBe("failed");
-      await expect(page.locator(".decision")).toContainText("重新分析", { timeout: 30_000 });
+      await expect.poll(async () => (await p.ok("GET", `/runs/${stopped.run.runId}/report`)).analysis, { timeout: SLOW }).toMatchObject({ status: "failed", message: expect.stringContaining(texts.run) });
+      await expect(main(page)).toContainText(`問題整理沒有完成：${texts.run}`, { timeout: 30_000 });
+      await expect(page.locator(".decision")).toContainText("重新分析");
       await shoot(page, `${mode}-analysis`);
       test.info().annotations.push({ type: `${mode}：分析失敗的說明`, description: (await p.ok("GET", `/runs/${stopped.run.runId}/report`)).analysis.message });
 

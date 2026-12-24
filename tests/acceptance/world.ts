@@ -1,5 +1,5 @@
 // 整合驗收共用：在乾淨的環境變數下啟動產品、照示範站預期步驟操作的假 Claude、機密搜尋與殘留程序檢查。沒有使用真實 Claude。
-import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
@@ -178,8 +178,9 @@ export async function startProduct(dir: string, claude: Pick<Claude, "url">, { n
     child = null;
     if (!own || own.exitCode !== null || own.signalCode !== null) return;
     const exited = once(own, "exit");
-    if (tree) execFileSync(join(process.env.SystemRoot!, "System32", "taskkill.exe"), ["/PID", String(own.pid), "/T", "/F"], { stdio: "ignore" }); else own.kill("SIGKILL");
-    await exited;
+    // 子程序可能搶先結束，讓 taskkill 回報失敗；所以不看它的結束碼，改為確認產品真的結束，殘留另由 processesUsing 檢查。
+    if (tree) spawnSync(join(process.env.SystemRoot!, "System32", "taskkill.exe"), ["/PID", String(own.pid), "/T", "/F"], { stdio: "ignore", windowsHide: true }); else own.kill("SIGKILL");
+    if (await Promise.race([exited.then(() => false), wait(20_000).then(() => true)])) throw new Error(`產品沒有結束：${own.pid}`);
   }
   async function call(method: string, path: string, body?: object): Promise<{ status: number; body: any }> {
     const response = await fetch(`${url}/api/v1${path}`, { method, headers: { origin: url, "x-uxt-request": "1", ...(body && { "content-type": "application/json" }) }, ...(body && { body: JSON.stringify(body) }) });
