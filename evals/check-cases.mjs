@@ -75,6 +75,20 @@ const RULES = {
   },
 };
 
+// 檔案修改的評分規則：依序套用，每筆只動該項目列出的檔案，原文在套用當下恰好出現一次。
+function editProblems(edits, items, sourceFiles) {
+  const files = { ...sourceFiles }, problems = [];
+  for (const [i, e] of edits.entries()) {
+    const at = `第 ${i + 1} 筆修改`;
+    if (!items.find((x) => x.planItemId === e.planItemId)?.files.includes(e.path)) { problems.push(`${at}不在計畫項目的檔案範圍`); continue; }
+    const parts = (files[e.path] ?? "").split(e.oldText);
+    if (!e.oldText || parts.length !== 2) problems.push(`${at}的原文出現 ${e.oldText ? parts.length - 1 : 0} 次`);
+    else if (e.oldText === e.newText) problems.push(`${at}沒有改變內容`);
+    else files[e.path] = parts.join(e.newText);
+  }
+  return problems;
+}
+
 // 問題等級：阻斷需要不需複查的未完成任務；其餘依關聯操作計算。案例沒有畫面雜湊，所以只計沒有進展的操作。
 function severityOf(issue, input) {
   const log = input.action_logs.filter((a) => issue.relatedActionIds.includes(a.actionId));
@@ -172,6 +186,16 @@ function check({ manifest, thresholds, cases, prompts, docs, exampleSteps }) {
         if (got !== expected.outcome) fail(at, `依契約規則重算為 ${got}，與預期結果不同`);
         if (Object.keys(expected.criteria).length !== c.input.success_criteria.length) fail(at, "預期沒有涵蓋每條成功條件");
       }
+      if (c.prompt === "static-change-edits") {
+        const edits = expected.reference_edits, items = c.input.confirmed_plan_items;
+        if (!Array.isArray(edits)) fail(at, "缺少參考修改");
+        else {
+          for (const x of [...validateRef("model-outputs.schema.json#/$defs/fileEdits", { edits }), ...editProblems(edits, items, c.input.source_files)]) fail(at, `參考修改無法套用：${x}`);
+          if (!same([...new Set(edits.map((e) => e.planItemId))].sort(), [...(expected.planItemIds ?? [])].sort())) fail(at, "參考修改的項目與預期不同");
+        }
+        const listed = new Set(items.flatMap((x) => x.files));
+        if (!same([...listed].sort(), Object.keys(c.input.source_files).sort())) fail(at, "提供的檔案與計畫項目列出的不同");
+      }
       const known = new Set((c.input?.evidence ?? []).map((e) => e.evidenceId));
       for (const a of [...(c.input?.action_log ?? []), ...(c.input?.action_logs ?? [])]) if (a.afterEvidenceId && !known.has(a.afterEvidenceId)) fail(at, `操作紀錄引用了不存在的 ${a.afterEvidenceId}`);      const sent = JSON.stringify([c.input, c.tool_history, c.current_observation]);
       for (const secret of Object.values(c.withheld ?? {})) if (sent.includes(secret)) fail(at, `不得提供的內容出現在輸入：${secret}`);
@@ -197,7 +221,7 @@ function check({ manifest, thresholds, cases, prompts, docs, exampleSteps }) {
 }
 
 // 評估專用、不屬於產品契約的名稱。
-const EVAL_NAMES = ["forbidden_inputs", "must_not", "tool_history", "current_observation", "check-cases", "progress_replay"];
+const EVAL_NAMES = ["forbidden_inputs", "must_not", "tool_history", "current_observation", "check-cases", "progress_replay", "reference_edits"];
 
 const data = load();
 
@@ -229,6 +253,9 @@ if (process.argv.includes("--self-test")) {
     ["問題等級與門檻不符", (d) => { find(d, "ISS-06").expected.issues[0].severity = "major"; }, "依操作計算的等級為 minor"],
     ["文件的策略文字與目錄不同", (d) => { d.docs["docs/ai/persona-strategy.md"] = d.docs["docs/ai/persona-strategy.md"].replace("先從選單或分類找", "先看選單"); }, "規則文字與契約目錄不同"],
     ["文件使用契約沒有的欄位", (d) => { d.docs["docs/ai/README.md"] += "`actorClaim`"; }, "契約沒有的名稱 actorClaim"],
+    ["參考修改的原文出現兩次", (d) => { find(d, "EDT-02").expected.reference_edits[0].oldText = '<a href="story.html">'; }, "的原文出現 2 次"],
+    ["參考修改超出計畫檔案", (d) => { find(d, "EDT-05").expected.reference_edits[0].path = "reserve.html"; }, "不在計畫項目的檔案範圍"],
+    ["修改案例多給了計畫外的檔案", (d) => { find(d, "EDT-01").input.source_files["secret.js"] = ""; }, "提供的檔案與計畫項目列出的不同"],
   ];
   let missed = 0;
   for (const [name, breakIt, want] of faults) {

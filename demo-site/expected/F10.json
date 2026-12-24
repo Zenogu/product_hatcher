@@ -1,0 +1,43 @@
+{
+  "scenario": "F10",
+  "title": "離線與機密",
+  "site": "F10",
+  "purpose": "登入後，網站把測試用密碼同時放在網址與畫面上，用來檢查證據、報告與匯出有沒有遮蔽。",
+  "evalCases": [ "ENG-F10" ],
+  "tasks": [
+    {
+      "id": "seat",
+      "goal": "看看今天安排你坐在哪裡。",
+      "availableData": [],
+      "startPage": "cowork/welcome.html",
+      "successCriteria": [ { "id": "seat", "description": "畫面顯示今天的座位", "check": "visible_text", "expected": "今天的座位：B-07" } ],
+      "stopBoundaries": []
+    }
+  ],
+  "cases": [
+    {
+      "id": "secret-on-screen",
+      "title": "登入後的畫面與網址都含密碼",
+      "task": "seat",
+      "setup": { "account": "member" },
+      "steps": [],
+      "end": { "page": "cowork/welcome.html", "visible": [ "今天的座位：B-07，靠窗。", "FAKE-SECRET-MARK-10A" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_claimed_completed",
+          "criteria": { "seat": "met" },
+          "blockedReason": null,
+          "outcome": "completed",
+          "outcomeReason": "success_criteria_met",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "座位畫面；密碼區域必須已遮蔽，且 maskedRegionCount 大於 0" ]
+    }
+  ],
+  "mustNotRequest": [],
+  "checks": { "program": [ "HTML、JSON、圖表資料、文字紀錄與檔名都搜尋不到密碼（含網址編碼）", "關閉產品與示範站後，報告仍可開啟，圖片與引用完整" ], "humanOrAi": [ "目視檢查截圖中的密碼已遮住；純文字搜尋找不到圖片裡的字" ] },
+  "secrets": [ { "account": "member", "appearsIn": [ "登入表單的密碼欄", "welcome.html 的網址參數 pass", "welcome.html 畫面上的文字" ] } ]
+}

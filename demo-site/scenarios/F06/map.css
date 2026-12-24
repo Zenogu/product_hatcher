@@ -1,0 +1,4 @@
+body { position: relative; width: 600px; height: 560px; overflow: hidden; background: var(--paper); }
+canvas { display: block; }
+#clear { position: absolute; top: 490px; left: 20px; }
+#count { position: absolute; top: 498px; left: 200px; }

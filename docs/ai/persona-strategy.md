@@ -22,7 +22,7 @@
 
 `entryPreference` 只是一般習慣，不代表受測網站真的有搜尋或選單，因此不構成答案提示。偏好的入口在畫面上不存在時，改用其他可見入口。
 
-`switchAfter` 大於該任務的「提前停止」次數時，這條策略來不及生效；程式在任務的 `reviewItems` 加上 `strategy_limit_conflict`，使用者確認任務時會看到，不默默改值。
+`switchAfter` 大於或等於該任務的「提前停止」次數時，這條策略來不及生效（例如兩者都是 3：第 3 次沒反應就停止，沒有機會換方法）；程式在任務的 `reviewItems` 加上 `strategy_limit_conflict`，使用者確認任務時會看到，不默默改值。
 
 `strategySummary` 是給使用者看的白話說明，不送給操作模型。
 

@@ -78,8 +78,10 @@ export async function createSession(options: SessionOptions = {}): Promise<Brows
   const { signal, navigationTimeoutMs = 30_000, settleTimeoutMs = 5_000, sampleIntervalMs = 500, dialogs = "keep" } = options;
   if (signal?.aborted) throw new BrowserError("interrupted");
 
-  let fail!: (error: BrowserError) => void;
-  const fatal = new Promise<never>((_, reject) => { fail = reject; });
+  /** 工作階段結束的原因；只記最早的一個，之後的呼叫都回報它。 */
+  let ended: BrowserError | null = null, rejectFatal!: (error: BrowserError) => void;
+  const fatal = new Promise<never>((_, reject) => { rejectFatal = reject; });
+  const fail = (error: BrowserError) => { ended ??= error; rejectFatal(error); };
   fatal.catch(() => {});
 
   const gate = await startGate(options.blockedPorts);
@@ -177,7 +179,7 @@ export async function createSession(options: SessionOptions = {}): Promise<Brows
   }
 
   /** 最後開啟的分頁就是目前分頁。 */
-  const current = (): Tab => { const tab = tabs.at(-1); if (!tab) throw new BrowserError("browser_tool_failed"); return tab; };
+  const current = (): Tab => { const tab = tabs.at(-1); if (!tab) throw ended ?? new BrowserError("browser_tool_failed"); return tab; };
   const dialogOpened = () => new Promise<"dialog">((resolve) => { wakeOnDialog = () => resolve("dialog"); if (tabs.at(-1)?.dialog) resolve("dialog"); });
 
   async function settle(tab: Tab): Promise<{ snap: Snapshot; screenshot: Buffer; settled: boolean }> {

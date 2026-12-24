@@ -6,6 +6,9 @@ import fastifyStatic from "@fastify/static";
 import Fastify, { LogController, type FastifyInstance, type FastifyPluginAsync } from "fastify";
 import { validator } from "../shared/contracts.ts";
 import { HOST, type Config } from "./config.ts";
+import { createModel, type Model } from "./model/index.ts";
+import { createSecrets, type Secrets } from "./secrets/index.ts";
+import { openStorage, recoverRuns, type Storage } from "./storage/index.ts";
 import { ApiError, safeError, sendError } from "./errors.ts";
 import { changeRoutes } from "./routes/changes.ts";
 import { personaSetRoutes } from "./routes/persona-set.ts";
@@ -18,13 +21,19 @@ import { taskSpecRoutes } from "./routes/task-spec.ts";
 const API = "/api/v1";
 const WEB_ROOT = fileURLToPath(new URL("../../dist/web/", import.meta.url));
 
-/** 每個路由檔都收到同一份設定。 */
-export type RouteOptions = { config: Config };
+/** 每個路由檔都收到同一組服務。 */
+export type RouteOptions = { config: Config; storage: Storage; secrets: Secrets; model: Model };
 export type Routes = FastifyPluginAsync<RouteOptions>;
 
 type AppOptions = { config: Config; logStream?: { write(line: string): void }; webRoot?: string };
 
-export async function buildApp({ config, logStream, webRoot = WEB_ROOT }: AppOptions): Promise<FastifyInstance> {
+/** 鎖定資料夾、復原上次中斷的測試，再建立服務；app.close() 會寫完資料並放開鎖。 */
+export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
+  const storage = await openStorage(options.config.dataDir);
+  try { return await createApp(options, storage); } catch (error) { await storage.close(); throw error; }
+}
+
+async function createApp({ config, logStream, webRoot = WEB_ROOT }: AppOptions, storage: Storage): Promise<FastifyInstance> {
   const app = Fastify({
     // 日誌不記網址、標頭、內容或錯誤訊息，這些都可能含使用者資料。
     logger: logStream ? { level: "info", stream: logStream, serializers: { err: safeError } } : false,
@@ -32,6 +41,13 @@ export async function buildApp({ config, logStream, webRoot = WEB_ROOT }: AppOpt
     genReqId: () => `req_${randomUUID()}`,
     forceCloseConnections: true, // 進度連線會一直開著，關閉產品時不等它
   });
+
+  app.addHook("onClose", () => storage.close());
+  const recovery = await recoverRuns(storage);
+  if (recovery.recovered.length) app.log.info({ runIds: recovery.recovered }, "interrupted runs recovered");
+  for (const { runId, error } of recovery.failed) app.log.error({ runId, err: error }, "run recovery failed");
+  const secrets = createSecrets(config.secretsDir);
+  const model = createModel({ modelId: config.modelId, baseURL: config.modelBaseUrl, secrets });
 
   // 路由的 schema 直接寫契約參照，例如 { body: { $ref: "api.schema.json#/$defs/setApiKeyRequest" } }；
   // 請求與回應都用同一份契約驗證，回應不符就視為內部錯誤，不送出。
@@ -61,7 +77,7 @@ export async function buildApp({ config, logStream, webRoot = WEB_ROOT }: AppOpt
 
   await app.register(async (api) => {
     for (const routes of [settingsRoutes, projectRoutes, personaSetRoutes, taskSpecRoutes, runRoutes, reportRoutes, changeRoutes])
-      await api.register(routes, { config });
+      await api.register(routes, { config, storage, secrets, model });
   }, { prefix: API });
 
   const hasWeb = existsSync(join(webRoot, "index.html"));

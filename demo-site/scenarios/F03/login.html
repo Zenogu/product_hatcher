@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>會員登入｜禾豐選物</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">禾豐選物</a>
+      <nav aria-label="主要選單">
+        <a href="index.html">商品</a>
+        <a href="orders.html">訂單查詢</a>
+        <a href="login.html" aria-current="page">會員登入</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="card login">
+      <h1>會員登入</h1>
+      <p id="login-message">請先登入會員，才能查詢訂單。</p>
+      <form method="post" action="login">
+        <label class="field"><span>帳號</span><input type="text" name="account" autocomplete="off"></label>
+        <label class="field"><span>密碼</span><input type="password" name="password" autocomplete="off"></label>
+        <button class="button" type="submit">登入</button>
+      </form>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">禾豐選物　客服信箱 hello@shop.example</div>
+  </footer>
+  <script src="login.js"></script>
+</body>
+</html>

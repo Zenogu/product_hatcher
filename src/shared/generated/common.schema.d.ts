@@ -186,7 +186,8 @@ export type PromptId =
   | "action-decision"
   | "outcome-judgment"
   | "issue-analysis"
-  | "static-change-plan";
+  | "static-change-plan"
+  | "static-change-edits";
 /**
  * <promptId>-<主.次.修>。
  *
