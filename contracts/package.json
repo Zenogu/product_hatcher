@@ -1,0 +1,14 @@
+{
+  "name": "contracts",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "JSON Schema 契約、範例與驗證指令。只供開發與測試。",
+  "engines": { "node": ">=26" },
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "check:docs": "node scripts/check-docs.mjs",
+    "examples:build": "node scripts/build-examples.mjs"
+  },
+  "devDependencies": { "ajv": "8.20.0", "ajv-formats": "3.0.1" }
+}

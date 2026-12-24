@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/v1/run.schema.json",
+  "title": "Run",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "runId", "projectId", "status", "stopReason", "error", "analysisStatus", "snapshot", "snapshotSha256", "comparison", "createdAt", "startedAt", "stopRequestedAt", "endedAt"],
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "runId": { "$ref": "common.schema.json#/$defs/runId" },
+    "projectId": { "$ref": "common.schema.json#/$defs/projectId" },
+    "status": { "$ref": "common.schema.json#/$defs/runStatus", "description": "completed 只表示排程跑完，不表示任務成功。" },
+    "stopReason": { "anyOf": [{ "$ref": "common.schema.json#/$defs/scheduleReason" }, { "type": "null" }] },
+    "error": { "anyOf": [{ "$ref": "#/$defs/runError" }, { "type": "null" }] },
+    "analysisStatus": { "$ref": "common.schema.json#/$defs/analysisStatus" },
+    "snapshot": { "$ref": "#/$defs/snapshot" },
+    "snapshotSha256": { "$ref": "common.schema.json#/$defs/sha256" },
+    "comparison": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object", "additionalProperties": false, "required": ["baseRunId", "changedSettings"],
+          "properties": {
+            "baseRunId": { "$ref": "common.schema.json#/$defs/runId" },
+            "changedSettings": { "type": "array", "uniqueItems": true, "items": { "enum": ["project_url", "project_summary", "access_conditions", "personas", "tasks", "limits", "model", "prompts", "browser"] }, "description": "空陣列表示設定完全相同；非空時報告必須標示比較條件不同。" }
+          }
+        }
+      ]
+    },
+    "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "startedAt": { "anyOf": [{ "$ref": "common.schema.json#/$defs/timestamp" }, { "type": "null" }] },
+    "stopRequestedAt": { "anyOf": [{ "$ref": "common.schema.json#/$defs/timestamp" }, { "type": "null" }] },
+    "endedAt": { "anyOf": [{ "$ref": "common.schema.json#/$defs/timestamp" }, { "type": "null" }] }
+  },
+  "allOf": [
+    { "if": { "properties": { "status": { "enum": ["stopped", "failed"] } } }, "then": { "properties": { "stopReason": { "type": "string" }, "endedAt": { "type": "string" } } }, "else": { "properties": { "stopReason": { "type": "null" } } } },
+    { "if": { "properties": { "status": { "const": "completed" } } }, "then": { "properties": { "endedAt": { "type": "string" } } } },
+    { "if": { "properties": { "status": { "const": "failed" } } }, "then": { "properties": { "error": { "type": "object" } } } },
+    { "if": { "properties": { "status": { "const": "stopping" } } }, "then": { "properties": { "stopRequestedAt": { "type": "string" } } } }
+  ],
+  "$defs": {
+    "runError": {
+      "type": "object", "additionalProperties": false, "required": ["code", "message"],
+      "properties": { "code": { "anyOf": [{ "$ref": "common.schema.json#/$defs/executionErrorReason" }, { "enum": ["app_interrupted"] }] }, "message": { "$ref": "common.schema.json#/$defs/text" } }
+    },
+    "snapshot": {
+      "title": "RunSnapshot",
+      "description": "建立 Run 時的完整設定副本；寫入後不可修改。",
+      "type": "object", "additionalProperties": false,
+      "required": ["project", "personaSet", "taskSpecification", "limits", "browser", "model"],
+      "properties": {
+        "project": { "allOf": [{ "$ref": "project.schema.json" }, { "properties": { "accessCheck": { "type": "null" } } }], "description": "存取檢查屬準備階段，其截圖不在匯出包內，因此快照固定為 null。" },
+        "personaSet": { "allOf": [{ "$ref": "persona-set.schema.json" }, { "properties": { "status": { "const": "confirmed" } } }] },
+        "taskSpecification": { "allOf": [{ "$ref": "task-specification.schema.json" }, { "properties": { "status": { "const": "confirmed" } } }] },
+        "limits": { "$ref": "common.schema.json#/$defs/limits" },
+        "browser": {
+          "type": "object", "additionalProperties": false, "required": ["engine", "browserVersion", "playwrightVersion", "headless", "viewport", "locale", "timezone", "colorScheme"],
+          "properties": {
+            "engine": { "const": "chromium" },
+            "browserVersion": { "$ref": "common.schema.json#/$defs/shortText" },
+            "playwrightVersion": { "$ref": "common.schema.json#/$defs/shortText" },
+            "headless": { "type": "boolean" },
+            "viewport": { "$ref": "common.schema.json#/$defs/viewport" },
+            "locale": { "$ref": "common.schema.json#/$defs/shortText" },
+            "timezone": { "$ref": "common.schema.json#/$defs/shortText" },
+            "colorScheme": { "const": "light" }
+          }
+        },
+        "model": {
+          "type": "object", "additionalProperties": false, "required": ["provider", "modelId", "verification", "promptVersions", "toolsVersion"],
+          "properties": {
+            "provider": { "const": "anthropic" },
+            "modelId": { "$ref": "common.schema.json#/$defs/shortText" },
+            "verification": { "enum": ["candidate", "verified"], "description": "T07 實測通過前一律為 candidate。" },
+            "promptVersions": {
+              "type": "object", "additionalProperties": false, "required": ["execution", "judgment", "analysis"],
+              "properties": { "execution": { "$ref": "common.schema.json#/$defs/shortText" }, "judgment": { "$ref": "common.schema.json#/$defs/shortText" }, "analysis": { "$ref": "common.schema.json#/$defs/shortText" } }
+            },
+            "toolsVersion": { "const": "1.0.0" }
+          }
+        }
+      }
+    }
+  }
+}

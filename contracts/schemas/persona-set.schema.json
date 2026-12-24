@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/v1/persona-set.schema.json",
+  "title": "PersonaSet",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "personaSetId", "projectId", "projectVersion", "version", "status", "confirmation", "personas", "promptVersion", "createdAt"],
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "personaSetId": { "$ref": "common.schema.json#/$defs/personaSetId" },
+    "projectId": { "$ref": "common.schema.json#/$defs/projectId" },
+    "projectVersion": { "$ref": "common.schema.json#/$defs/version" },
+    "version": { "$ref": "common.schema.json#/$defs/version" },
+    "status": { "enum": ["draft", "confirmed", "superseded"] },
+    "confirmation": { "anyOf": [{ "$ref": "common.schema.json#/$defs/confirmation" }, { "type": "null" }] },
+    "personas": { "type": "array", "minItems": 6, "maxItems": 6, "items": { "$ref": "#/$defs/persona" } },
+    "promptVersion": { "$ref": "common.schema.json#/$defs/shortText" },
+    "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" }
+  },
+  "allOf": [
+    { "if": { "properties": { "status": { "const": "confirmed" } } }, "then": { "properties": { "confirmation": { "type": "object" } } } },
+    { "if": { "properties": { "status": { "const": "draft" } } }, "then": { "properties": { "confirmation": { "type": "null" } } } }
+  ],
+  "$defs": {
+    "level": { "enum": ["low", "medium", "high"] },
+    "persona": {
+      "title": "Persona",
+      "type": "object", "additionalProperties": false,
+      "required": ["personaId", "name", "goal", "productFamiliarity", "operationExperience", "explorationPatience", "strategyRules"],
+      "properties": {
+        "personaId": { "$ref": "common.schema.json#/$defs/personaId" },
+        "name": { "$ref": "common.schema.json#/$defs/shortText" },
+        "goal": { "$ref": "common.schema.json#/$defs/text" },
+        "productFamiliarity": { "$ref": "#/$defs/level" },
+        "operationExperience": { "$ref": "#/$defs/level" },
+        "explorationPatience": { "$ref": "#/$defs/level" },
+        "strategyRules": {
+          "type": "array", "minItems": 1, "maxItems": 10,
+          "description": "會改變實際操作的可觀察規則。",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["situation", "behavior"],
+            "properties": { "situation": { "$ref": "common.schema.json#/$defs/text" }, "behavior": { "$ref": "common.schema.json#/$defs/text" } }
+          }
+        }
+      }
+    }
+  }
+}

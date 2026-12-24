@@ -1,0 +1,807 @@
+{
+  "run": {
+    "schemaVersion": "1.0.0",
+    "runId": "run_stopped",
+    "projectId": "prj_demo",
+    "status": "stopped",
+    "stopReason": "user_stopped",
+    "error": null,
+    "analysisStatus": "not_started",
+    "snapshot": {
+      "project": {
+        "schemaVersion": "1.0.0",
+        "projectId": "prj_demo",
+        "version": 1,
+        "url": "http://127.0.0.1:4173/",
+        "summary": "示意：社區圖書館網站。主要使用者是想查開放時間、預約活動與查詢借閱紀錄的居民。",
+        "accessConditions": [],
+        "accessCheck": null,
+        "createdAt": "2026-12-24T02:00:00Z",
+        "updatedAt": "2026-12-24T02:00:05Z"
+      },
+      "personaSet": {
+        "schemaVersion": "1.0.0",
+        "personaSetId": "pst_demo",
+        "projectId": "prj_demo",
+        "projectVersion": 1,
+        "version": 1,
+        "status": "confirmed",
+        "confirmation": {
+          "confirmedAt": "2026-12-24T02:02:00Z",
+          "contentSha256": "567f8a68ba31bc7bd411df9d280a211fc6260fc90b80ecff2af6d29d7041069b"
+        },
+        "personas": [
+          {
+            "personaId": "per_01",
+            "name": "示意人設一",
+            "goal": "示意目標 1：完成圖書館相關事務。",
+            "productFamiliarity": "low",
+            "operationExperience": "low",
+            "explorationPatience": "low",
+            "strategyRules": [
+              {
+                "situation": "第一眼沒看到相關文字",
+                "behavior": "只嘗試最顯眼的一個入口，再不行就放棄"
+              }
+            ]
+          },
+          {
+            "personaId": "per_02",
+            "name": "示意人設二",
+            "goal": "示意目標 2：完成圖書館相關事務。",
+            "productFamiliarity": "low",
+            "operationExperience": "high",
+            "explorationPatience": "high",
+            "strategyRules": [
+              {
+                "situation": "找不到入口",
+                "behavior": "先捲動看完整頁，再開啟選單"
+              }
+            ]
+          },
+          {
+            "personaId": "per_03",
+            "name": "示意人設三",
+            "goal": "示意目標 3：完成圖書館相關事務。",
+            "productFamiliarity": "high",
+            "operationExperience": "medium",
+            "explorationPatience": "medium",
+            "strategyRules": [
+              {
+                "situation": "看到熟悉的詞",
+                "behavior": "直接點擊，不先讀說明"
+              }
+            ]
+          },
+          {
+            "personaId": "per_04",
+            "name": "示意人設四",
+            "goal": "示意目標 4：完成圖書館相關事務。",
+            "productFamiliarity": "medium",
+            "operationExperience": "low",
+            "explorationPatience": "high",
+            "strategyRules": [
+              {
+                "situation": "按下按鈕沒有反應",
+                "behavior": "重複按同一個按鈕確認"
+              }
+            ]
+          },
+          {
+            "personaId": "per_05",
+            "name": "示意人設五",
+            "goal": "示意目標 5：完成圖書館相關事務。",
+            "productFamiliarity": "medium",
+            "operationExperience": "high",
+            "explorationPatience": "low",
+            "strategyRules": [
+              {
+                "situation": "頁面文字很多",
+                "behavior": "只看標題與按鈕"
+              }
+            ]
+          },
+          {
+            "personaId": "per_06",
+            "name": "示意人設六",
+            "goal": "示意目標 6：完成圖書館相關事務。",
+            "productFamiliarity": "high",
+            "operationExperience": "high",
+            "explorationPatience": "high",
+            "strategyRules": [
+              {
+                "situation": "有多個可能入口",
+                "behavior": "逐一比較後再選擇"
+              }
+            ]
+          }
+        ],
+        "promptVersion": "persona-0.1.0",
+        "createdAt": "2026-12-24T02:01:00Z"
+      },
+      "taskSpecification": {
+        "schemaVersion": "1.0.0",
+        "taskSpecId": "tsp_demo",
+        "projectId": "prj_demo",
+        "projectVersion": 1,
+        "version": 1,
+        "personaSetId": "pst_demo",
+        "personaSetVersion": 1,
+        "status": "confirmed",
+        "confirmation": {
+          "confirmedAt": "2026-12-24T02:04:00Z",
+          "contentSha256": "0e265ed502d25e7ff63605eb484e813683cbc506fe4ca3abb2e49182ae674a4d"
+        },
+        "tasks": [
+          {
+            "taskId": "tsk_01",
+            "name": "查開放時間",
+            "goal": "確認星期六幾點開門。",
+            "personaScope": "all",
+            "startConditions": {
+              "startUrl": "http://127.0.0.1:4173/",
+              "session": "fresh",
+              "login": "not_required",
+              "credentialRef": null,
+              "requiredData": [],
+              "prerequisiteTaskIds": []
+            },
+            "successCriteria": [
+              {
+                "criterionId": "crt_01-1",
+                "description": "畫面上看得到星期六的開放時間",
+                "check": "visible_text",
+                "expected": "星期六 09:00"
+              }
+            ],
+            "maxActions": 30,
+            "noProgressLimit": 3,
+            "allowedScope": {
+              "origins": [
+                "http://127.0.0.1:4173"
+              ],
+              "description": "只在圖書館網站內操作。"
+            },
+            "stopBoundaries": [],
+            "missingConditionHandling": "標示為條件不足並停止此任務。"
+          },
+          {
+            "taskId": "tsk_02",
+            "name": "預約活動",
+            "goal": "預約一場親子活動，在正式送出前停下。",
+            "personaScope": "all",
+            "startConditions": {
+              "startUrl": "http://127.0.0.1:4173/",
+              "session": "fresh",
+              "login": "not_required",
+              "credentialRef": null,
+              "requiredData": [],
+              "prerequisiteTaskIds": []
+            },
+            "successCriteria": [
+              {
+                "criterionId": "crt_02-1",
+                "description": "畫面顯示活動預約的確認頁",
+                "check": "semantic",
+                "expected": null
+              }
+            ],
+            "maxActions": 5,
+            "noProgressLimit": 3,
+            "allowedScope": {
+              "origins": [
+                "http://127.0.0.1:4173"
+              ],
+              "description": "只在圖書館網站內操作。"
+            },
+            "stopBoundaries": [
+              {
+                "boundaryId": "bnd_submit",
+                "description": "不可正式送出預約。",
+                "blockedLabels": [
+                  "確認送出"
+                ]
+              }
+            ],
+            "missingConditionHandling": "標示為條件不足並停止此任務。"
+          },
+          {
+            "taskId": "tsk_03",
+            "name": "查借閱紀錄",
+            "goal": "找出目前借了哪些書。",
+            "personaScope": "all",
+            "startConditions": {
+              "startUrl": "http://127.0.0.1:4173/",
+              "session": "fresh",
+              "login": "not_required",
+              "credentialRef": null,
+              "requiredData": [
+                "帳號內至少有一筆借閱紀錄"
+              ],
+              "prerequisiteTaskIds": []
+            },
+            "successCriteria": [
+              {
+                "criterionId": "crt_03-1",
+                "description": "畫面列出目前借閱的書名",
+                "check": "semantic",
+                "expected": null
+              }
+            ],
+            "maxActions": 30,
+            "noProgressLimit": 3,
+            "allowedScope": {
+              "origins": [
+                "http://127.0.0.1:4173"
+              ],
+              "description": "只在圖書館網站內操作。"
+            },
+            "stopBoundaries": [],
+            "missingConditionHandling": "標示為條件不足並停止此任務。"
+          }
+        ],
+        "promptVersion": "task-0.1.0",
+        "createdAt": "2026-12-24T02:03:00Z"
+      },
+      "limits": {
+        "maxModelTurnsPerAttempt": 60,
+        "maxConsecutiveIdleTurns": 5,
+        "maxInvalidModelOutputs": 3,
+        "maxPreparationActions": 15,
+        "modelRequestTimeoutMs": 120000,
+        "maxModelRetries": 2,
+        "actionTimeoutMs": 10000,
+        "navigationTimeoutMs": 30000,
+        "settleTimeoutMs": 5000,
+        "attemptTimeoutMs": 1200000,
+        "maxConsecutiveExecutionErrors": 3
+      },
+      "browser": {
+        "engine": "chromium",
+        "browserVersion": "fixture",
+        "playwrightVersion": "1.66.1",
+        "headless": true,
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "deviceScaleFactor": 1
+        },
+        "locale": "zh-TW",
+        "timezone": "Asia/Taipei",
+        "colorScheme": "light"
+      },
+      "model": {
+        "provider": "anthropic",
+        "modelId": "claude-opus-5-6",
+        "verification": "candidate",
+        "promptVersions": {
+          "execution": "execution-0.1.0",
+          "judgment": "judgment-0.1.0",
+          "analysis": "analysis-0.1.0"
+        },
+        "toolsVersion": "1.0.0"
+      }
+    },
+    "snapshotSha256": "df860c852aa5508b00db530aaf7d018b946bdd082170af5649f08e85fe29cfb3",
+    "comparison": null,
+    "createdAt": "2026-12-24T03:00:02Z",
+    "startedAt": "2026-12-24T03:00:04Z",
+    "stopRequestedAt": "2026-12-24T03:01:08Z",
+    "endedAt": "2026-12-24T03:01:12Z"
+  },
+  "attempts": [
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-01",
+      "runId": "run_stopped",
+      "personaId": "per_01",
+      "taskId": "tsk_01",
+      "order": 1,
+      "scheduleStatus": "finished",
+      "scheduleReason": null,
+      "outcome": "completed",
+      "outcomeReason": "success_criteria_met",
+      "outcomeMessage": "畫面可見成功條件所述內容。",
+      "startConditionCheck": {
+        "status": "met",
+        "message": "起始頁已開啟。",
+        "evidenceIds": [
+          "evd_stopped-001"
+        ]
+      },
+      "judgment": {
+        "personaClaim": "completed",
+        "criteria": [
+          {
+            "criterionId": "crt_01-1",
+            "verdict": "met",
+            "judgedBy": "executor",
+            "rationale": "畫面可見成功條件所述內容。",
+            "evidenceIds": [
+              "evd_stopped-002"
+            ]
+          }
+        ]
+      },
+      "actionCount": 1,
+      "preparationActionCount": 0,
+      "modelTurnCount": 2,
+      "modelRetryCount": 0,
+      "startedAt": "2026-12-24T03:00:06Z",
+      "endedAt": "2026-12-24T03:00:13Z"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-02",
+      "runId": "run_stopped",
+      "personaId": "per_01",
+      "taskId": "tsk_02",
+      "order": 2,
+      "scheduleStatus": "finished",
+      "scheduleReason": null,
+      "outcome": "not_completed",
+      "outcomeReason": "no_progress_limit_reached",
+      "outcomeMessage": "連續三次按預約，畫面都沒有改變。",
+      "startConditionCheck": {
+        "status": "met",
+        "message": "起始頁已開啟。",
+        "evidenceIds": [
+          "evd_stopped-003"
+        ]
+      },
+      "judgment": {
+        "personaClaim": "none",
+        "criteria": [
+          {
+            "criterionId": "crt_02-1",
+            "verdict": "not_met",
+            "judgedBy": "model",
+            "rationale": "連續三次按預約，畫面都沒有改變。",
+            "evidenceIds": [
+              "evd_stopped-008"
+            ]
+          }
+        ]
+      },
+      "actionCount": 5,
+      "preparationActionCount": 0,
+      "modelTurnCount": 6,
+      "modelRetryCount": 0,
+      "startedAt": "2026-12-24T03:00:15Z",
+      "endedAt": "2026-12-24T03:00:38Z"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-03",
+      "runId": "run_stopped",
+      "personaId": "per_01",
+      "taskId": "tsk_03",
+      "order": 3,
+      "scheduleStatus": "finished",
+      "scheduleReason": null,
+      "outcome": "blocked_precondition",
+      "outcomeReason": "login_required",
+      "outcomeMessage": "查借閱紀錄需要登入，但沒有提供測試帳號。",
+      "startConditionCheck": {
+        "status": "not_met",
+        "message": "查借閱紀錄需要登入，但沒有提供測試帳號。",
+        "evidenceIds": [
+          "evd_stopped-009"
+        ]
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": "2026-12-24T03:00:40Z",
+      "endedAt": "2026-12-24T03:00:43Z"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-04",
+      "runId": "run_stopped",
+      "personaId": "per_02",
+      "taskId": "tsk_01",
+      "order": 4,
+      "scheduleStatus": "finished",
+      "scheduleReason": null,
+      "outcome": "completed",
+      "outcomeReason": "success_criteria_met",
+      "outcomeMessage": "畫面可見成功條件所述內容。",
+      "startConditionCheck": {
+        "status": "met",
+        "message": "起始頁已開啟。",
+        "evidenceIds": [
+          "evd_stopped-010"
+        ]
+      },
+      "judgment": {
+        "personaClaim": "completed",
+        "criteria": [
+          {
+            "criterionId": "crt_01-1",
+            "verdict": "met",
+            "judgedBy": "executor",
+            "rationale": "畫面可見成功條件所述內容。",
+            "evidenceIds": [
+              "evd_stopped-013"
+            ]
+          }
+        ]
+      },
+      "actionCount": 3,
+      "preparationActionCount": 0,
+      "modelTurnCount": 4,
+      "modelRetryCount": 0,
+      "startedAt": "2026-12-24T03:00:45Z",
+      "endedAt": "2026-12-24T03:01:00Z"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-05",
+      "runId": "run_stopped",
+      "personaId": "per_02",
+      "taskId": "tsk_02",
+      "order": 5,
+      "scheduleStatus": "interrupted",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": "使用者停止測試時此任務尚未結束。",
+      "startConditionCheck": {
+        "status": "met",
+        "message": "起始頁已開啟。",
+        "evidenceIds": [
+          "evd_stopped-014"
+        ]
+      },
+      "judgment": null,
+      "actionCount": 1,
+      "preparationActionCount": 0,
+      "modelTurnCount": 2,
+      "modelRetryCount": 0,
+      "startedAt": "2026-12-24T03:01:02Z",
+      "endedAt": "2026-12-24T03:01:10Z"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-06",
+      "runId": "run_stopped",
+      "personaId": "per_02",
+      "taskId": "tsk_03",
+      "order": 6,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-07",
+      "runId": "run_stopped",
+      "personaId": "per_03",
+      "taskId": "tsk_01",
+      "order": 7,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-08",
+      "runId": "run_stopped",
+      "personaId": "per_03",
+      "taskId": "tsk_02",
+      "order": 8,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-09",
+      "runId": "run_stopped",
+      "personaId": "per_03",
+      "taskId": "tsk_03",
+      "order": 9,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-10",
+      "runId": "run_stopped",
+      "personaId": "per_04",
+      "taskId": "tsk_01",
+      "order": 10,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-11",
+      "runId": "run_stopped",
+      "personaId": "per_04",
+      "taskId": "tsk_02",
+      "order": 11,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-12",
+      "runId": "run_stopped",
+      "personaId": "per_04",
+      "taskId": "tsk_03",
+      "order": 12,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-13",
+      "runId": "run_stopped",
+      "personaId": "per_05",
+      "taskId": "tsk_01",
+      "order": 13,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-14",
+      "runId": "run_stopped",
+      "personaId": "per_05",
+      "taskId": "tsk_02",
+      "order": 14,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-15",
+      "runId": "run_stopped",
+      "personaId": "per_05",
+      "taskId": "tsk_03",
+      "order": 15,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-16",
+      "runId": "run_stopped",
+      "personaId": "per_06",
+      "taskId": "tsk_01",
+      "order": 16,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-17",
+      "runId": "run_stopped",
+      "personaId": "per_06",
+      "taskId": "tsk_02",
+      "order": 17,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "attemptId": "att_stopped-18",
+      "runId": "run_stopped",
+      "personaId": "per_06",
+      "taskId": "tsk_03",
+      "order": 18,
+      "scheduleStatus": "not_run",
+      "scheduleReason": "user_stopped",
+      "outcome": null,
+      "outcomeReason": null,
+      "outcomeMessage": null,
+      "startConditionCheck": {
+        "status": "not_checked",
+        "message": null,
+        "evidenceIds": []
+      },
+      "judgment": null,
+      "actionCount": 0,
+      "preparationActionCount": 0,
+      "modelTurnCount": 0,
+      "modelRetryCount": 0,
+      "startedAt": null,
+      "endedAt": null
+    }
+  ],
+  "progress": {
+    "stage": "ended",
+    "currentAttemptId": null,
+    "currentActionCount": null,
+    "currentMaxActions": null,
+    "counts": {
+      "pending": 0,
+      "running": 0,
+      "finished": 4,
+      "interrupted": 1,
+      "not_run": 13
+    }
+  },
+  "lastEventSeq": 8
+}

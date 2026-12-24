@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/v1/task-specification.schema.json",
+  "title": "TaskSpecification",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "taskSpecId", "projectId", "projectVersion", "version", "personaSetId", "personaSetVersion", "status", "confirmation", "tasks", "promptVersion", "createdAt"],
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "taskSpecId": { "$ref": "common.schema.json#/$defs/taskSpecId" },
+    "projectId": { "$ref": "common.schema.json#/$defs/projectId" },
+    "projectVersion": { "$ref": "common.schema.json#/$defs/version" },
+    "version": { "$ref": "common.schema.json#/$defs/version" },
+    "personaSetId": { "$ref": "common.schema.json#/$defs/personaSetId" },
+    "personaSetVersion": { "$ref": "common.schema.json#/$defs/version" },
+    "status": { "enum": ["draft", "confirmed", "needs_review", "superseded"], "description": "needs_review：所依據的 Project 或 PersonaSet 已改版，不可用來開始測試。" },
+    "confirmation": { "anyOf": [{ "$ref": "common.schema.json#/$defs/confirmation" }, { "type": "null" }] },
+    "tasks": { "type": "array", "minItems": 3, "maxItems": 5, "items": { "$ref": "#/$defs/task" }, "description": "陣列順序就是執行順序。" },
+    "promptVersion": { "$ref": "common.schema.json#/$defs/shortText" },
+    "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" }
+  },
+  "allOf": [
+    { "if": { "properties": { "status": { "const": "confirmed" } } }, "then": { "properties": { "confirmation": { "type": "object" } } } },
+    { "if": { "properties": { "status": { "const": "draft" } } }, "then": { "properties": { "confirmation": { "type": "null" } } } }
+  ],
+  "$defs": {
+    "task": {
+      "title": "Task",
+      "type": "object", "additionalProperties": false,
+      "required": ["taskId", "name", "goal", "personaScope", "startConditions", "successCriteria", "maxActions", "noProgressLimit", "allowedScope", "stopBoundaries", "missingConditionHandling"],
+      "properties": {
+        "taskId": { "$ref": "common.schema.json#/$defs/taskId" },
+        "name": { "$ref": "common.schema.json#/$defs/shortText" },
+        "goal": { "$ref": "common.schema.json#/$defs/text", "description": "不得透露入口位置或步驟（語意檢查由 AI 評估負責）。" },
+        "personaScope": { "const": "all" },
+        "startConditions": {
+          "type": "object", "additionalProperties": false,
+          "required": ["startUrl", "session", "login", "credentialRef", "requiredData", "prerequisiteTaskIds"],
+          "properties": {
+            "startUrl": { "$ref": "common.schema.json#/$defs/httpUrl" },
+            "session": { "enum": ["fresh", "continue"], "description": "fresh：新的瀏覽器工作階段；continue：沿用同一 Persona 前一任務的工作階段。" },
+            "login": { "enum": ["not_required", "logged_in", "logged_out"] },
+            "credentialRef": { "anyOf": [{ "$ref": "common.schema.json#/$defs/credentialRef" }, { "type": "null" }] },
+            "requiredData": { "type": "array", "maxItems": 10, "items": { "$ref": "common.schema.json#/$defs/text" } },
+            "prerequisiteTaskIds": { "type": "array", "uniqueItems": true, "maxItems": 4, "items": { "$ref": "common.schema.json#/$defs/taskId" } }
+          }
+        },
+        "successCriteria": {
+          "type": "array", "minItems": 1, "maxItems": 5,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["criterionId", "description", "check", "expected"],
+            "properties": {
+              "criterionId": { "$ref": "common.schema.json#/$defs/criterionId" },
+              "description": { "$ref": "common.schema.json#/$defs/text" },
+              "check": { "enum": ["visible_text", "url_contains", "semantic"] },
+              "expected": { "anyOf": [{ "$ref": "common.schema.json#/$defs/text" }, { "type": "null" }] }
+            },
+            "if": { "properties": { "check": { "const": "semantic" } } },
+            "then": { "properties": { "expected": { "type": "null" } } },
+            "else": { "properties": { "expected": { "type": "string" } } }
+          }
+        },
+        "maxActions": { "type": "integer", "minimum": 1, "maximum": 200, "default": 30 },
+        "noProgressLimit": { "type": "integer", "minimum": 2, "maximum": 20, "default": 3 },
+        "allowedScope": {
+          "type": "object", "additionalProperties": false, "required": ["origins", "description"],
+          "properties": {
+            "origins": { "type": "array", "minItems": 1, "maxItems": 10, "uniqueItems": true, "items": { "type": "string", "pattern": "^https?://[^/@?#]+$" }, "description": "允許瀏覽的來源；超出者由執行器攔下。" },
+            "description": { "$ref": "common.schema.json#/$defs/text" }
+          }
+        },
+        "stopBoundaries": {
+          "type": "array", "maxItems": 10,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["boundaryId", "description", "blockedLabels"],
+            "properties": {
+              "boundaryId": { "$ref": "common.schema.json#/$defs/boundaryId" },
+              "description": { "$ref": "common.schema.json#/$defs/text" },
+              "blockedLabels": { "type": "array", "minItems": 1, "maxItems": 20, "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/shortText" }, "description": "可見文字符合任一標籤的元素不得被點擊或以按鍵觸發，例如「確認付款」。" }
+            }
+          }
+        },
+        "missingConditionHandling": { "$ref": "common.schema.json#/$defs/text" }
+      },
+      "if": { "properties": { "startConditions": { "properties": { "login": { "const": "logged_in" } } } } },
+      "then": { "properties": { "startConditions": { "properties": { "credentialRef": { "type": "string" } } } } }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/v1/run-event.schema.json",
+  "title": "RunEvent",
+  "description": "SSE 進度事件。event 欄位等於 type，id 欄位等於 eventSeq。",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "eventSeq", "runId", "occurredAt", "type", "data"],
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "eventSeq": { "type": "integer", "minimum": 1, "description": "每個 Run 從 1 連續遞增。" },
+    "runId": { "$ref": "common.schema.json#/$defs/runId" },
+    "occurredAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "type": { "enum": ["run.status_changed", "attempt.status_changed", "action.recorded", "progress.updated", "analysis.status_changed"] },
+    "data": { "type": "object" }
+  },
+  "oneOf": [
+    { "properties": { "type": { "const": "run.status_changed" }, "data": { "type": "object", "additionalProperties": false, "required": ["status", "stopReason", "error"], "properties": { "status": { "$ref": "common.schema.json#/$defs/runStatus" }, "stopReason": { "anyOf": [{ "$ref": "common.schema.json#/$defs/scheduleReason" }, { "type": "null" }] }, "error": { "anyOf": [{ "$ref": "run.schema.json#/$defs/runError" }, { "type": "null" }] } } } } },
+    { "properties": { "type": { "const": "attempt.status_changed" }, "data": { "type": "object", "additionalProperties": false, "required": ["attempt"], "properties": { "attempt": { "$ref": "task-attempt.schema.json" } } } } },
+    { "properties": { "type": { "const": "action.recorded" }, "data": { "type": "object", "additionalProperties": false, "required": ["action"], "properties": { "action": { "allOf": [{ "$ref": "action-event.schema.json" }, { "properties": { "status": { "enum": ["succeeded", "failed", "rejected", "unknown"] } } }] } } } } },
+    { "properties": { "type": { "const": "progress.updated" }, "data": { "$ref": "#/$defs/progress" } } },
+    { "properties": { "type": { "const": "analysis.status_changed" }, "data": { "type": "object", "additionalProperties": false, "required": ["status", "message"], "properties": { "status": { "$ref": "common.schema.json#/$defs/analysisStatus" }, "message": { "anyOf": [{ "$ref": "common.schema.json#/$defs/text" }, { "type": "null" }] } } } } }
+  ],
+  "$defs": {
+    "progress": {
+      "title": "RunProgress",
+      "type": "object", "additionalProperties": false,
+      "required": ["stage", "currentAttemptId", "currentActionCount", "currentMaxActions", "counts"],
+      "properties": {
+        "stage": { "enum": ["waiting", "checking_start_conditions", "executing_task", "judging_result", "stopping", "ended"] },
+        "currentAttemptId": { "anyOf": [{ "$ref": "common.schema.json#/$defs/attemptId" }, { "type": "null" }] },
+        "currentActionCount": { "type": ["integer", "null"], "minimum": 0 },
+        "currentMaxActions": { "type": ["integer", "null"], "minimum": 1 },
+        "counts": {
+          "type": "object", "additionalProperties": false, "required": ["pending", "running", "finished", "interrupted", "not_run"],
+          "properties": { "pending": { "type": "integer", "minimum": 0 }, "running": { "type": "integer", "minimum": 0, "maximum": 1 }, "finished": { "type": "integer", "minimum": 0 }, "interrupted": { "type": "integer", "minimum": 0, "maximum": 1 }, "not_run": { "type": "integer", "minimum": 0 } }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "error": {
+    "code": "task_spec_needs_review",
+    "message": "Persona 已修改，請重新檢視並確認測試任務。",
+    "retryable": false,
+    "requestId": "req-1",
+    "details": []
+  }
+}

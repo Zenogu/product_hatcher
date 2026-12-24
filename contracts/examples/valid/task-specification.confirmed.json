@@ -1,0 +1,124 @@
+{
+  "schemaVersion": "1.0.0",
+  "taskSpecId": "tsp_demo",
+  "projectId": "prj_demo",
+  "projectVersion": 1,
+  "version": 1,
+  "personaSetId": "pst_demo",
+  "personaSetVersion": 1,
+  "status": "confirmed",
+  "confirmation": {
+    "confirmedAt": "2026-12-24T02:04:00Z",
+    "contentSha256": "0e265ed502d25e7ff63605eb484e813683cbc506fe4ca3abb2e49182ae674a4d"
+  },
+  "tasks": [
+    {
+      "taskId": "tsk_01",
+      "name": "查開放時間",
+      "goal": "確認星期六幾點開門。",
+      "personaScope": "all",
+      "startConditions": {
+        "startUrl": "http://127.0.0.1:4173/",
+        "session": "fresh",
+        "login": "not_required",
+        "credentialRef": null,
+        "requiredData": [],
+        "prerequisiteTaskIds": []
+      },
+      "successCriteria": [
+        {
+          "criterionId": "crt_01-1",
+          "description": "畫面上看得到星期六的開放時間",
+          "check": "visible_text",
+          "expected": "星期六 09:00"
+        }
+      ],
+      "maxActions": 30,
+      "noProgressLimit": 3,
+      "allowedScope": {
+        "origins": [
+          "http://127.0.0.1:4173"
+        ],
+        "description": "只在圖書館網站內操作。"
+      },
+      "stopBoundaries": [],
+      "missingConditionHandling": "標示為條件不足並停止此任務。"
+    },
+    {
+      "taskId": "tsk_02",
+      "name": "預約活動",
+      "goal": "預約一場親子活動，在正式送出前停下。",
+      "personaScope": "all",
+      "startConditions": {
+        "startUrl": "http://127.0.0.1:4173/",
+        "session": "fresh",
+        "login": "not_required",
+        "credentialRef": null,
+        "requiredData": [],
+        "prerequisiteTaskIds": []
+      },
+      "successCriteria": [
+        {
+          "criterionId": "crt_02-1",
+          "description": "畫面顯示活動預約的確認頁",
+          "check": "semantic",
+          "expected": null
+        }
+      ],
+      "maxActions": 5,
+      "noProgressLimit": 3,
+      "allowedScope": {
+        "origins": [
+          "http://127.0.0.1:4173"
+        ],
+        "description": "只在圖書館網站內操作。"
+      },
+      "stopBoundaries": [
+        {
+          "boundaryId": "bnd_submit",
+          "description": "不可正式送出預約。",
+          "blockedLabels": [
+            "確認送出"
+          ]
+        }
+      ],
+      "missingConditionHandling": "標示為條件不足並停止此任務。"
+    },
+    {
+      "taskId": "tsk_03",
+      "name": "查借閱紀錄",
+      "goal": "找出目前借了哪些書。",
+      "personaScope": "all",
+      "startConditions": {
+        "startUrl": "http://127.0.0.1:4173/",
+        "session": "fresh",
+        "login": "not_required",
+        "credentialRef": null,
+        "requiredData": [
+          "帳號內至少有一筆借閱紀錄"
+        ],
+        "prerequisiteTaskIds": []
+      },
+      "successCriteria": [
+        {
+          "criterionId": "crt_03-1",
+          "description": "畫面列出目前借閱的書名",
+          "check": "semantic",
+          "expected": null
+        }
+      ],
+      "maxActions": 30,
+      "noProgressLimit": 3,
+      "allowedScope": {
+        "origins": [
+          "http://127.0.0.1:4173"
+        ],
+        "description": "只在圖書館網站內操作。"
+      },
+      "stopBoundaries": [],
+      "missingConditionHandling": "標示為條件不足並停止此任務。"
+    }
+  ],
+  "promptVersion": "task-0.1.0",
+  "createdAt": "2026-12-24T02:03:00Z"
+}
