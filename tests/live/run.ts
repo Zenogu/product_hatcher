@@ -73,13 +73,16 @@ export function parseMaxUsd(value: string | undefined): number {
   return max;
 }
 
+/** vitest 由 AI 代理執行時會藏起 console.log，所以直接寫到標準輸出，確保送出前就看得到費用。 */
+export const printNow = (text: string): void => { process.stdout.write(`${text}\n`); };
+
 export type RunOptions = {
   screens: Screens; env: Record<string, string | undefined>; outDir: string;
   /** 只有測試會指定本機假伺服器。 */
   baseURL?: string; signal?: AbortSignal; print?: (text: string) => void; retryWaitMs?: number;
 };
 
-export async function runLiveCheck({ screens, env, outDir, baseURL = OFFICIAL_URL, signal, print = console.log, retryWaitMs = 5_000 }: RunOptions): Promise<Report> {
+export async function runLiveCheck({ screens, env, outDir, baseURL = OFFICIAL_URL, signal, print = printNow, retryWaitMs = 5_000 }: RunOptions): Promise<Report> {
   const { checks, script, prompts, plan } = prepare(screens);
   print(planText(plan));
   const apiKey = env.ANTHROPIC_API_KEY?.trim();

@@ -2,7 +2,7 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeAll, expect, onTestFinished, test } from "vitest";
+import { afterEach, beforeAll, expect, onTestFinished, test, vi } from "vitest";
 import { createModel } from "../../../src/server/model/index.ts";
 import { distance, toolInputValid, TOOLS } from "../checks.ts";
 import { createMeter } from "../meter.ts";
@@ -83,6 +83,15 @@ test.each([
   expect(printed.join()).toContain("最高費用");
   expect(fake.requests).toHaveLength(0);
   expect(existsSync(join(outDir, "result.json"))).toBe(false);
+});
+
+test("沒有指定輸出方式時，計畫在送出第一次請求前就直接寫到標準輸出", async () => {
+  const written: string[] = [], { fake, run } = await setup(() => { atFirst ??= written.join(""); return failed(400, "invalid_request_error", "x"); });
+  let atFirst: string | null = null;
+  const spy = vi.spyOn(process.stdout, "write").mockImplementation((text) => { written.push(String(text)); return true; });
+  try { await run({}, { print: undefined }); } finally { spy.mockRestore(); }
+  expect(fake.requests.length).toBeGreaterThan(0);
+  expect(atFirst).toMatch(/合計 82 次呼叫，最高 US\$[\s\S]*這次的花費上限/);
 });
 
 test("放不下最壞情況就停止，已有結果保存，且任何時刻都沒有超過上限", async () => {
