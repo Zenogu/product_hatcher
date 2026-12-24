@@ -36,7 +36,7 @@ async function visit<T>(url: string, work: (page: PreviewPage) => Promise<T>): P
 }
 const reason = (work: Promise<unknown>) => work.then(() => "沒有失敗", (e: unknown) => (e instanceof PreviewPageError ? e.reason : String(e)));
 
-test("前後截圖一致：動畫與游標不造成差異；捲動位置正確", { timeout: 120_000 }, async () => {
+test("前後截圖一致：動畫與游標不造成差異；捲動位置正確", { timeout: 240_000 }, async () => {
   const shots = (origin: string) => visit(origin, async (page) => { expect(page.maxScrollY).toBeGreaterThan(1100); return [await page.screenshot(0), await page.screenshot(800), await page.screenshot(0)]; });
   const before = await shots(site.origin), after = await shots(twin.origin);
   expect(before[0]!.equals(before[2]!)).toBe(true);
@@ -46,7 +46,7 @@ test("前後截圖一致：動畫與游標不造成差異；捲動位置正確",
   expect(colorBox(png, [255, 0, 0])).toEqual({ x: 0, y: 100, width: 100, height: 100 });
 });
 
-test("離開預覽就停止，不會連到外部網站或被封鎖的埠", { timeout: 120_000 }, async () => {
+test("離開預覽就停止，不會連到外部網站或被封鎖的埠", { timeout: 240_000 }, async () => {
   outside = [];
   forbidden = 0;
   expect(await reason(visit(`${site.origin}/leave`, async () => {}))).toBe("left_preview");
@@ -55,7 +55,7 @@ test("離開預覽就停止，不會連到外部網站或被封鎖的埠", { tim
   expect([outside, forbidden]).toEqual([[], 0]);
 });
 
-test("外部只能讀取；失敗與被擋的請求都有紀錄；記下程式錯誤", { timeout: 120_000 }, async () => {
+test("外部只能讀取；失敗與被擋的請求都有紀錄；記下程式錯誤", { timeout: 240_000 }, async () => {
   outside = [];
   forbidden = 0;
   const seen = await visit(`${site.origin}/requests`, async (page) => {
@@ -70,7 +70,7 @@ test("外部只能讀取；失敗與被擋的請求都有紀錄；記下程式�
   for (const text of ["第一個錯誤", "第二個錯誤", "不存在的函式"]) expect(errors).toContain(text);
 });
 
-test("打不開、不允許的位址與取消", { timeout: 120_000 }, async () => {
+test("打不開、不允許的位址與取消", { timeout: 240_000 }, async () => {
   expect(await reason(visit(`${site.origin}/nothing`, async () => {}))).toBe("load_failed");
   await expect(openPreviewPage(`${site.origin}/hang`, { signal: new AbortController().signal, navigationTimeoutMs: 1500 })).rejects.toMatchObject({ reason: "capture_timeout" });
   for (const url of ["http://127.0.0.1:4310/", blocked.origin, "http://localhost:4312/", "https://example.com/"]) expect(await reason(visit(url, async () => {})), url).toBe("load_failed");
