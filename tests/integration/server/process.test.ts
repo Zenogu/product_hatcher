@@ -2,12 +2,19 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { connect, createServer, type AddressInfo } from "node:net";
-import { networkInterfaces } from "node:os";
-import { describe, test } from "vitest";
+import { mkdtempSync, rmSync } from "node:fs";
+import { networkInterfaces, tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, describe, test } from "vitest";
 
 const ROOT = new URL("../../../", import.meta.url);
+// 同一個資料夾只能有一個程序，所以每個程序用自己的資料夾。
+const temp = mkdtempSync(join(tmpdir(), "uxt-process-"));
+let folders = 0;
+afterAll(() => rmSync(temp, { recursive: true, force: true }));
 function node(args: string[], env: Record<string, string>) {
-  const child = spawn(process.execPath, args, { cwd: ROOT, env: { ...process.env, ANTHROPIC_API_KEY: "", UXT_ALLOW_PAID: "", ...env } });
+  const dir = join(temp, String(++folders));
+  const child = spawn(process.execPath, args, { cwd: ROOT, env: { ...process.env, ANTHROPIC_API_KEY: "", UXT_ALLOW_PAID: "", UXT_DATA_DIR: join(dir, "data"), UXT_SECRETS_DIR: join(dir, "secrets"), ...env } });
   let output = "";
   for (const stream of [child.stdout, child.stderr]) stream.on("data", (chunk) => { output += chunk; });
   return { child, closed: once(child, "close"), output: () => output };

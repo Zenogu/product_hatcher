@@ -271,22 +271,12 @@ export interface ChangePlan {
  */
 export interface FileEdits {
   /**
-   * 依序套用；oldText 必須在該檔案中恰好出現一次。
-   *
-   * @minItems 1
+   * 依序套用；oldText 在套用當下必須在該檔案中恰好出現一次。無法安全修改的項目不列出；任何已選項目沒有對應修改，整次就算失敗。
    */
-  edits: [
-    {
-      planItemId: string;
-      path: string;
-      oldText: string;
-      newText: string;
-    },
-    ...{
-      planItemId: string;
-      path: string;
-      oldText: string;
-      newText: string;
-    }[]
-  ];
+  edits: {
+    planItemId: string;
+    path: string;
+    oldText: string;
+    newText: string;
+  }[];
 }
