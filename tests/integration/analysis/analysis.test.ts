@@ -297,11 +297,11 @@ describe("端點錯誤與圖片", () => {
     globalExpect(t.claude.requests).toHaveLength(0);
   });
 
-  test("證據圖片原樣回傳；不存在或路徑不合法回 not_found；匯出端點尚未開放", async ({ onTestFinished }) => {
+  test("證據圖片原樣回傳；不存在或路徑不合法回 not_found", async ({ onTestFinished }) => {
     const t = await setup("run_full", [says(good)], onTestFinished), image = await t.get("run_full/evidence/evd_full-001");
     globalExpect([image.statusCode, image.headers["content-type"], image.headers["x-content-type-options"]]).toEqual([200, "image/png", "nosniff"]);
     globalExpect(image.rawPayload.equals(png("run_full", "evd_full-001"))).toBe(true);
-    for (const path of ["run_full/evidence/evd_none", "run_full/evidence/..%2F..%2Frun.json", "run_none/evidence/evd_full-001", "run_full/export.zip", "run_full/export.json"])
+    for (const path of ["run_full/evidence/evd_none", "run_full/evidence/..%2F..%2Frun.json", "run_none/evidence/evd_full-001"])
       globalExpect((await t.get(path)).statusCode, path).toBe(404);
   });
 });
