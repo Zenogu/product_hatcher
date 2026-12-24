@@ -50,9 +50,10 @@ export function programReviewItems(tasks: readonly Task[], personas: readonly Pe
       ? previous.reviewItems.find((x) => x.kind === "leak_risk" && x.source === "program" && x.taskId === task.taskId)?.message : null;
     const leak = leakLint(task.goal, visibleLabels ?? []) ?? known;
     if (leak) items.push(programItem("leak_risk", task.taskId, leak));
-    const late = personas.filter((p) => p.strategy.switchAfter > task.noProgressLimit);
+    // 相等也來不及：第 N 次沒反應就停止，沒有機會換方法。
+    const late = personas.filter((p) => p.strategy.switchAfter >= task.noProgressLimit);
     if (late.length) items.push(programItem("strategy_limit_conflict", task.taskId,
-      `這個任務連續 ${task.noProgressLimit} 次沒有進展就會停止，但${late.map((p) => `「${p.name}」`).join("、")}要更多次沒反應才換方法，這項做事方式來不及生效。`));
+      `這個任務連續 ${task.noProgressLimit} 次沒有進展就會停止，但${late.map((p) => `「${p.name}」`).join("、")}也要至少這麼多次沒反應才換方法，這項做事方式來不及生效。`));
     return items;
   });
 }
