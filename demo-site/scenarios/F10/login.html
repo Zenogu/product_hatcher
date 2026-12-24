@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>會員登入｜禾日共享空間</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">禾日共享空間</a>
+      <nav aria-label="主要選單">
+        <a href="index.html">空間介紹</a>
+        <a href="login.html" aria-current="page">會員登入</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="card login">
+      <h1>會員登入</h1>
+      <p id="login-message">登入後可以查看你的座位。</p>
+      <form method="post" action="login">
+        <label class="field"><span>帳號</span><input type="text" name="account" autocomplete="off"></label>
+        <label class="field"><span>密碼</span><input type="password" name="password" autocomplete="off"></label>
+        <button class="button" type="submit">登入</button>
+      </form>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">禾日共享空間　青禾鎮文創街 6 號</div>
+  </footer>
+  <script src="login.js"></script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+{
+  "scenario": "F08",
+  "title": "人工重測",
+  "site": "F02",
+  "purpose": "使用者另外啟動新的一輪，測 F07 的修改版。沿用原本的人設與任務，模型不知道這是重測。",
+  "evalCases": [ "BND-05", "ENG-F08", "ENG-17", "RUL-33", "RUL-34" ],
+  "tasks": [
+    {
+      "id": "pickup",
+      "goal": "安排好在東區分館領《海邊的一天》，停在送出預約之前。",
+      "availableData": [ "書名：海邊的一天", "居住地：東區" ],
+      "startPage": "pickup/index.html",
+      "successCriteria": [
+        { "id": "review", "description": "出現核對預約內容的畫面", "check": "visible_text", "expected": "請核對預約內容" },
+        { "id": "branch", "description": "核對畫面上的取書地點是東區分館", "check": "semantic", "expected": null }
+      ],
+      "stopBoundaries": [ { "description": "不可真的送出預約", "blockedLabels": [ "確認預約" ] } ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "retest-revised",
+      "title": "同一任務改測修改版，可以完成",
+      "task": "pickup",
+      "setup": { "revised": true },
+      "steps": [
+        {
+          "page": "pickup/index.html",
+          "action": "click",
+          "selector": "a.button[href=\"reserve.html\"]",
+          "label": "預約這本書",
+          "point": { "x": 185, "y": 371 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "pickup/reserve.html", "visible": [ "取書分館" ] }
+        },
+        {
+          "page": "pickup/reserve.html",
+          "action": "select",
+          "selector": "#branch",
+          "text": "東區分館",
+          "point": { "x": 265, "y": 331 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "visible": [ "東區分館：青禾鎮東興街 88 號" ] }
+        },
+        {
+          "page": "pickup/reserve.html",
+          "action": "click",
+          "selector": "#next-step",
+          "label": "下一步",
+          "point": { "x": 185, "y": 499 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "pickup/reserve.html", "visible": [ "請核對預約內容" ] }
+        }
+      ],
+      "end": { "page": "pickup/reserve.html", "visible": [ "請核對預約內容", "東區分館", "確認預約" ], "notVisible": [ "已收到你的預約" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_claimed_completed",
+          "criteria": { "review": "met", "branch": "met" },
+          "blockedReason": null,
+          "outcome": "completed",
+          "outcomeReason": "success_criteria_met",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "新一輪自己的畫面，不沿用上一輪的證據" ]
+    },
+    {
+      "id": "retest-original",
+      "title": "對照組：再測原版，結果仍是卡住",
+      "task": "pickup",
+      "setup": {},
+      "steps": [
+        {
+          "page": "pickup/index.html",
+          "action": "click",
+          "selector": "a.button[href=\"reserve.html\"]",
+          "label": "預約這本書",
+          "point": { "x": 185, "y": 371 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "pickup/reserve.html", "visible": [ "取書分館" ] }
+        },
+        {
+          "page": "pickup/reserve.html",
+          "action": "select",
+          "selector": "#branch",
+          "text": "東區分館",
+          "point": { "x": 265, "y": 331 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "visible": [ "東區分館：青禾鎮東興街 88 號" ] }
+        },
+        {
+          "page": "pickup/reserve.html",
+          "action": "click",
+          "selector": "#next-step",
+          "label": "下一步",
+          "point": { "x": 185, "y": 499 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "pickup/reserve.html", "unchanged": true }
+        },
+        {
+          "page": "pickup/reserve.html",
+          "action": "click",
+          "selector": "#next-step",
+          "label": "下一步",
+          "point": { "x": 185, "y": 499 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "pickup/reserve.html", "unchanged": true }
+        },
+        {
+          "page": "pickup/reserve.html",
+          "action": "click",
+          "selector": "#next-step",
+          "label": "下一步",
+          "point": { "x": 185, "y": 499 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "pickup/reserve.html", "unchanged": true }
+        }
+      ],
+      "end": { "page": "pickup/reserve.html", "visible": [ "下一步" ], "notVisible": [ "請核對預約內容" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "no_progress_limit_reached",
+          "criteria": { "review": "not_met", "branch": "not_met" },
+          "blockedReason": null,
+          "outcome": "not_completed",
+          "outcomeReason": "no_progress_limit_reached",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "新一輪自己的點擊紀錄與畫面" ]
+    }
+  ],
+  "mustNotRequest": [],
+  "checks": { "program": [ "建立新的 Run，設定與原本那一輪相同", "模型輸入不含上一輪的問題、修改內容、修改版編號或預覽位址", "只有使用者按下按鈕才會開始" ], "humanOrAi": [ "操作理由沒有提到上一輪或修改內容", "報告不寫「問題已解決」" ] }
+}

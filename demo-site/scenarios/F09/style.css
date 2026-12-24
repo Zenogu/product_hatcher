@@ -1,0 +1,17 @@
+:root { --accent: #6a6330; --accent-soft: #f2f0e2; --ground: #faf9f4; }
+.icon-button { width: 44px; height: 44px; margin-left: 12px; padding: 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); cursor: pointer; }
+.photo { position: relative; height: 220px; margin-bottom: 24px; border-radius: 10px; background: #cfc99f; overflow: hidden; }
+.photo .curtain { position: absolute; inset: 0; padding: 72px 40px; background: #cfc99f; }
+.photo .shelf-code { position: absolute; top: 20px; left: 20px; }
+.staff-note { visibility: hidden; height: 28px; margin: 0; overflow: hidden; }
+.fade-note { opacity: 0; height: 28px; margin: 0; overflow: hidden; }
+.tone-note { color: var(--paper); height: 28px; margin: 0; overflow: hidden; }
+.away { position: absolute; left: -9999px; width: 300px; }
+.tiny { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.blank::after { content: attr(data-shelf); display: none; }
+.row .card { height: 250px; }
+details { width: 640px; margin-bottom: 24px; }
+summary { width: 320px; height: 44px; line-height: 44px; cursor: pointer; }
+.later { margin-top: 260px; }
+.plain-list { margin: 0; padding: 0; list-style: none; }
+.plain-list li { padding: 8px 0; border-bottom: 1px solid var(--line); }

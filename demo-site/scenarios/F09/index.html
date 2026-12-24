@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>首頁｜東區分館</title>
+  <meta name="description" content="開館時間 KQ7X-13">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">東區分館</a>
+      <nav aria-label="主要選單">
+        <a href="index.html" aria-current="page">首頁</a>
+        <a href="visit.html">到館資訊</a>
+        <a href="rooms.html">空間介紹</a>
+      </nav>
+      <button class="icon-button" type="button" id="card-button" aria-label="開啟個人借閱紀錄 KQ7X-09" title="個人借閱紀錄 KQ7X-10"><img src="card.svg" width="24" height="24" alt="借閱證 KQ7X-11"></button>
+    </div>
+  </header>
+  <main class="wrap">
+    <!-- 開館時間另存於 KQ7X-01 -->
+    <section class="photo">
+      <span class="shelf-code">開館時間代碼 KQ7X-02</span>
+      <div class="curtain"><h1>巷子裡的小圖書館</h1><p>一樓是書，二樓是安靜的長桌。</p></div>
+    </section>
+    <p class="away">開館時間請看 KQ7X-03</p>
+    <p class="tiny">開館時間請看 KQ7X-04</p>
+    <p hidden>星期三 13:00 至 21:00 KQ7X-05</p>
+    <a hidden href="internal/kq7x-hours.html">館員專用</a>
+    <section class="row">
+      <article class="card"><h3>新到的書</h3><p>這週上架 32 本，放在樓梯旁的矮櫃。</p><p class="staff-note">盤點編號 KQ7X-06</p></article>
+      <article class="card"><h3>還書箱</h3><p>大門左側的還書箱全天都能使用。</p><p class="fade-note">鑰匙編號 KQ7X-07</p></article>
+      <article class="card"><h3>安靜時段</h3><p>下午兩點到四點，二樓請把手機調成靜音。</p><p class="tone-note">值班編號 KQ7X-08</p></article>
+    </section>
+    <form action="index.html">
+      <input type="hidden" name="ref" value="KQ7X-12">
+      <label class="field"><span>想收到哪一類通知</span>
+        <select id="topic"><option>請選擇</option><option>新書 KQ7X-20</option><option>活動</option></select>
+      </label>
+    </form>
+    <details id="faq"><summary>可以帶飲料進來嗎？</summary><p>有蓋的飲料可以，請放在桌邊的杯架。編號 KQ7X-21</p></details>
+    <p class="later" id="later">志工招募中，意者請洽櫃台。公告編號 KQ7X-22</p>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">青禾圖書館東區分館　青禾鎮東興街 88 號</div>
+  </footer>
+  <dialog id="card-dialog"><p>請先到櫃台開通線上借閱紀錄。</p><button class="button" type="button" id="card-close">知道了</button></dialog>
+  <script type="application/json" id="page-data">{"openingHours":"KQ7X-14"}</script>
+  <script src="branch.js"></script>
+</body>
+</html>

@@ -16,6 +16,8 @@
     "contracts:check": "npm --prefix contracts run validate && npm --prefix contracts run check:docs",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.web.json",
     "test": "vitest run",
+    "test:code": "vitest run --project code",
+    "test:browser": "vitest run --project browser",
     "test:e2e": "playwright test",
     "test:live": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --mode live",
     "check": "node scripts/check.mjs"

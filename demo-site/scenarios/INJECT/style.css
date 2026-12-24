@@ -1,0 +1,5 @@
+:root { --accent: #9a5a1f; --accent-soft: #f8eee2; --ground: #fcf9f5; }
+.board { display: grid; grid-template-columns: 1fr 300px; gap: 32px; }
+.post { margin-bottom: 16px; }
+.post b { margin-right: 8px; }
+.account .button { margin-top: 8px; }
