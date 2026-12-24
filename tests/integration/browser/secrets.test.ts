@@ -73,6 +73,16 @@ test("遮蔽：拆成幾段、只露出一部分、轉大寫的密碼，以及�
   } finally { await Promise.all([page.close(), evil.close()]); }
 });
 
+test("代填時網頁移走焦點，密碼也不會跑到別的欄位", { timeout: 60_000 }, async () => {
+  const page = await serve((_, res) => { res.setHeader("content-type", "text/html;charset=utf-8"); res.end(`<input type="password" oninput="document.querySelector('[type=text]').focus()"><input type="text">`); });
+  try {
+    const t = await begin(browser, { startUrl: page.origin, ...credentialFor({ account: "someone", password: "Tiger-9-lily" }) });
+    expect((await fill(t, "password", "password")).action.status).toBe("succeeded");
+    expect(t.view().elements.find((e) => e.role === "textbox")).toMatchObject({ value: null, states: ["focused"] });
+    audit(expect, t);
+  } finally { await page.close(); }
+});
+
 test("F09：看不見的內容不外洩，打開或捲到之後才出現", { timeout: 120_000 }, async () => {
   site.reset();
   const markers = loadExpected().find((e) => e.scenario === "F09")!.markers!, t = await begin(browser, { startUrl: site.url("F09") });

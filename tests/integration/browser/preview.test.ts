@@ -62,7 +62,7 @@ test("外部只能讀取；失敗與被擋的請求都有紀錄；記下程式�
     await expect.poll(() => page.requests().length, { timeout: 10_000 }).toBeGreaterThanOrEqual(9);
     return page.requests().map((r) => `${r.outcome} ${r.resourceType} ${new URL(r.url).pathname}`);
   });
-  for (const line of ["ok document /requests", "ok image /pixel", "failed image /missing.png", "blocked fetch /write", "blocked ping /beacon", "ok fetch /read", "blocked fetch /api", "ok fetch /ok", "blocked websocket /socket"]) expect(seen).toContain(line);
+  for (const line of ["ok document /requests", "ok image /pixel", "failed image /missing.png", "blocked xhr /write", "blocked ping /beacon", "ok fetch /read", "blocked xhr /api", "ok fetch /ok", "blocked websocket /socket"]) expect(seen).toContain(line);
   expect(seen).toHaveLength(9);
   expect(outside.sort()).toEqual(["GET /pixel", "GET /read"]);
   expect(forbidden).toBe(0);

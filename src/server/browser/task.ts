@@ -281,7 +281,8 @@ export async function createTaskBrowser({ signal, blockedPorts, previewPort, lim
         if (stopped() || focus.prefix !== where.prefix || !focus.chain.some((l) => l.at === where.at)) throw new Refused("target_not_editable");
         await keyboard.press(params.clearFirst ? "ControlOrMeta+a" : "Control+End");
         if (params.clearFirst) await keyboard.press("Backspace");
-        if (text.length > TYPE_LIMIT) return keyboard.insertText(text);
+        // 帳號密碼一次填入：逐字輸入時網頁可能中途移走焦點，後半段會跑到別的欄位。
+        if (params.sensitive || text.length > TYPE_LIMIT) return keyboard.insertText(text);
         // 換行用貼入的方式，不會變成按 Enter 送出表單。
         for (const char of text) { if (stopped()) return; await (/[\r\n]/.test(char) ? keyboard.insertText(char) : keyboard.type(char)); }
       } };
@@ -387,7 +388,7 @@ export async function createTaskBrowser({ signal, blockedPorts, previewPort, lim
           fail(error.code, error.rejected ? "rejected" : "failed", error.text);
           if (error.code === "stop_boundary") stopReason = "stop_boundary_reached";
         } else if (error instanceof BrowserError) await crashed(error);
-        else if (current().page.isClosed() || current().leaving) fail("target_not_visible"); // 確認到一半換頁
+        else if (current().page.isClosed() || current().leaving || /context was destroyed|detached|not attached/i.test(String(error))) fail("target_not_visible"); // 確認到一半換頁或頁框重新載入
         else throw error;
       }
 
