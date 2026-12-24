@@ -87,9 +87,9 @@ function reply(response: ServerResponse, stop_reason: string, block: object): vo
 const free = (port: number) => new Promise<number | null>((go) => {
   const probe = createServer().once("error", () => go(null)).listen({ host: "127.0.0.1", port, exclusive: true }, () => { const { port: got } = probe.address() as AddressInfo; probe.close(() => go(got)); });
 });
-/** 4311、4312 是契約固定的埠。別的測試正在用就等它用完，不去停止對方；一直沒有空出來就據實失敗。 */
+/** 4311、4312 是契約固定的埠；呼叫者要先用 browserTurn("preview-ports") 排隊。這裡只等上一個程序放開，被別的程式占用就據實失敗，不去停止對方。 */
 async function previewPortsFree(): Promise<void> {
-  for (const end = Date.now() + 90_000; ;) {
+  for (const end = Date.now() + 30_000; ;) {
     if (await free(4311) && await free(4312)) return;
     if (Date.now() > end) throw new Error("4311 或 4312 埠一直被其他程式占用，無法驗收預覽");
     await wait(500);

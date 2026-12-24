@@ -13,6 +13,13 @@ import * as cases from "../unit/report/fixtures.ts";
 import { hashes, startProduct, writeTree, type Product, type Script } from "../integration/revision/product.ts";
 import { checkLayout, watch } from "./helpers.ts";
 
+// 這個檔案的每個測試都會真的開啟 4311、4312；整台電腦同時只能有一個測試使用，等候時間算在 15 分鐘的時限內。
+const { browserTurn }: { browserTurn: (kind: string) => Promise<() => void | Promise<void>> } = await import(new URL("../../scripts/browser-turn.mjs", import.meta.url).href);
+const LIMIT = 900_000;
+let release: (() => void | Promise<void>) | null = null;
+test.beforeEach(async () => { test.setTimeout(LIMIT); release = await browserTurn("preview-ports"); });
+test.afterEach(async () => { await release?.(); release = null; });
+
 const SITE: Record<string, string> = {
   "index.html": '<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>圖書館</title><link rel="stylesheet" href="style.css"></head><body><h1>圖書館</h1><a href="events/1.html">活動</a></body></html>\n',
   "events/1.html": '<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>活動</title><link rel="stylesheet" href="../style.css"></head><body><h1>活動</h1><button id="book">預約</button><p id="done"></p><script src="../app.js"></script></body></html>\n',
@@ -38,7 +45,7 @@ function fakeClaude(prompts: string[]) {
 }
 
 test("報告 → 計畫 → 確認 → 對照 → 匯出：原始檔不變，修改版真的可以操作", async ({ page, context }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(LIMIT);
   const dir = mkdtempSync(join(process.env.UXT_E2E_DIR!, "change-")), site = join(dir, "library-site"), prompts: string[] = [], claude = fakeClaude(prompts), data = cases.example("run_full"), RUN = data.run.runId;
   for (const [path, text] of Object.entries(SITE)) { mkdirSync(dirname(join(site, path)), { recursive: true }); writeFileSync(join(site, path), text); }
   const before = hashes(site), probe = createServer(), port = await listen(probe);
@@ -112,7 +119,6 @@ test("報告 → 計畫 → 確認 → 對照 → 匯出：原始檔不變，修
 });
 
 // ---- 整體驗收（AC-11、AC-12）：以 main.ts 啟動產品，可以強制關閉再重開 ----
-// 和上面放在同一個檔案，因為預覽固定使用 4311、4312，同一個檔案的測試才會依序執行。
 const LIBRARY: Record<string, string> = {
   "index.html": '<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>圖書館</title><link rel="stylesheet" href="style.css"></head><body><h1>圖書館</h1><p>星期六 09:00 開門</p><a href="events/1.html">活動</a></body></html>\n',
   "events/1.html": SITE["events/1.html"]!, "app.js": SITE["app.js"]!, "style.css": SITE["style.css"]!, "hours.html": '<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>時間</title></head><body><p>九點</p></body></html>\n', "data/books.json": "[]\n",
@@ -145,7 +151,7 @@ async function staysPut(page: Page, product: Product) {
 }
 
 test("完整流程：計畫 → 確認 → 只改副本 → 對照 → 手動重測 → 新報告標明測的是修改版", async ({ page }) => {
-  test.setTimeout(600_000);
+  test.setTimeout(LIMIT);
   const { product, site, at, run, project } = await world("accept", { plans: [[BOOK, COLOR]], edits: [[FIX_BOOK, FIX_COLOR]] }), { claude } = product, original = hashes(site), seen = watch(page);
   try {
     await page.goto(`${at}/report/${run}`);
@@ -208,7 +214,7 @@ test("完整流程：計畫 → 確認 → 只改副本 → 對照 → 手動重
 });
 
 test("過期計畫、途中關閉與找不到原文都說明清楚並可重試；再次修改以前一版為底，前一版仍可查看", async ({ page }) => {
-  test.setTimeout(600_000);
+  test.setTimeout(LIMIT);
   const { product, site, at, run } = await world("retry", { plans: [[BOOK], [BOOK], [COLOR]], edits: ["hold", [{ ...FIX_BOOK, oldText: "'沒有這段'" }], [FIX_BOOK], [FIX_COLOR]] }), { claude } = product, main = page.getByRole("main");
   try {
     await page.goto(`${at}/change/${run}`);
