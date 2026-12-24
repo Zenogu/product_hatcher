@@ -33,7 +33,7 @@ export const defaultLimits = (): Limits => Object.fromEntries(Object.entries(lim
 
 type Step = { promptId: string; effort: "medium" | "high"; maxTokens: number };
 const modelSteps: Step[] = JSON.parse(readFileSync(new URL("../../../contracts/model-tools/model-steps.v1.json", import.meta.url), "utf8")).steps;
-const { version: toolsVersion } = JSON.parse(readFileSync(new URL("../../../contracts/model-tools/tools.v1.json", import.meta.url), "utf8")) as { version: Snapshot["model"]["toolsVersion"] };
+const { toolsVersion } = JSON.parse(readFileSync(new URL("../../../contracts/model-tools/tools.v1.json", import.meta.url), "utf8")) as Pick<Snapshot["model"], "toolsVersion">;
 
 function modelSettings({ modelId, prompts }: SetupOptions["model"]): Snapshot["model"] {
   const step = (promptId: keyof Snapshot["model"]["steps"]) => {
