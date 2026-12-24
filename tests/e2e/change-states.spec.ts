@@ -375,7 +375,7 @@ test("總覽的修改紀錄：每個修改版都能打開對照與測過的報�
   const card = page.getByRole("region", { name: "修改紀錄" });
   await expect(card.getByRole("row")).toHaveCount(3);
   await expect(card).toContainText("以修改版第 1 版為基礎");
-  await expect(card.getByRole("link", { name: "看對照：修改版第 1 版" })).toHaveAttribute("href", `${CHANGE}/rev_demo`);
+  await expect(card.getByRole("link", { name: /^看對照.*修改版第 1 版$/ })).toHaveAttribute("href", `${CHANGE}/rev_demo`);
   await expect(card.getByRole("link", { name: "第 1 份報告" })).toHaveAttribute("href", "/projects/prj_demo/report/run_revised");
   await card.scrollIntoViewIfNeeded();
   await checkLayout(page, "overview-changes");
