@@ -8,6 +8,7 @@ import { classifyAccess, classifyFailure, isTimeout, type AccessResult } from ".
 import { BrowserError, StepTimeout } from "./errors.ts";
 import { startGate } from "./gate.ts";
 import type { Noise } from "./noise.ts";
+import { patientTimer, watchStalls } from "./patience.ts";
 import { snapshot, VIEWPORT, type Snapshot, type View } from "./snapshot.ts";
 
 export type SessionOptions = {
@@ -40,6 +41,8 @@ export type BrowserSession = {
 };
 
 const LAUNCH_TIMEOUT = 60_000, STEP_TIMEOUT = 20_000, CLOSE_TIMEOUT = 5_000, CRASH_NOTICE = 5_000;
+/** 開啟網頁逾時，而且本程式在期間停住超過 STALLED，才重新開啟；最多開 OPEN_TRIES 次。扣掉停住的時間後，網站已經得到完整的等待時間，就是網站的問題。 */
+const STALLED = 1_000, OPEN_TRIES = 3;
 /** 原始錯誤可能含網址，只有設定 NODE_DEBUG=uxt-browser 時才印出。 */
 const debug = debuglog("uxt-browser");
 const REDIRECTS = [301, 302, 303, 307, 308];
@@ -150,11 +153,11 @@ export async function createEngine(options: EngineOptions = {}) {
   const abort = () => { fail(new BrowserError("interrupted")); void close(); };
   browser.on("disconnected", () => { if (!closing) fail(new BrowserError("browser_crashed")); });
 
-  /** 每一步都有時間上限，並在當掉或取消時立刻結束。 */
+  /** 每一步都有時間上限（不含本程式自己停住的時間），並在當掉或取消時立刻結束。 */
   async function step<T>(name: string, work: Promise<T>, ms = STEP_TIMEOUT): Promise<T> {
-    let timer: NodeJS.Timeout | undefined;
-    const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new BrowserError("browser_tool_failed", new StepTimeout(name))), ms); });
-    try { return await Promise.race([work, fatal, late]); } finally { clearTimeout(timer); }
+    let cancel = () => {};
+    const late = new Promise<never>((_, reject) => { cancel = patientTimer(ms, () => reject(new BrowserError("browser_tool_failed", new StepTimeout(name)))); });
+    try { return await Promise.race([work, fatal, late]); } finally { cancel(); }
   }
 
   /** 當掉時，頁面的錯誤常比通知先到（忙碌時實測晚 4.6 秒）；只在已經失敗時稍等，才不會誤報成一般操作失敗。 */
@@ -337,10 +340,25 @@ export async function createEngine(options: EngineOptions = {}) {
       const start = current();
       start.main = null;
       timedOut = false;
-      try {
+      const visitOnce = async (): Promise<void> => {
         const visit = start.page.goto(target.href, { waitUntil: "domcontentloaded", timeout: navigationTimeoutMs });
         visit.catch(() => {});
         await step("goto", Promise.race([visit, dialogOpened()]), navigationTimeoutMs + STEP_TIMEOUT);
+      };
+      try {
+        // 瀏覽器的連線經過本程式轉送，所以本程式停住時，正常的網站也會逾時。只有這種情況才重新開啟；只是讀取網頁，不會重複送出操作。
+        for (let tries = 1, waited = 0; ; tries++) {
+          const stalls = watchStalls(), began = performance.now();
+          let error: unknown = null;
+          try { await visitOnce(); } catch (caught) { error = caught; }
+          const stalled = stalls();
+          waited += performance.now() - began - stalled;
+          if (error === null) break;
+          if (!isTimeout(error) || stalled < STALLED || waited >= navigationTimeoutMs) throw error;
+          debug("stalled %d ms while opening, try %d: %s", Math.round(stalled), tries, error);
+          if (tries === OPEN_TRIES) throw new BrowserError("browser_tool_failed", error); // 分不清是誰的問題，就不說是網站的問題
+          start.main = null;
+        }
       } catch (error) {
         if (error instanceof BrowserError) throw await failure(error);
         if (/crash|has been closed/i.test(String(error))) throw await failure(error);
