@@ -19,9 +19,11 @@ import { Empty, Working } from "../components/states.tsx";
 import { Tag } from "../components/tag.tsx";
 import { activeRun } from "../flow.ts";
 import { formatTime } from "../format.ts";
+import { navigate } from "../navigation.ts";
 import { pathTo } from "../routes.ts";
 import { LoginConditionDialog } from "./conditions.tsx";
 import { GenerationNextButton } from "./personas.tsx";
+import { createRun, findActiveRun } from "./run-api.ts";
 import { EditTask } from "./task-edit.tsx";
 import { blankForm, formOf, moveTask, removeTask, RULES, type TaskForm } from "./task-form.ts";
 
@@ -69,13 +71,14 @@ type SpecPageProps = { state: ProjectState; facts: LoadedFacts; view: TaskSpecVi
 
 function TaskSpecPage({ state, facts, view, problem, onGenerate, onReload }: SpecPageProps) {
   const { projectId } = state, { taskSpecification: spec, contentSha256 } = view, { tasks, version, status, reviewItems } = spec;
-  const [open, setOpen] = useState<Open>(null), [conflict, setConflict] = useState<"確認" | "修改" | null>(null), [blocked, setBlocked] = useState<string | null>(null), [message, setMessage] = useState("");
+  const [open, setOpen] = useState<Open>(null), [conflict, setConflict] = useState<"確認" | "修改" | "開始測試" | null>(null), [blocked, setBlocked] = useState<string | null>(null), [message, setMessage] = useState("");
   const accounts = useApi("credentials", listCredentials), settings = useApi("settings", getSettings).data, { busy, error, run, clear } = useAction();
   const moved = useRef<{ taskId: string; step: -1 | 1 } | null>(null);
   const linked = facts.project.accessConditions.flatMap((c) => c.credentialRef ?? []), usable = (accounts.data?.items ?? []).filter((a) => linked.includes(a.credentialRef));
   const personasConfirmed = facts.personas?.personaSet.status === "confirmed", confirmed = status === "confirmed", review = status === "needs_review";
   const editable = status === "draft" && !conflict, full = tasks.length >= RULES.tasks.max;
-  const active = activeRun(facts.runs), missing = tasks.filter((t) => reviewItems.some((x) => x.kind === "missing_credential" && x.taskId === t.taskId));
+  const own = activeRun(facts.runs), other = useApi(confirmed && !own ? "active-run" : "none", (signal) => (confirmed && !own ? findActiveRun(signal) : Promise.resolve(null)));
+  const active = own ? { projectId, runId: own.runId, projectName: null } : other.data, missing = tasks.filter((t) => reviewItems.some((x) => x.kind === "missing_credential" && x.taskId === t.taskId));
   const numberOf = (task: Task) => tasks.indexOf(task) + 1, close = () => setOpen(null);
 
   const save = (next: Tasks, resolvedReviewItemIds: string[] = []) => saveTasks(projectId, contentSha256, { baseVersion: version, tasks: next, resolvedReviewItemIds });
@@ -87,6 +90,23 @@ function TaskSpecPage({ state, facts, view, problem, onGenerate, onReload }: Spe
     try { saved(await action()); setMessage(done); } catch (caught) {
       if (caught instanceof ApiFailure && ["version_conflict", "task_spec_needs_review"].includes(caught.code)) { close(); return setConflict(what); }
       throw caught;
+    }
+  });
+
+  const recheck = () => { loadLatest(); other.reload(); };
+  const start = () => run(async () => {
+    setMessage("");
+    try {
+      const { run: { runId } } = await createRun({ projectId, target: { kind: "project_url" }, personaSetVersion: spec.personaSetVersion, taskSpecVersion: version, limits: null, baseRunId: null });
+      navigate(pathTo({ page: "run", projectId, runId }));
+    } catch (caught) {
+      if (!(caught instanceof ApiFailure)) throw caught;
+      if (["version_conflict", "task_spec_needs_review", "task_spec_not_confirmed", "persona_set_not_confirmed"].includes(caught.code)) return setConflict("開始測試");
+      // 剛好有另一輪先開始：找到是哪一輪就帶使用者過去，找不到才顯示原因。
+      const running = caught.code === "run_already_active" ? await findActiveRun().catch(() => null) : null;
+      if (!running) throw caught;
+      other.setData(running);
+      state.reload();
     }
   });
 
@@ -111,8 +131,8 @@ function TaskSpecPage({ state, facts, view, problem, onGenerate, onReload }: Spe
       ? <DecisionCard title="任務要怎麼處理？" actions={<>{regenerate}<Button primary busy={busy} onClick={() => void act("修改", () => save(tasks), "已建立新草稿，請檢視後確認。")}>沿用這些任務</Button></>}><p>兩種做法都會產生新草稿，需要你再確認一次。重新產生會使用 Claude。</p></DecisionCard>
       : <DecisionCard title="先確認人設" actions={<LinkButton primary to={pathTo({ page: "personas", projectId })}>前往受測人設</LinkButton>}><p>專案或人設改過了。人設確認後，才能沿用或重新產生任務。</p></DecisionCard>
     : confirmed ? active
-      ? <DecisionCard title="先處理執行中的測試" actions={<LinkButton primary to={pathTo({ page: "run", projectId, runId: active.runId })}>查看執行中的測試</LinkButton>} />
-      : <StartCard count={tasks.length} onEdit={() => setOpen({ kind: "reedit" })} />
+      ? <DecisionCard title="先處理執行中的測試" actions={<><Button onClick={recheck}>重新檢查</Button><LinkButton primary to={pathTo({ page: "run", projectId: active.projectId, runId: active.runId })}>查看執行中的測試</LinkButton></>} />
+      : <StartCard count={tasks.length} busy={busy} noKey={settings?.apiKeyConfigured === false} onStart={() => void start()} onEdit={() => setOpen({ kind: "reedit" })} />
     : missing.length > 0 ? (
       <DecisionCard label="等你填寫" title="先補上測試帳號" actions={<><Button onClick={() => setOpen({ kind: "edit", task: missing[0]! })}>編輯任務 {numberOf(missing[0]!)}</Button><Button primary blocked>確認說明書</Button></>}>
         <ul>
@@ -144,7 +164,7 @@ function TaskSpecPage({ state, facts, view, problem, onGenerate, onReload }: Spe
       </Notice>}
       {blocked && <Notice tone="warn" title="這樣排會影響其他任務，沒有移動" live="alert"><p>{blocked}</p></Notice>}
       {review && <Notice tone="warn" title={personaVersion !== spec.personaSetVersion ? `人設已改成第 ${personaVersion} 版` : "專案資料改過了"}><p>這份任務是依第 {spec.personaSetVersion} 版人設寫的，現在不能用來測試。請檢查任務是否仍然適合。</p></Notice>}
-      {confirmed && active && <Notice tone="warn" title="另一輪測試還在執行" live="alert"><p>一次只能跑一輪。等它結束或先停止，再開始這一輪。</p></Notice>}
+      {confirmed && active && <Notice tone="warn" title="另一輪測試還在執行" live="alert"><p>{active.projectName && `正在測試的專案：${active.projectName}。`}一次只能跑一輪。等它結束或先停止，再開始這一輪。</p></Notice>}
       {confirmed && settings?.apiKeyConfigured === false && <NoKeyNotice>開始測試需要金鑰。已確認的內容不受影響。</NoKeyNotice>}
       <p className="message" role="status">{message}</p>
       {confirmed && !active && (
@@ -198,13 +218,13 @@ function TaskSpecPage({ state, facts, view, problem, onGenerate, onReload }: Spe
   );
 }
 
-const StartCard = ({ count, onEdit }: { count: number; onEdit: () => void }) => (
-  <DecisionCard title="開始測試？" actions={<><Button onClick={onEdit}>修改任務</Button><Button primary blocked>開始測試</Button></>}>
+const StartCard = ({ count, busy, noKey, onStart, onEdit }: { count: number; busy: boolean; noKey: boolean; onStart: () => void; onEdit: () => void }) => (
+  <DecisionCard title="開始測試？" actions={<><Button busy={busy} onClick={onEdit}>修改任務</Button><Button primary busy={busy} blocked={noKey} onClick={onStart}>開始測試</Button></>}>
     <ul>
       <li>會送到 Claude API：專案簡介、人設、任務、測試畫面截圖與畫面上的文字。</li><li>{COST}</li>
       <li>共 {PEOPLE * count} 次，一次只跑一項，可隨時停止。</li>
     </ul>
-    <p><b>執行測試的功能尚未開放，所以現在還不能按「開始測試」。</b>已確認的人設與任務都會保留。</p>
+    {noKey && <p><b>先設定金鑰，才能開始測試。</b></p>}
   </DecisionCard>
 );
 

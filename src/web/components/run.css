@@ -1,0 +1,32 @@
+/* 執行畫面。尺寸取自 docs/ux/wireframes/style.css 的 .big、.segs、.live。 */
+.run-banner { display: flex; gap: 14px; align-items: center; margin-bottom: 16px; }
+.run-banner > div:nth-child(2) { flex: 1; min-width: 0; }
+.run-banner .spinner { border-radius: 50%; background: var(--accent-bg); }
+.run-banner .spinner.still svg { animation: none; }
+.run-big { font-size: 26px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.run-count { display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; justify-content: space-between; }
+.run-count span { font-size: 13px; }
+.segments { display: flex; gap: 4px; margin: 8px 0 0; }
+.segments i { flex: 1; height: 8px; border-radius: 4px; background: var(--soft2); border: 1px solid #cfcfcc; }
+.segments .done { background: var(--primary); border-color: var(--primary); }
+.segments .now { background: var(--accent); border-color: var(--accent-text); }
+.segments .cut { background: repeating-linear-gradient(135deg, #fff 0 4px, var(--field) 4px 6px); border-color: var(--field); }
+.run-now { display: flex; gap: 16px; align-items: center; margin-top: 18px; padding: 14px 18px; border: 1.5px solid var(--accent); border-radius: var(--r-in); background: var(--accent-bg); }
+.run-now > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.run-now p { font-size: 13px; }
+.run-matrix { table-layout: fixed; }
+.run-matrix tbody th { color: var(--ink); font-weight: 700; font-size: 14px; }
+.run-matrix th { overflow-wrap: anywhere; }
+.run-matrix td .tag + .tag { margin-top: 4px; }
+.run-order { white-space: nowrap; }
+.run-order + td, .run-order + td + td { overflow-wrap: anywhere; }
+.run-screen { margin: 0; display: grid; gap: 8px; }
+.run-screen .shot { padding: 12px; }
+.run-screen img { height: auto; }
+.card > .run-count + .footnote, .segments + .footnote { margin-top: 10px; }
+.run-matrix tr:last-child > th { border-bottom: 0; }
+.run-matrix thead tr:last-child > th { border-bottom: 1px solid var(--line); }
+.run-activity { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (min-width: 1600px) { .run-activity { grid-template-columns: 520px minmax(0, 1fr); } }
+.run-activity .history { table-layout: fixed; }
+.run-activity .history th:first-child { width: 56px; }

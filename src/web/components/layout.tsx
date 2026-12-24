@@ -19,7 +19,7 @@ export const PageLayout = ({ saved, children }: { saved?: Saved; children: React
 );
 
 /** 已經做好的專案頁面。完成一頁就加一個，選單才會變成連結。 */
-const BUILT: readonly ProjectPage[] = ["overview", "site", "personas", "tasks", "report", "change"];
+const BUILT: readonly ProjectPage[] = ["overview", "site", "personas", "tasks", "run", "report", "change"];
 
 type ProjectLayoutProps = {
   page: ProjectPage;
