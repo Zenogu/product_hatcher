@@ -15,9 +15,11 @@ export async function startPrepApp({ realBrowser = false } = {}) {
   });
   const exited = once(child, "exit");
   const [ready] = await Promise.race([once(child, "message"), exited.then(() => { throw new Error("測試用的後端沒有啟動"); })]) as [{ url: string; control: string }];
-  const send = async (change: Partial<Control>) => (await (await fetch(ready.control, { method: "POST", body: JSON.stringify(change) })).json()) as { opened: string[]; prompts: number };
+  const send = async (change: Partial<Control>) => (await (await fetch(ready.control, { method: "POST", body: JSON.stringify(change) })).json()) as { opened: string[]; prompts: number; attempts: number; analyses: number; problems: string[] };
   return {
     url: ready.url,
+    /** 後端存檔的資料夾。 */
+    data: join(dir, "data"),
     set: send,
     seen: () => send({}),
     async close() { child.disconnect(); await exited; rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); },
