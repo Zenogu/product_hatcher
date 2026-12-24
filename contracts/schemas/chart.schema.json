@@ -19,10 +19,11 @@
       "type": "array",
       "items": {
         "type": "object", "additionalProperties": false,
-        "required": ["screenGroupId", "pageKey", "openLayers", "viewport", "scroll", "representativeEvidenceId", "clickActionIds", "clickCount", "personaIds", "taskIds"],
+        "required": ["screenGroupId", "pageKey", "pageTitle", "openLayers", "viewport", "scroll", "representativeEvidenceId", "clickActionIds", "clickCount", "personaIds", "taskIds"],
         "properties": {
           "screenGroupId": { "$ref": "common.schema.json#/$defs/screenGroupId" },
           "pageKey": { "$ref": "common.schema.json#/$defs/httpUrl" },
+          "pageTitle": { "$ref": "evidence.schema.json#/properties/pageTitle" },
           "openLayers": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/shortText" } },
           "viewport": { "$ref": "common.schema.json#/$defs/viewport" },
           "scroll": { "$ref": "common.schema.json#/$defs/scroll" },

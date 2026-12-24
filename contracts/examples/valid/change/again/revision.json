@@ -1,0 +1,161 @@
+{
+  "schemaVersion": "1.2.0",
+  "revisionId": "rev_again",
+  "projectId": "prj_demo",
+  "runId": "run_full",
+  "revisionNumber": 2,
+  "planId": "pln_again",
+  "planVersion": 1,
+  "sourceId": "src_demo",
+  "baseRevisionId": "rev_demo",
+  "status": "ready",
+  "error": null,
+  "workingCopyPath": "revisions/rev_again/copy",
+  "previewEntry": "index.html",
+  "originalManifestSha256Before": "22c451494c92338e508930c85e5433bd08e46ad52315bec5cf71bd6712f00466",
+  "originalManifestSha256After": "22c451494c92338e508930c85e5433bd08e46ad52315bec5cf71bd6712f00466",
+  "baseManifestSha256Before": "437488e01691f24e2f5781109c69561f4fc96570fd1aa492185ebc3cf51bc450",
+  "baseManifestSha256After": "437488e01691f24e2f5781109c69561f4fc96570fd1aa492185ebc3cf51bc450",
+  "copyManifestSha256": "8ebc053b729da9443bf274b3648e2a954fb0017338cef8e1d202825efa17c147",
+  "files": [
+    {
+      "path": "style.css",
+      "change": "modified",
+      "beforeSha256": "b4d5deb2f19a59cc8683e443244245fad7c2e9a22e20b02dc2068698c69a9528",
+      "afterSha256": "64c75b47b4cdced67f88453d585ff892bd60f28b84d2751fb85dbd75d3f70a1a",
+      "afterByteLength": 49,
+      "planItemIds": [
+        "pit_11"
+      ],
+      "unifiedDiff": "--- a/style.css\n+++ b/style.css\n@@ -1 +1,2 @@\n body { margin: 0 }\n+#book:active { opacity: 0.6 }\n"
+    }
+  ],
+  "checks": [
+    {
+      "name": "syntax",
+      "status": "passed",
+      "message": "通過（示意）。"
+    },
+    {
+      "name": "resources",
+      "status": "passed",
+      "message": "通過（示意）。"
+    },
+    {
+      "name": "launch",
+      "status": "passed",
+      "message": "通過（示意）。"
+    },
+    {
+      "name": "original_unchanged",
+      "status": "passed",
+      "message": "通過（示意）。"
+    },
+    {
+      "name": "within_scope",
+      "status": "passed",
+      "message": "通過（示意）。"
+    }
+  ],
+  "pageComparisons": [
+    {
+      "comparisonId": "cmp_again-1",
+      "pagePath": "index.html",
+      "role": "entry",
+      "planItemIds": [
+        "pit_11"
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      },
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "visualChange": "same",
+      "before": {
+        "status": "captured",
+        "resourcePath": "captures/cmp_again-1-before.png",
+        "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
+        "byteLength": 4514,
+        "capturedAt": "2026-12-24T04:06:40Z"
+      },
+      "after": {
+        "status": "captured",
+        "resourcePath": "captures/cmp_again-1-after.png",
+        "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
+        "byteLength": 4514,
+        "capturedAt": "2026-12-24T04:06:41Z"
+      },
+      "previewLimits": []
+    },
+    {
+      "comparisonId": "cmp_again-2",
+      "pagePath": "events/1.html",
+      "role": "affected",
+      "planItemIds": [
+        "pit_11"
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      },
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "visualChange": "changed",
+      "before": {
+        "status": "captured",
+        "resourcePath": "captures/cmp_again-2-before.png",
+        "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
+        "byteLength": 4316,
+        "capturedAt": "2026-12-24T04:06:44Z"
+      },
+      "after": {
+        "status": "captured",
+        "resourcePath": "captures/cmp_again-2-after.png",
+        "sha256": "b6029a99f08bcfa1fabd25129559f68616352df44ef8b1088a3bef3f067f9416",
+        "byteLength": 4343,
+        "capturedAt": "2026-12-24T04:06:45Z"
+      },
+      "previewLimits": []
+    },
+    {
+      "comparisonId": "cmp_again-3",
+      "pagePath": "events/1/confirm.html",
+      "role": "affected",
+      "planItemIds": [
+        "pit_11"
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      },
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "visualChange": "not_comparable",
+      "before": {
+        "status": "captured",
+        "resourcePath": "captures/cmp_again-3-before.png",
+        "sha256": "c51af4a590255314c578f9c0e9414f901931190b89e29ba0627549e415f02896",
+        "byteLength": 4317,
+        "capturedAt": "2026-12-24T04:06:48Z"
+      },
+      "after": {
+        "status": "failed",
+        "reason": "capture_timeout"
+      },
+      "previewLimits": []
+    }
+  ],
+  "omittedPages": [],
+  "createdAt": "2026-12-24T04:06:10Z",
+  "finishedAt": "2026-12-24T04:07:00Z"
+}

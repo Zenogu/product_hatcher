@@ -7,10 +7,15 @@
 - 前綴 `/api/v1`，JSON、UTF-8；時間為 UTC。`{名稱}` 為路徑參數。
 - 請求與回應都用同一份 schema 驗證；不認得的欄位直接拒絕。
 - 每個請求檢查 `Host` 必須是 `127.0.0.1:4310` 或 `localhost:4310`。會改變資料的請求另須有相同來源的 `Origin` 與標頭 `X-UXT-Request: 1`；不開放 CORS。不符即 `request_not_allowed`。
-- 錯誤一律為 `{ "error": { code, message, retryable, requestId, details } }`。前端依 `code` 判斷，直接顯示 `message`；對應表見 [error-codes](../../contracts/catalog/error-codes.v1.json)。
+- 錯誤一律為 `{ "error": { code, message, retryable, requestId, details } }`。多個入口頁時另有 `entryCandidates`。前端依 `code` 判斷，直接顯示 `message`；文案一律用「人設」等白話，`npm run validate` 會擋下內部用詞；對應表見 [error-codes](../../contracts/catalog/error-codes.v1.json)。
 - 生成 Persona、任務、修改計畫是同步請求，可能要數分鐘，前端顯示等待狀態、不設短逾時。結果先存檔才回應，重新整理後用 GET 取回。同一專案重複送出時，沿用進行中的那一次。
 - 分析與產生修改副本回 202，之後用 GET 查詢狀態。`getReport` 的 `analysis.status` 就是分析狀態。
 - 無法存取的網站：`access-check` 回 200，結果寫在 `accessCheck.status`，因為檢查本身是成功的。
+
+- 圖片有三個端點：`getEvidenceImage`、`getAccessScreenshot`（專案最近一次網址檢查）、`getRevisionCapture`（修改前後）。沒有圖片回 `not_found`，前端顯示原因，不放替代圖。
+- `listRuns` 每列附上各種結果的數量、完整或部分、測試對象與是否為重測，算法是 `derive.mjs` 的 `runSummary`。`issueCount` 為 null 代表還沒分析，不可顯示成 0。
+- `createRun` 的 `target` 只能是專案網址，或某個修改版的 `revisionId`；見[靜態修改](static-change.md#測試修改版)。
+- 第一版沒有刪除專案、測試紀錄、計畫或修改版的端點。
 
 ## 編輯與確認
 

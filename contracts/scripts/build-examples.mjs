@@ -8,7 +8,7 @@ import { reasons } from "./rules.mjs";
 const OUT = new URL("../examples/valid/", import.meta.url);
 rmSync(OUT, { recursive: true, force: true });
 const save = (name, value) => { const u = new URL(name, OUT); mkdirSync(new URL(".", u), { recursive: true }); writeFileSync(u, Buffer.isBuffer(value) ? value : JSON.stringify(value, null, 2) + "\n"); };
-const V = "1.1.0", ORIGIN = "http://127.0.0.1:4173";
+const V = "1.2.0", TOOLS = "1.1.0", ORIGIN = "http://127.0.0.1:4173";
 const time = (sec) => new Date(Date.UTC(2026, 11, 24, 2, 0, 0) + sec * 1000).toISOString().replace(".000Z", "Z");
 const viewport = { width: 1280, height: 800, deviceScaleFactor: 1 }, image = { width: 1280, height: 800 };
 
@@ -23,7 +23,7 @@ function png(boxes, shade) {
 
 // ---- 設定 ----
 const project = {
-  schemaVersion: V, projectId: "prj_demo", version: 1, url: `${ORIGIN}/`, summary: "示意：社區圖書館網站。主要使用者是想查開放時間、預約活動與查詢借閱紀錄的居民。",
+  schemaVersion: V, projectId: "prj_demo", name: "社區圖書館", version: 1, url: `${ORIGIN}/`, summary: "示意：社區圖書館網站。主要使用者是想查開放時間、預約活動與查詢借閱紀錄的居民。",
   accessConditions: [], accessCheck: { status: "reachable", checkedAt: time(5), finalUrl: `${ORIGIN}/`, screenshotPath: "projects/prj_demo/access.png", message: "網站可以開啟。" },
   createdAt: time(0), updatedAt: time(5),
 };
@@ -57,9 +57,9 @@ const spec = { ...specDraft, status: "confirmed", confirmation: { confirmedAt: t
 const limits = { modelTurnsPerAction: 2, extraModelTurns: 10, maxConsecutiveIdleTurns: 5, idleReminderAfterTurns: 3, maxInvalidModelOutputs: 3, maxPreparationActions: 15, modelRequestTimeoutMs: 120000, maxModelRetries: 2, actionTimeoutMs: 10000, navigationTimeoutMs: 30000, settleTimeoutMs: 5000, noiseSampleIntervalMs: 500, attemptTimeoutMs: 1200000, maxConsecutiveExecutionErrors: 3 };
 const step = (id, effort, maxTokens) => ({ [id]: { promptVersion: `${id}-2.0.0`, promptSha256: d.sha256(`fixture ${id}`), effort, maxTokens } });
 const snapshot = {
-  project: { ...project, accessCheck: null }, personaSet, taskSpecification: spec, limits,
+  target: { kind: "project_url" }, project: { ...project, accessCheck: null }, personaSet, taskSpecification: spec, limits,
   browser: { engine: "chromium", browserVersion: "fixture", playwrightVersion: "1.66.1", headless: true, viewport, locale: "zh-TW", timezone: "Asia/Taipei", colorScheme: "light" },
-  model: { provider: "anthropic", modelId: "claude-opus-5-6", verification: "candidate", steps: { ...step("action-decision", "medium", 8000), ...step("outcome-judgment", "high", 16000), ...step("issue-analysis", "high", 16000) }, toolsVersion: V },
+  model: { provider: "anthropic", modelId: "claude-opus-5-6", verification: "candidate", steps: { ...step("action-decision", "medium", 8000), ...step("outcome-judgment", "high", 16000), ...step("issue-analysis", "high", 16000) }, toolsVersion: TOOLS },
 };
 
 // ---- 示意畫面：同網址不同狀態（F06）、捲動、按鈕無反應（F02） ----
@@ -75,18 +75,22 @@ const SCREEN = {
   login: { path: "/login", layers: [], y: 0, els: [], shade: 220 },
 };
 const TEXT = { home: "社區圖書館\n開放時間 我的借閱", homeMenu: "社區圖書館\n開放時間 我的借閱\n親子活動", homeScrolled: "最新消息\n頁尾", hours: "開放時間\n星期六 09:00", event: "親子活動\n預約", confirm: "確認預約\n親子活動\n確認送出", login: "請先登入" };
+const TITLE = { home: "社區圖書館", homeMenu: "社區圖書館", homeScrolled: "社區圖書館", hours: "開放時間", event: "親子活動", confirm: "確認預約", login: null };
 const REGION = { e1: "navigation", e2: "navigation", e3: "navigation", e6: "navigation", e4: "main", e5: "main" };
 const files = new Map();
 
-function buildRun({ runId, startSec, stopAfter = null }) {
+// revised：測修改版時的 { target, scripts, comparison }；其餘設定完全沿用。
+function buildRun({ runId, startSec, stopAfter = null, revised = null }) {
+  const runSnapshot = revised ? { ...snapshot, target: revised.target } : snapshot;
+  const address = (path) => (revised ? d.PREVIEW_ORIGIN + (path === "/" ? "/index.html" : path) : ORIGIN + path);
   let clock = startSec, nAct = 0, nEv = 0;
   const attempts = [], actions = [], evidence = [], tag = runId.slice(4);
   const tick = (s = 2) => time((clock += s));
   const createdAt = tick(), startedAt = tick();
   let stopRequestedAt = null;
   function shoot(ctx, name) {
-    const s = SCREEN[name], id = `evd_${tag}-${String(++nEv).padStart(3, "0")}`, data = png(s.els.map((e) => e.box), s.shade), url = ORIGIN + s.path;
-    const e = { schemaVersion: V, evidenceId: id, ...ctx, phase: "task", kind: "screenshot", capturedAt: tick(1), resourcePath: `evidence/${id}.png`, mediaType: "image/png", sha256: d.sha256(data), byteLength: data.length, image, viewport, scroll: { x: 0, y: s.y }, url,
+    const s = SCREEN[name], id = `evd_${tag}-${String(++nEv).padStart(3, "0")}`, data = png(s.els.map((e) => e.box), s.shade), url = address(s.path);
+    const e = { schemaVersion: V, evidenceId: id, ...ctx, phase: "task", kind: "screenshot", capturedAt: tick(1), pageTitle: TITLE[name], resourcePath: `evidence/${id}.png`, mediaType: "image/png", sha256: d.sha256(data), byteLength: data.length, image, viewport, scroll: { x: 0, y: s.y }, url,
       state: { pageKey: url, openLayers: s.layers, layoutSha256: d.hashJson({ elements: s.els.map(({ role, label, box }) => ({ role, label, box })), visibleText: TEXT[name] }) }, stateKeySha256: "", progressSha256: d.hashJson(name), screenGroupId: "", visibleText: TEXT[name], visibleTextTruncated: false,
       canScroll: { up: s.y > 0, down: s.path === "/" && s.y === 0, left: false, right: false }, noiseRegionCount: 0, maskedRegionCount: 0 };
     e.stateKeySha256 = d.stateKeyHash(e); e.screenGroupId = d.screenGroupId(e.stateKeySha256);
@@ -116,7 +120,7 @@ function buildRun({ runId, startSec, stopAfter = null }) {
     const judge = script.verdict && { blockedReason: null, blockedRationale: null, blockedEvidenceIds: [], criteria: t.successCriteria.map((c) => ({ criterionId: c.criterionId, verdict: script.verdict, judgedBy: c.check === "semantic" ? "model" : "executor", rationale: script.why, quote: script.verdict === "met" ? before.visibleText.split("\n")[0] : null, evidenceIds: [before.evidenceId] })) };
     const interrupted = script.outcome === "interrupted", blocked = script.outcome === "blocked_precondition";
     if (interrupted) stopRequestedAt = tick(1);
-    const state = { stopReason: interrupted ? null : script.stop, judgmentStatus: judge ? "judged" : "not_judged", judgment: judge || null, deadEndCount: d.deadEndCount(own, shots) };
+    const state = { stopReason: interrupted ? null : script.stop, judgmentStatus: judge ? "judged" : "not_judged", judgment: judge || null, deadEndCount: d.deadEndCount(own, shots), previewLimits: script.limits ?? [] };
     const result = d.deriveOutcome({ ...state, scheduleStatus: interrupted ? "interrupted" : "finished" }, reasons);
     if (!interrupted && result.outcome !== script.outcome) throw new Error(`${attemptId} 的示意結果與規則不同`);
     const claim = { persona_claimed_completed: "completed", persona_gave_up: "gave_up", persona_reported_blocked: "blocked" }[state.stopReason];
@@ -126,7 +130,7 @@ function buildRun({ runId, startSec, stopAfter = null }) {
       startConditionCheck: { status: blocked ? "not_met" : "met", message: blocked ? script.why : "起始頁已開啟。", unverified: t.startConditions.requiredData, evidenceIds: [first.evidenceId] },
       actionCount: seq, preparationActionCount: 0, modelTurnCount: seq + (claim ? 1 : 0), modelRetryCount: 0, startedAt: began, endedAt: tick() });
   }
-  const notRun = (p, t, order) => attempts.push({ schemaVersion: V, attemptId: `att_${tag}-${String(order).padStart(2, "0")}`, runId, personaId: p.personaId, taskId: t.taskId, order, scheduleStatus: "not_run", scheduleReason: "user_stopped", stopReason: null, outcome: null, outcomeReason: null, outcomeMessage: null, reviewReasons: [], startConditionCheck: { status: "not_checked", message: null, unverified: [], evidenceIds: [] }, personaReport: null, judgmentStatus: "not_judged", judgment: null, deadEndCount: 0, actionCount: 0, preparationActionCount: 0, modelTurnCount: 0, modelRetryCount: 0, startedAt: null, endedAt: null });
+  const notRun = (p, t, order) => attempts.push({ schemaVersion: V, attemptId: `att_${tag}-${String(order).padStart(2, "0")}`, runId, personaId: p.personaId, taskId: t.taskId, order, scheduleStatus: "not_run", scheduleReason: "user_stopped", stopReason: null, outcome: null, outcomeReason: null, outcomeMessage: null, reviewReasons: [], previewLimits: [], startConditionCheck: { status: "not_checked", message: null, unverified: [], evidenceIds: [] }, personaReport: null, judgmentStatus: "not_judged", judgment: null, deadEndCount: 0, actionCount: 0, preparationActionCount: 0, modelTurnCount: 0, modelRetryCount: 0, startedAt: null, endedAt: null });
 
   const ok = { outcome: "completed", stop: "persona_claimed_completed", verdict: "met", why: "畫面可見成功條件所述內容。" };
   const toEvent = [["click", EL.menu, "homeMenu"], ["click", EL.events, "event"]];
@@ -148,26 +152,30 @@ function buildRun({ runId, startSec, stopAfter = null }) {
     { ...ok, steps: [...toEvent, ["click", EL.book, "confirm"]] },
   ];
   const T3 = { outcome: "blocked_precondition", stop: "login_required", why: "查借閱紀錄需要登入，但沒有提供測試帳號。", steps: [] };
+  const T2r = personas.map((_, i) => (i === 4 ? { ...stuck, why: "連續三次按預約，畫面都沒有改變；頁面當時連不到外部服務。", limits: ["external_request"] } : { ...ok, steps: [...toEvent, ["click", EL.book, "confirm"]] }));
+  const T3r = { ...T3, limits: ["test_data_unavailable"] };
   let order = 0;
   for (const [pi, p] of personas.entries()) for (const [ti, t] of tasks.entries()) {
     order++;
     if (stopAfter && order > stopAfter) notRun(p, t, order);
     else if (stopAfter === order) play(p, t, order, { outcome: "interrupted", why: "使用者停止測試時此任務尚未結束。", steps: toEvent.slice(0, 1) });
-    else play(p, t, order, [T1[pi], T2[pi], T3][ti]);
+    else play(p, t, order, [T1[pi], (revised ? T2r : T2)[pi], revised ? T3r : T3][ti]);
   }
   const endedAt = tick();
-  const run = { schemaVersion: V, runId, projectId: project.projectId, status: stopAfter ? "stopped" : "completed", stopReason: stopAfter ? "user_stopped" : null, error: null, analysisStatus: stopAfter ? "not_started" : "completed", snapshot, snapshotSha256: d.hashJson(snapshot), comparison: null, createdAt, startedAt, stopRequestedAt, endedAt };
+  const run = { schemaVersion: V, runId, projectId: project.projectId, status: stopAfter ? "stopped" : "completed", stopReason: stopAfter ? "user_stopped" : null, error: null, analysisStatus: stopAfter ? "not_started" : "completed", snapshot: runSnapshot, snapshotSha256: d.hashJson(runSnapshot), comparison: revised?.comparison ?? null, createdAt, startedAt, stopRequestedAt, endedAt };
   const act = (order, i) => actions.filter((a) => a.attemptId === attempts[order - 1].attemptId)[i];
   const A = (order) => attempts[order - 1].attemptId;
   const analysis = stopAfter
     ? { schemaVersion: V, runId, status: "not_started", message: "本輪由使用者停止，尚未進行分析。", promptVersion: null, modelId: null, generatedAt: null, issues: [], observations: [] }
+    : revised ? { schemaVersion: V, runId, status: "completed", message: null, promptVersion: "issue-analysis-2.0.0", modelId: "claude-opus-5-6", generatedAt: endedAt, issues: [],
+        observations: [{ observationId: "obs_01", title: "預約按鈕在一次測試中沒有反應", description: "一位人設連按三次「預約」，畫面沒有改變；當時頁面連不到外部服務。", whyUnverified: "可能是預覽環境缺少外部服務，不一定是介面問題。", howToVerify: "把修改版放到能連線的測試站，再測一次。", relatedAttemptIds: [A(14)], evidenceIds: [act(14, 4).afterEvidenceId] }] }
     : { schemaVersion: V, runId, status: "completed", message: null, promptVersion: "issue-analysis-2.0.0", modelId: "claude-opus-5-6", generatedAt: endedAt,
         issues: [
-          { issueId: "iss_01", severity: "blocker", title: "預約按鈕按下後沒有反應", observedFact: "在活動頁連續按「預約」三次，畫面沒有任何改變。", impact: "本輪 6 位模擬 Persona 中有 2 位因此無法到達確認頁。", possibleCause: "推測按鈕沒有綁定動作，未經驗證。", affectedAttemptIds: [A(2), A(11)], relatedActionIds: [2, 3, 4].flatMap((i) => [act(2, i).actionId, act(11, i).actionId]),
+          { issueId: "iss_01", severity: "blocker", title: "預約按鈕按下後沒有反應", observedFact: "在活動頁連續按「預約」三次，畫面沒有任何改變。", impact: "本輪 6 位模擬人設中有 2 位因此無法到達確認頁。", possibleCause: "推測按鈕沒有綁定動作，未經驗證。", affectedAttemptIds: [A(2), A(11)], relatedActionIds: [2, 3, 4].flatMap((i) => [act(2, i).actionId, act(11, i).actionId]),
             reproductionSteps: [0, 1, 2].map((i) => ({ text: ["開啟選單", "進入親子活動", "按「預約」，畫面沒有改變"][i], actionId: act(2, i).actionId })), evidenceIds: [act(2, 4).beforeEvidenceId, act(2, 4).afterEvidenceId, act(11, 4).afterEvidenceId], recommendation: "按下後立即顯示處理中或錯誤訊息，並修正沒有反應的情況。" },
           { issueId: "iss_02", severity: "minor", title: "需要多按一次預約", observedFact: "第一次按「預約」沒有反應，第二次才前往確認頁。", impact: "可完成，但多一次操作。", possibleCause: null, affectedAttemptIds: [A(5)], relatedActionIds: [act(5, 2).actionId], reproductionSteps: [{ text: "按「預約」，畫面沒有改變", actionId: act(5, 2).actionId }], evidenceIds: [act(5, 2).afterEvidenceId], recommendation: "確認按鈕第一次按下就會生效。" },
         ],
-        observations: [{ observationId: "obs_01", title: "開放時間入口可能不夠明顯", description: "一位 Persona 查看頁面與選單後沒有找到入口就放棄。", whyUnverified: "只有一次紀錄，且沒有證據顯示入口本身有問題。", howToVerify: "在真人測試中觀察參與者能否自行找到開放時間。", relatedAttemptIds: [A(13)], evidenceIds: [act(13, 0).afterEvidenceId] }] };
+        observations: [{ observationId: "obs_01", title: "開放時間入口可能不夠明顯", description: "一位人設查看頁面與選單後沒有找到入口就放棄。", whyUnverified: "只有一次紀錄，且沒有證據顯示入口本身有問題。", howToVerify: "在真人測試中觀察參與者能否自行找到開放時間。", relatedAttemptIds: [A(13)], evidenceIds: [act(13, 0).afterEvidenceId] }] };
   const bundle = { format: "ux-agent-run", schemaVersion: V, exportedAt: tick(60), completeness: stopAfter ? "partial" : "full", disclaimer: "本報告為 AI 模擬測試結果，不代表真人的注意力、行為分布或完成任務所需時間。", run, attempts, actions, evidence, analysis,
     chart: d.chartData({ attempts, actions, evidence }, { personaIds: personas.map((p) => p.personaId), taskIds: tasks.map((t) => t.taskId) }), resources: evidence.map((e) => ({ path: e.resourcePath, sha256: e.sha256, byteLength: e.byteLength })) };
   return bundle;
@@ -176,14 +184,45 @@ const full = buildRun({ runId: "run_full", startSec: 300 }), stopped = buildRun(
 
 // ---- 靜態修改 ----
 const before = "document.querySelector('#book').addEventListener('clik', goConfirm);\n", after = before.replace("clik", "click");
-const manifest = [["app.js", before], ["index.html", "<!doctype html><title>demo</title><script src=\"app.js\"></script>\n"], ["style.css", "body { margin: 0 }\n"]].map(([path, text]) => ({ path, sha256: d.sha256(text), byteLength: Buffer.byteLength(text) }));
+const LINKS = "<link rel=\"stylesheet\" href=\"/style.css\"><script src=\"/app.js\"></script>\n", cssBefore = "body { margin: 0 }\n", cssAfter = cssBefore + "#book:active { opacity: 0.6 }\n";
+const manifest = [["app.js", before], ["events/1.html", `<!doctype html><title>親子活動</title>${LINKS}`], ["events/1/confirm.html", "<!doctype html><title>確認預約</title><link rel=\"stylesheet\" href=\"/style.css\">\n"], ["hours.html", "<!doctype html><title>開放時間</title>\n"], ["index.html", `<!doctype html><title>社區圖書館</title>${LINKS}`], ["login.html", "<!doctype html>\n"], ["style.css", cssBefore]].map(([path, text]) => ({ path, sha256: d.sha256(text), byteLength: Buffer.byteLength(text) }));
 const source = { schemaVersion: V, sourceId: "src_demo", runId: full.run.runId, displayName: "library-site", entryHtml: "index.html", correspondence: { relation: "same_version", note: "與受測網站為同一版。" }, support: { status: "supported", reasons: [] }, manifest, manifestSha256: d.hashJson(manifest), registeredAt: time(7200) };
-const plan = { schemaVersion: V, planId: "pln_demo", runId: full.run.runId, analysisSha256: d.analysisHash(full.analysis), sourceId: source.sourceId, sourceManifestSha256: source.manifestSha256, version: 1, status: "confirmed", confirmation: null,
-  items: [{ planItemId: "pit_01", included: true, issueIds: ["iss_01", "iss_02"], purpose: "讓預約按鈕第一次按下就生效。", files: ["app.js"], approach: "把事件名稱的拼字改正。", causeStatus: "confirmed_in_source", expectedEffect: "按下後前往確認頁。", tradeoffs: "無明顯取捨。" }, { planItemId: "pit_02", included: false, issueIds: ["iss_01"], purpose: "加上處理中樣式。", files: ["style.css"], approach: "新增按下後的樣式。", causeStatus: "not_confirmed", expectedEffect: "按下後看得到回饋。", tradeoffs: "多一個狀態要維護。" }], notPlanned: [], promptVersion: "static-change-plan-2.0.0", createdAt: time(7260) };
+const plan = { schemaVersion: V, planId: "pln_demo", runId: full.run.runId, analysisSha256: d.analysisHash(full.analysis), sourceId: source.sourceId, baseRevisionId: null, baseManifestSha256: source.manifestSha256, adjustment: null, version: 1, status: "confirmed", confirmation: null,
+  items: [{ planItemId: "pit_01", included: true, issueIds: ["iss_01", "iss_02"], purpose: "讓預約按鈕第一次按下就生效。", files: ["app.js"], approach: "把事件名稱的拼字改正。", causeStatus: "confirmed_in_source", expectedEffect: "按下後前往確認頁。", tradeoffs: "無明顯取捨。" }, { planItemId: "pit_02", included: false, issueIds: ["iss_01"], purpose: "加上處理中樣式。", files: ["style.css"], approach: "新增按下後的樣式。", causeStatus: "not_confirmed", expectedEffect: "按下後看得到回饋。", tradeoffs: "多一個狀態要維護。" }], notPlanned: [], promptVersion: "static-change-plan-2.1.0", createdAt: time(7260) };
 plan.confirmation = { confirmedAt: time(7300), contentSha256: d.planContentHash(plan) };
-const revision = { schemaVersion: V, revisionId: "rev_demo", planId: plan.planId, planVersion: 1, sourceId: source.sourceId, status: "ready", error: null, workingCopyPath: "revisions/rev_demo/copy", previewEntry: "index.html", originalManifestSha256Before: source.manifestSha256, originalManifestSha256After: source.manifestSha256,
-  files: [{ path: "app.js", change: "modified", beforeSha256: d.sha256(before), afterSha256: d.sha256(after), planItemIds: ["pit_01"], unifiedDiff: `--- a/app.js\n+++ b/app.js\n@@ -1 +1 @@\n-${before}+${after}` }],
-  checks: ["syntax", "resources", "launch", "original_unchanged", "within_scope"].map((name) => ({ name, status: "passed", message: "通過（示意）。" })), createdAt: time(7320), finishedAt: time(7380) };
+// 前後截圖：兩邊都是同一視窗、同一捲動位置。shot 傳 null 代表沒有拍到。
+function comparison(revisionId, n, pagePath, planItemIds, shots, sec, reason = "capture_timeout") {
+  const comparisonId = `cmp_${revisionId.slice(4)}-${n}`;
+  const [b, a] = shots.map((data, i) => {
+    if (!data) return { status: "failed", reason };
+    const resourcePath = `captures/${comparisonId}-${["before", "after"][i]}.png`;
+    files.set(`change/${revisionId}/${resourcePath}`, data);
+    return { status: "captured", resourcePath, sha256: d.sha256(data), byteLength: data.length, capturedAt: time(sec + i) };
+  });
+  return { comparisonId, pagePath, role: n === 1 ? "entry" : "affected", planItemIds, viewport, scroll: { x: 0, y: 0 }, visualChange: b.sha256 && a.sha256 ? (b.sha256 === a.sha256 ? "same" : "changed") : "not_comparable", before: b, after: a, previewLimits: [] };
+}
+const shotOf = (name, extra = [], shade = SCREEN[name].shade) => png([...SCREEN[name].els.map((e) => e.box), ...extra], shade);
+const checks = ["syntax", "resources", "launch", "original_unchanged", "within_scope"].map((name) => ({ name, status: "passed", message: "通過（示意）。" }));
+const revision = { schemaVersion: V, revisionId: "rev_demo", projectId: project.projectId, runId: plan.runId, revisionNumber: 1, planId: plan.planId, planVersion: 1, sourceId: source.sourceId, baseRevisionId: null, status: "ready", error: null, workingCopyPath: "revisions/rev_demo/copy", previewEntry: "index.html", originalManifestSha256Before: source.manifestSha256, originalManifestSha256After: source.manifestSha256, baseManifestSha256Before: source.manifestSha256, baseManifestSha256After: source.manifestSha256, copyManifestSha256: null,
+  files: [{ path: "app.js", change: "modified", beforeSha256: d.sha256(before), afterSha256: d.sha256(after), afterByteLength: Buffer.byteLength(after), planItemIds: ["pit_01"], unifiedDiff: `--- a/app.js\n+++ b/app.js\n@@ -1 +1 @@\n-${before}+${after}` }],
+  // 改的是按下後的行為，兩頁截圖都相同：介面要提示「要操作才看得到」。
+  checks, pageComparisons: [comparison("rev_demo", 1, "index.html", ["pit_01"], [shotOf("home"), shotOf("home")], 7360), comparison("rev_demo", 2, "events/1.html", ["pit_01"], [shotOf("event"), shotOf("event")], 7364)], omittedPages: [], createdAt: time(7320), finishedAt: time(7380) };
+const copy1 = d.applyFiles(manifest, revision.files);
+revision.copyManifestSha256 = d.hashJson(copy1);
+
+// ---- 再次修改：以修改版第 1 版為基礎，產生新計畫與新副本 ----
+const plan2 = { ...plan, planId: "pln_again", baseRevisionId: revision.revisionId, baseManifestSha256: revision.copyManifestSha256, adjustment: "希望按下「預約」的當下看得出有反應。", confirmation: null,
+  items: [{ planItemId: "pit_11", included: true, issueIds: ["iss_01"], purpose: "按下預約時立即有回饋。", files: ["style.css"], approach: "按下時改變按鈕透明度。", causeStatus: "confirmed_in_source", expectedEffect: "按下的當下按鈕會變淡。", tradeoffs: "無明顯取捨。" }],
+  notPlanned: [{ issueId: "iss_02", reason: "修改版第 1 版已經處理。" }], createdAt: time(7500) };
+plan2.confirmation = { confirmedAt: time(7560), contentSha256: d.planContentHash(plan2) };
+const cssEdit = { path: "style.css", change: "modified", beforeSha256: d.sha256(cssBefore), afterSha256: d.sha256(cssAfter), afterByteLength: Buffer.byteLength(cssAfter), planItemIds: ["pit_11"], unifiedDiff: "--- a/style.css\n+++ b/style.css\n@@ -1 +1,2 @@\n body { margin: 0 }\n+#book:active { opacity: 0.6 }\n" };
+const revision2 = { ...revision, revisionId: "rev_again", revisionNumber: 2, planId: plan2.planId, baseRevisionId: revision.revisionId, workingCopyPath: "revisions/rev_again/copy", baseManifestSha256Before: revision.copyManifestSha256, baseManifestSha256After: revision.copyManifestSha256, copyManifestSha256: d.hashJson(d.applyFiles(copy1, [cssEdit])), files: [cssEdit],
+  pageComparisons: [comparison("rev_again", 1, "index.html", ["pit_11"], [shotOf("home"), shotOf("home")], 7600), comparison("rev_again", 2, "events/1.html", ["pit_11"], [shotOf("event"), shotOf("event", [{ x: 560, y: 560, width: 160, height: 8 }])], 7604), comparison("rev_again", 3, "events/1/confirm.html", ["pit_11"], [shotOf("confirm"), null], 7608)], createdAt: time(7570), finishedAt: time(7620) };
+
+// ---- 直接測修改版第 1 版：沿用原設定，只換測試對象 ----
+const target = { kind: "revision", revisionId: revision.revisionId, revisionNumber: 1, copyManifestSha256: revision.copyManifestSha256, entryHtml: revision.previewEntry, previewOrigin: d.PREVIEW_ORIGIN };
+const revised = buildRun({ runId: "run_revised", startSec: 10800, revised: { target, comparison: { baseRunId: full.run.runId, changedSettings: ["test_target"] } } });
+const historyItem = (p, revisions) => ({ planId: p.planId, planVersion: p.version, planStatus: p.status, runId: p.runId, sourceId: p.sourceId, baseRevisionId: p.baseRevisionId, createdAt: p.createdAt, revisions: revisions.map((r) => ({ revisionId: r.revisionId, revisionNumber: r.revisionNumber, status: r.status, createdAt: r.createdAt, finishedAt: r.finishedAt, testRunIds: r === revision ? [revised.run.runId] : [] })) });
 
 // ---- 事件、API、模型 ----
 const ev = (i, type, data) => ({ schemaVersion: V, eventSeq: i, runId: stopped.run.runId, occurredAt: time(3600 + i), type, data });
@@ -208,19 +247,31 @@ save("persona-set.draft.json", personaDraft);
 save("persona-set.confirmed.json", personaSet);
 save("task-specification.confirmed.json", spec);
 save("task-specification.needs-review.json", { ...spec, status: "needs_review" });
-for (const b of [full, stopped]) save(`${b.run.runId}/run.json`, b);
+save("task-specification.draft-no-credential.json", { ...specDraft, tasks: tasks.map((t, i) => (i === 2 ? { ...t, startConditions: { ...t.startConditions, login: "logged_in" } } : t)), reviewItems: [{ reviewItemId: "rvi_02", kind: "missing_credential", source: "program", taskId: "tsk_03", message: "這個任務要先登入，但還沒有選測試帳號。" }] });
+for (const b of [full, stopped, revised]) save(`${b.run.runId}/run.json`, b);
 for (const [path, data] of files) save(path, data);
 save("change/source.json", source); save("change/change-plan.json", plan); save("change/revision.json", revision);
+save("change/again/change-plan.json", plan2); save("change/again/revision.json", revision2);
 save("events/stopped-run.json", events);
-save("api/create-project.request.json", { url: project.url, summary: project.summary });
+save("api/rename-project.request.json", { name: "圖書館改版" });
+save("api/regenerate.request.json", { baseVersion: 1 });
+save("api/create-revision-run.request.json", { projectId: project.projectId, target: { kind: "revision", revisionId: revision.revisionId }, personaSetVersion: 1, taskSpecVersion: 1, limits: null, baseRunId: full.run.runId });
+save("api/revision-test.response.json", d.revisionTestCheck(revision, full.run, new Set(copy1.map((f) => f.path))));
+save("api/run-list.response.json", { items: [revised, stopped, full].map(d.runSummary) });
+save("api/change-history.response.json", { items: [historyItem(plan2, [revision2]), historyItem(plan, [revision])] });
+save("api/create-plan.request.json", { base: { kind: "source", sourceId: source.sourceId }, adjustment: null });
+save("api/create-plan-again.request.json", { base: { kind: "revision", revisionId: revision.revisionId }, adjustment: plan2.adjustment });
+save("api/preview.response.json", { beforeUrl: "http://127.0.0.1:4311/index.html", afterUrl: `${d.PREVIEW_ORIGIN}/index.html` });
+save("api/entry-required.error.json", { error: { code: "entry_html_required", message: "找到多個可能的首頁，請選一個入口頁面。", retryable: false, requestId: "req-2", details: [], entryCandidates: ["index.html", "mobile/index.html"] } });
+save("api/create-project.request.json", { name: project.name, url: project.url, summary: project.summary });
 save("api/persona-set.response.json", { personaSet: personaDraft, contentSha256: d.personaSetContentHash(personaDraft), diversityCheck: { passed: true, problems: [] } });
 save("api/confirm.request.json", { version: 1, contentSha256: personaSet.confirmation.contentSha256 });
-save("api/create-run.request.json", { projectId: project.projectId, personaSetVersion: 1, taskSpecVersion: 1, limits: null, baseRunId: full.run.runId });
+save("api/create-run.request.json", { projectId: project.projectId, target: { kind: "project_url" }, personaSetVersion: 1, taskSpecVersion: 1, limits: null, baseRunId: full.run.runId });
 save("api/run-view.response.json", { run: stopped.run, attempts: stopped.attempts, progress: last, lastEventSeq: 8 });
-save("api/error.response.json", { error: { code: "task_spec_needs_review", message: "Persona 已修改，請重新檢視並確認測試任務。", retryable: false, requestId: "req-1", details: [] } });
+save("api/error.response.json", { error: { code: "task_spec_needs_review", message: "設定已修改，請重新檢視並確認測試任務。", retryable: false, requestId: "req-1", details: [] } });
 save("api/settings.response.json", { apiKeyConfigured: false, apiKeySource: null, modelId: "claude-opus-5-6", modelVerification: "candidate", browserReady: true });
 save("model/observation.json", observation);
 save("model/tool-result.json", { ok: false, actionStatus: "failed", errorCode: "target_obscured", message: "目標被其他內容擋住。", visibleChange: false, observation });
 save("model/success-judgment.json", { criteria: [{ criterionId: "crt_01-1", verdict: "met", rationale: "畫面列出星期六的開門時間。", quote: "星期六 09:00", evidenceIds: ["evd_full-002"] }], blockedReason: null, blockedRationale: null, blockedEvidenceIds: [] });
 save("model/persona-draft.json", { personas: personas.map(({ personaId, ...p }) => p), assumptions: [] });
-console.log(`已產生範例：${full.attempts.length + stopped.attempts.length} 個 attempt、${full.actions.length + stopped.actions.length} 個操作、${files.size} 張示意截圖`);
+console.log(`已產生範例：${[full, stopped, revised].reduce((n, b) => n + b.attempts.length, 0)} 個 attempt、${[full, stopped, revised].reduce((n, b) => n + b.actions.length, 0)} 個操作、${files.size} 張示意截圖`);

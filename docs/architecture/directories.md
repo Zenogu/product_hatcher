@@ -23,7 +23,7 @@ src/
 │  ├─ runner/              排程、任務迴圈、限制、判定、停止、事件
 │  ├─ analysis/            分析與證據檢查
 │  ├─ export/              RunExport、ZIP、機密掃描
-│  └─ revision/            來源、計畫、副本、檢查、預覽
+│  └─ revision/            來源、計畫、副本、檢查、前後截圖、預覽
 ├─ web/                    操作介面：app、api、pages、components
 └─ report/                 報告與圖表元件；線上與離線共用
 tests/

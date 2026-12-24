@@ -1,15 +1,17 @@
 {
-  "schemaVersion": "1.1.0",
+  "schemaVersion": "1.2.0",
   "planId": "pln_demo",
   "runId": "run_full",
-  "analysisSha256": "9285c9ec02e24997717117f531dd50ac9c6cbb9fda7a602c0b5ed781518f65ef",
+  "analysisSha256": "c38d44dcaba4f8e4e1853b73377caed6325329a398593e87a5d5cdab0ba5641c",
   "sourceId": "src_demo",
-  "sourceManifestSha256": "276c0ee78a6d06279c4fb667f2ccac4b5647d0fc578cf09c043c003d5261f7ee",
+  "baseRevisionId": null,
+  "baseManifestSha256": "22c451494c92338e508930c85e5433bd08e46ad52315bec5cf71bd6712f00466",
+  "adjustment": null,
   "version": 1,
   "status": "confirmed",
   "confirmation": {
     "confirmedAt": "2026-12-24T04:01:40Z",
-    "contentSha256": "fb8ac7d1c9cf57fbfba7a6cdd4223ec2393a425bff4484c37f4dacce33764173"
+    "contentSha256": "d6a6510449fe53b8ec33f49f66206af1bc400c47358b828ea84df1b7e77f59bd"
   },
   "items": [
     {
@@ -45,6 +47,6 @@
     }
   ],
   "notPlanned": [],
-  "promptVersion": "static-change-plan-2.0.0",
+  "promptVersion": "static-change-plan-2.1.0",
   "createdAt": "2026-12-24T04:01:00Z"
 }

@@ -1,11 +1,11 @@
 {
   "format": "ux-agent-run",
-  "schemaVersion": "1.1.0",
+  "schemaVersion": "1.2.0",
   "exportedAt": "2026-12-24T02:10:04Z",
   "completeness": "full",
   "disclaimer": "本報告為 AI 模擬測試結果，不代表真人的注意力、行為分布或完成任務所需時間。",
   "run": {
-    "schemaVersion": "1.1.0",
+    "schemaVersion": "1.2.0",
     "runId": "run_full",
     "projectId": "prj_demo",
     "status": "completed",
@@ -13,9 +13,13 @@
     "error": null,
     "analysisStatus": "completed",
     "snapshot": {
+      "target": {
+        "kind": "project_url"
+      },
       "project": {
-        "schemaVersion": "1.1.0",
+        "schemaVersion": "1.2.0",
         "projectId": "prj_demo",
+        "name": "社區圖書館",
         "version": 1,
         "url": "http://127.0.0.1:4173/",
         "summary": "示意：社區圖書館網站。主要使用者是想查開放時間、預約活動與查詢借閱紀錄的居民。",
@@ -25,7 +29,7 @@
         "updatedAt": "2026-12-24T02:00:05Z"
       },
       "personaSet": {
-        "schemaVersion": "1.1.0",
+        "schemaVersion": "1.2.0",
         "personaSetId": "pst_demo",
         "projectId": "prj_demo",
         "projectVersion": 1,
@@ -146,7 +150,7 @@
         "createdAt": "2026-12-24T02:01:00Z"
       },
       "taskSpecification": {
-        "schemaVersion": "1.1.0",
+        "schemaVersion": "1.2.0",
         "taskSpecId": "tsp_demo",
         "projectId": "prj_demo",
         "projectVersion": 1,
@@ -338,7 +342,7 @@
         "toolsVersion": "1.1.0"
       }
     },
-    "snapshotSha256": "581cc9a9ddc5d6a03a7a973520a7acb64d9c6c5434839846a8d8cafcf7b7a784",
+    "snapshotSha256": "d4733d9cc86fb4622058941ffe50dd189f3cc419fffb503b14888b83fa5e8968",
     "comparison": null,
     "createdAt": "2026-12-24T02:05:02Z",
     "startedAt": "2026-12-24T02:05:04Z",
@@ -347,7 +351,7 @@
   },
   "attempts": [
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "attemptId": "att_full-01",
       "runId": "run_full",
       "personaId": "per_01",
@@ -375,6 +379,7 @@
         ]
       },
       "deadEndCount": 0,
+      "previewLimits": [],
       "outcome": "completed",
       "outcomeReason": "success_criteria_met",
       "outcomeMessage": "畫面可見成功條件所述內容。",
@@ -399,7 +404,7 @@
       "endedAt": "2026-12-24T02:05:13Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "attemptId": "att_full-02",
       "runId": "run_full",
       "personaId": "per_01",
@@ -427,6 +432,7 @@
         ]
       },
       "deadEndCount": 1,
+      "previewLimits": [],
       "outcome": "not_completed",
       "outcomeReason": "no_progress_limit_reached",
       "outcomeMessage": "連續三次按預約，畫面都沒有改變。",
@@ -448,7 +454,7 @@
       "endedAt": "2026-12-24T02:05:38Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "attemptId": "att_full-03",
       "runId": "run_full",
       "personaId": "per_01",
@@ -460,6 +466,7 @@
       "judgmentStatus": "not_judged",
       "judgment": null,
       "deadEndCount": 0,
+      "previewLimits": [],
       "outcome": "blocked_precondition",
       "outcomeReason": "login_required",
       "outcomeMessage": "查借閱紀錄需要登入，但沒有提供測試帳號。",
@@ -483,7 +490,7 @@
       "endedAt": "2026-12-24T02:05:43Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "attemptId": "att_full-04",
       "runId": "run_full",
       "personaId": "per_02",
@@ -511,6 +518,7 @@
         ]
       },
       "deadEndCount": 1,
+      "previewLimits": [],
       "outcome": "completed",
       "outcomeReason": "success_criteria_met",
       "outcomeMessage": "畫面可見成功條件所述內容。",
@@ -535,7 +543,7 @@
       "endedAt": "2026-12-24T02:06:00Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "attemptId": "att_full-05",
       "runId": "run_full",
       "personaId": "per_02",
@@ -563,6 +571,7 @@
         ]
       },
       "deadEndCount": 1,
+      "previewLimits": [],
       "outcome": "completed",
       "outcomeReason": "success_criteria_met",
       "outcomeMessage": "畫面可見成功條件所述內容。",
@@ -587,7 +596,7 @@
       "endedAt": "2026-12-24T02:06:21Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "attemptId": "att_full-06",
       "runId": "run_full",
       "personaId": "per_02",
@@ -599,6 +608,7 @@
       "judgmentStatus": "not_judged",
       "judgment": null,
       "deadEndCount": 0,
+      "previewLimits": [],
       "outcome": "blocked_precondition",
       "outcomeReason": "login_required",
       "outcomeMessage": "查借閱紀錄需要登入，但沒有提供測試帳號。",
@@ -622,7 +632,7 @@
       "endedAt": "2026-12-24T02:06:26Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "attemptId": "att_full-07",
       "runId": "run_full",
       "personaId": "per_03",
@@ -650,6 +660,7 @@
         ]
       },
       "deadEndCount": 0,
+      "previewLimits": [],
       "outcome": "completed",
       "outcomeReason": "success_criteria_met",
       "outcomeMessage": "畫面可見成功條件所述內容。",
@@ -674,7 +685,7 @@
       "endedAt": "2026-12-24T02:06:35Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "attemptId": "att_full-08",
       "runId": "run_full",
       "personaId": "per_03",
@@ -702,6 +713,7 @@
         ]
       },
       "deadEndCount": 1,
+      "previewLimits": [],
       "outcome": "completed",
       "outcomeReason": "success_criteria_met",
       "outcomeMessage": "確認頁已出現，並在正式送出前停下。",
@@ -723,7 +735,7 @@
       "endedAt": "2026-12-24T02:06:56Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "attemptId": "att_full-09",
       "runId": "run_full",
       "personaId": "per_03",
@@ -735,6 +747,7 @@
       "judgmentStatus": "not_judged",
       "judgment": null,
       "deadEndCount": 0,
+      "previewLimits": [],
       "outcome": "blocked_precondition",
       "outcomeReason": "login_required",
       "outcomeMessage": "查借閱紀錄需要登入，但沒有提供測試帳號。",
@@ -758,7 +771,7 @@
       "endedAt": "2026-12-24T02:07:01Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "attemptId": "att_full-10",
       "runId": "run_full",
       "personaId": "per_04",
@@ -786,6 +799,7 @@
         ]
       },
       "deadEndCount": 0,
+      "previewLimits": [],
       "outcome": "completed",
       "outcomeReason": "success_criteria_met",
       "outcomeMessage": "開放時間已出現並存證，之後瀏覽器才關閉。",
@@ -807,7 +821,7 @@
       "endedAt": "2026-12-24T02:07:14Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "attemptId": "att_full-11",
       "runId": "run_full",
       "personaId": "per_04",
@@ -835,6 +849,7 @@
         ]
       },
       "deadEndCount": 1,
+      "previewLimits": [],
       "outcome": "not_completed",
       "outcomeReason": "no_progress_limit_reached",
       "outcomeMessage": "連續三次按預約，畫面都沒有改變。",
@@ -856,7 +871,7 @@
       "endedAt": "2026-12-24T02:07:39Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "attemptId": "att_full-12",
       "runId": "run_full",
       "personaId": "per_04",
@@ -868,6 +883,7 @@
       "judgmentStatus": "not_judged",
       "judgment": null,
       "deadEndCount": 0,
+      "previewLimits": [],
       "outcome": "blocked_precondition",
       "outcomeReason": "login_required",
       "outcomeMessage": "查借閱紀錄需要登入，但沒有提供測試帳號。",
@@ -891,7 +907,7 @@
       "endedAt": "2026-12-24T02:07:44Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "attemptId": "att_full-13",
       "runId": "run_full",
       "personaId": "per_05",
@@ -919,6 +935,7 @@
         ]
       },
       "deadEndCount": 2,
+      "previewLimits": [],
       "outcome": "not_completed",
       "outcomeReason": "persona_gave_up",
       "outcomeMessage": "兩次走不通後放棄。",
@@ -943,7 +960,7 @@
       "endedAt": "2026-12-24T02:08:05Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "attemptId": "att_full-14",
       "runId": "run_full",
       "personaId": "per_05",
@@ -971,6 +988,7 @@
         ]
       },
       "deadEndCount": 3,
+      "previewLimits": [],
       "outcome": "not_completed",
       "outcomeReason": "action_limit_reached",
       "outcomeMessage": "用完五次操作仍未到確認頁。",
@@ -992,7 +1010,7 @@
       "endedAt": "2026-12-24T02:08:30Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "attemptId": "att_full-15",
       "runId": "run_full",
       "personaId": "per_05",
@@ -1004,6 +1022,7 @@
       "judgmentStatus": "not_judged",
       "judgment": null,
       "deadEndCount": 0,
+      "previewLimits": [],
       "outcome": "blocked_precondition",
       "outcomeReason": "login_required",
       "outcomeMessage": "查借閱紀錄需要登入，但沒有提供測試帳號。",
@@ -1027,7 +1046,7 @@
       "endedAt": "2026-12-24T02:08:35Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "attemptId": "att_full-16",
       "runId": "run_full",
       "personaId": "per_06",
@@ -1039,6 +1058,7 @@
       "judgmentStatus": "not_judged",
       "judgment": null,
       "deadEndCount": 0,
+      "previewLimits": [],
       "outcome": "execution_error",
       "outcomeReason": "browser_crashed",
       "outcomeMessage": "瀏覽器意外關閉。",
@@ -1060,7 +1080,7 @@
       "endedAt": "2026-12-24T02:08:40Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "attemptId": "att_full-17",
       "runId": "run_full",
       "personaId": "per_06",
@@ -1088,6 +1108,7 @@
         ]
       },
       "deadEndCount": 0,
+      "previewLimits": [],
       "outcome": "completed",
       "outcomeReason": "success_criteria_met",
       "outcomeMessage": "畫面可見成功條件所述內容。",
@@ -1112,7 +1133,7 @@
       "endedAt": "2026-12-24T02:08:57Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "attemptId": "att_full-18",
       "runId": "run_full",
       "personaId": "per_06",
@@ -1124,6 +1145,7 @@
       "judgmentStatus": "not_judged",
       "judgment": null,
       "deadEndCount": 0,
+      "previewLimits": [],
       "outcome": "blocked_precondition",
       "outcomeReason": "login_required",
       "outcomeMessage": "查借閱紀錄需要登入，但沒有提供測試帳號。",
@@ -1149,7 +1171,7 @@
   ],
   "actions": [
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-001",
       "runId": "run_full",
       "personaId": "per_01",
@@ -1214,7 +1236,7 @@
       "endedAt": "2026-12-24T02:05:11Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-002",
       "runId": "run_full",
       "personaId": "per_01",
@@ -1279,7 +1301,7 @@
       "endedAt": "2026-12-24T02:05:20Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-003",
       "runId": "run_full",
       "personaId": "per_01",
@@ -1344,7 +1366,7 @@
       "endedAt": "2026-12-24T02:05:24Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-004",
       "runId": "run_full",
       "personaId": "per_01",
@@ -1409,7 +1431,7 @@
       "endedAt": "2026-12-24T02:05:28Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-005",
       "runId": "run_full",
       "personaId": "per_01",
@@ -1474,7 +1496,7 @@
       "endedAt": "2026-12-24T02:05:32Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-006",
       "runId": "run_full",
       "personaId": "per_01",
@@ -1539,7 +1561,7 @@
       "endedAt": "2026-12-24T02:05:36Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-007",
       "runId": "run_full",
       "personaId": "per_02",
@@ -1572,7 +1594,7 @@
       "endedAt": "2026-12-24T02:05:50Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-008",
       "runId": "run_full",
       "personaId": "per_02",
@@ -1604,7 +1626,7 @@
       "endedAt": "2026-12-24T02:05:54Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-009",
       "runId": "run_full",
       "personaId": "per_02",
@@ -1669,7 +1691,7 @@
       "endedAt": "2026-12-24T02:05:58Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-010",
       "runId": "run_full",
       "personaId": "per_02",
@@ -1734,7 +1756,7 @@
       "endedAt": "2026-12-24T02:06:07Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-011",
       "runId": "run_full",
       "personaId": "per_02",
@@ -1799,7 +1821,7 @@
       "endedAt": "2026-12-24T02:06:11Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-012",
       "runId": "run_full",
       "personaId": "per_02",
@@ -1864,7 +1886,7 @@
       "endedAt": "2026-12-24T02:06:15Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-013",
       "runId": "run_full",
       "personaId": "per_02",
@@ -1929,7 +1951,7 @@
       "endedAt": "2026-12-24T02:06:19Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-014",
       "runId": "run_full",
       "personaId": "per_03",
@@ -1994,7 +2016,7 @@
       "endedAt": "2026-12-24T02:06:33Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-015",
       "runId": "run_full",
       "personaId": "per_03",
@@ -2059,7 +2081,7 @@
       "endedAt": "2026-12-24T02:06:42Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-016",
       "runId": "run_full",
       "personaId": "per_03",
@@ -2124,7 +2146,7 @@
       "endedAt": "2026-12-24T02:06:46Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-017",
       "runId": "run_full",
       "personaId": "per_03",
@@ -2189,7 +2211,7 @@
       "endedAt": "2026-12-24T02:06:50Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-018",
       "runId": "run_full",
       "personaId": "per_03",
@@ -2237,7 +2259,7 @@
       "endedAt": "2026-12-24T02:06:54Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-019",
       "runId": "run_full",
       "personaId": "per_04",
@@ -2302,7 +2324,7 @@
       "endedAt": "2026-12-24T02:07:08Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-020",
       "runId": "run_full",
       "personaId": "per_04",
@@ -2367,7 +2389,7 @@
       "endedAt": "2026-12-24T02:07:12Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-021",
       "runId": "run_full",
       "personaId": "per_04",
@@ -2432,7 +2454,7 @@
       "endedAt": "2026-12-24T02:07:21Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-022",
       "runId": "run_full",
       "personaId": "per_04",
@@ -2497,7 +2519,7 @@
       "endedAt": "2026-12-24T02:07:25Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-023",
       "runId": "run_full",
       "personaId": "per_04",
@@ -2562,7 +2584,7 @@
       "endedAt": "2026-12-24T02:07:29Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-024",
       "runId": "run_full",
       "personaId": "per_04",
@@ -2627,7 +2649,7 @@
       "endedAt": "2026-12-24T02:07:33Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-025",
       "runId": "run_full",
       "personaId": "per_04",
@@ -2692,7 +2714,7 @@
       "endedAt": "2026-12-24T02:07:37Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-026",
       "runId": "run_full",
       "personaId": "per_05",
@@ -2725,7 +2747,7 @@
       "endedAt": "2026-12-24T02:07:51Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-027",
       "runId": "run_full",
       "personaId": "per_05",
@@ -2757,7 +2779,7 @@
       "endedAt": "2026-12-24T02:07:55Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-028",
       "runId": "run_full",
       "personaId": "per_05",
@@ -2822,7 +2844,7 @@
       "endedAt": "2026-12-24T02:07:59Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-029",
       "runId": "run_full",
       "personaId": "per_05",
@@ -2887,7 +2909,7 @@
       "endedAt": "2026-12-24T02:08:03Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-030",
       "runId": "run_full",
       "personaId": "per_05",
@@ -2952,7 +2974,7 @@
       "endedAt": "2026-12-24T02:08:12Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-031",
       "runId": "run_full",
       "personaId": "per_05",
@@ -3017,7 +3039,7 @@
       "endedAt": "2026-12-24T02:08:16Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-032",
       "runId": "run_full",
       "personaId": "per_05",
@@ -3082,7 +3104,7 @@
       "endedAt": "2026-12-24T02:08:20Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-033",
       "runId": "run_full",
       "personaId": "per_05",
@@ -3114,7 +3136,7 @@
       "endedAt": "2026-12-24T02:08:24Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-034",
       "runId": "run_full",
       "personaId": "per_05",
@@ -3179,7 +3201,7 @@
       "endedAt": "2026-12-24T02:08:28Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-035",
       "runId": "run_full",
       "personaId": "per_06",
@@ -3244,7 +3266,7 @@
       "endedAt": "2026-12-24T02:08:47Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-036",
       "runId": "run_full",
       "personaId": "per_06",
@@ -3309,7 +3331,7 @@
       "endedAt": "2026-12-24T02:08:51Z"
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "actionId": "act_full-037",
       "runId": "run_full",
       "personaId": "per_06",
@@ -3376,7 +3398,7 @@
   ],
   "evidence": [
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-001",
       "runId": "run_full",
       "personaId": "per_01",
@@ -3385,6 +3407,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:05:07Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-001.png",
       "mediaType": "image/png",
       "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
@@ -3423,7 +3446,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-002",
       "runId": "run_full",
       "personaId": "per_01",
@@ -3432,6 +3455,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:05:10Z",
+      "pageTitle": "開放時間",
       "resourcePath": "evidence/evd_full-002.png",
       "mediaType": "image/png",
       "sha256": "6302287f48132866283b02c5fc91f0b0343426f58db0b5cc39b5ca6c0430512c",
@@ -3470,7 +3494,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-003",
       "runId": "run_full",
       "personaId": "per_01",
@@ -3479,6 +3503,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:05:16Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-003.png",
       "mediaType": "image/png",
       "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
@@ -3517,7 +3542,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-004",
       "runId": "run_full",
       "personaId": "per_01",
@@ -3526,6 +3551,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:05:19Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-004.png",
       "mediaType": "image/png",
       "sha256": "4f0e5db05990a0a8e996019307255ae5b7db4f3c54ad7184b3a7cf32eedc2af9",
@@ -3566,7 +3592,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-005",
       "runId": "run_full",
       "personaId": "per_01",
@@ -3575,6 +3601,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:05:23Z",
+      "pageTitle": "親子活動",
       "resourcePath": "evidence/evd_full-005.png",
       "mediaType": "image/png",
       "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
@@ -3613,7 +3640,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-006",
       "runId": "run_full",
       "personaId": "per_01",
@@ -3622,6 +3649,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:05:27Z",
+      "pageTitle": "親子活動",
       "resourcePath": "evidence/evd_full-006.png",
       "mediaType": "image/png",
       "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
@@ -3660,7 +3688,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-007",
       "runId": "run_full",
       "personaId": "per_01",
@@ -3669,6 +3697,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:05:31Z",
+      "pageTitle": "親子活動",
       "resourcePath": "evidence/evd_full-007.png",
       "mediaType": "image/png",
       "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
@@ -3707,7 +3736,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-008",
       "runId": "run_full",
       "personaId": "per_01",
@@ -3716,6 +3745,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:05:35Z",
+      "pageTitle": "親子活動",
       "resourcePath": "evidence/evd_full-008.png",
       "mediaType": "image/png",
       "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
@@ -3754,7 +3784,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-009",
       "runId": "run_full",
       "personaId": "per_01",
@@ -3763,6 +3793,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:05:41Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-009.png",
       "mediaType": "image/png",
       "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
@@ -3801,7 +3832,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-010",
       "runId": "run_full",
       "personaId": "per_02",
@@ -3810,6 +3841,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:05:46Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-010.png",
       "mediaType": "image/png",
       "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
@@ -3848,7 +3880,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-011",
       "runId": "run_full",
       "personaId": "per_02",
@@ -3857,6 +3889,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:05:49Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-011.png",
       "mediaType": "image/png",
       "sha256": "960f2468c337916d972076ed14c143e720aeb5bdcd547a72fca2695b6f8102ac",
@@ -3895,7 +3928,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-012",
       "runId": "run_full",
       "personaId": "per_02",
@@ -3904,6 +3937,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:05:53Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-012.png",
       "mediaType": "image/png",
       "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
@@ -3942,7 +3976,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-013",
       "runId": "run_full",
       "personaId": "per_02",
@@ -3951,6 +3985,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:05:57Z",
+      "pageTitle": "開放時間",
       "resourcePath": "evidence/evd_full-013.png",
       "mediaType": "image/png",
       "sha256": "6302287f48132866283b02c5fc91f0b0343426f58db0b5cc39b5ca6c0430512c",
@@ -3989,7 +4024,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-014",
       "runId": "run_full",
       "personaId": "per_02",
@@ -3998,6 +4033,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:06:03Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-014.png",
       "mediaType": "image/png",
       "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
@@ -4036,7 +4072,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-015",
       "runId": "run_full",
       "personaId": "per_02",
@@ -4045,6 +4081,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:06:06Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-015.png",
       "mediaType": "image/png",
       "sha256": "4f0e5db05990a0a8e996019307255ae5b7db4f3c54ad7184b3a7cf32eedc2af9",
@@ -4085,7 +4122,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-016",
       "runId": "run_full",
       "personaId": "per_02",
@@ -4094,6 +4131,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:06:10Z",
+      "pageTitle": "親子活動",
       "resourcePath": "evidence/evd_full-016.png",
       "mediaType": "image/png",
       "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
@@ -4132,7 +4170,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-017",
       "runId": "run_full",
       "personaId": "per_02",
@@ -4141,6 +4179,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:06:14Z",
+      "pageTitle": "親子活動",
       "resourcePath": "evidence/evd_full-017.png",
       "mediaType": "image/png",
       "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
@@ -4179,7 +4218,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-018",
       "runId": "run_full",
       "personaId": "per_02",
@@ -4188,6 +4227,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:06:18Z",
+      "pageTitle": "確認預約",
       "resourcePath": "evidence/evd_full-018.png",
       "mediaType": "image/png",
       "sha256": "c51af4a590255314c578f9c0e9414f901931190b89e29ba0627549e415f02896",
@@ -4226,7 +4266,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-019",
       "runId": "run_full",
       "personaId": "per_02",
@@ -4235,6 +4275,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:06:24Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-019.png",
       "mediaType": "image/png",
       "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
@@ -4273,7 +4314,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-020",
       "runId": "run_full",
       "personaId": "per_03",
@@ -4282,6 +4323,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:06:29Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-020.png",
       "mediaType": "image/png",
       "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
@@ -4320,7 +4362,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-021",
       "runId": "run_full",
       "personaId": "per_03",
@@ -4329,6 +4371,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:06:32Z",
+      "pageTitle": "開放時間",
       "resourcePath": "evidence/evd_full-021.png",
       "mediaType": "image/png",
       "sha256": "6302287f48132866283b02c5fc91f0b0343426f58db0b5cc39b5ca6c0430512c",
@@ -4367,7 +4410,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-022",
       "runId": "run_full",
       "personaId": "per_03",
@@ -4376,6 +4419,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:06:38Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-022.png",
       "mediaType": "image/png",
       "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
@@ -4414,7 +4458,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-023",
       "runId": "run_full",
       "personaId": "per_03",
@@ -4423,6 +4467,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:06:41Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-023.png",
       "mediaType": "image/png",
       "sha256": "4f0e5db05990a0a8e996019307255ae5b7db4f3c54ad7184b3a7cf32eedc2af9",
@@ -4463,7 +4508,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-024",
       "runId": "run_full",
       "personaId": "per_03",
@@ -4472,6 +4517,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:06:45Z",
+      "pageTitle": "親子活動",
       "resourcePath": "evidence/evd_full-024.png",
       "mediaType": "image/png",
       "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
@@ -4510,7 +4556,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-025",
       "runId": "run_full",
       "personaId": "per_03",
@@ -4519,6 +4565,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:06:49Z",
+      "pageTitle": "確認預約",
       "resourcePath": "evidence/evd_full-025.png",
       "mediaType": "image/png",
       "sha256": "c51af4a590255314c578f9c0e9414f901931190b89e29ba0627549e415f02896",
@@ -4557,7 +4604,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-026",
       "runId": "run_full",
       "personaId": "per_03",
@@ -4566,6 +4613,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:06:53Z",
+      "pageTitle": "確認預約",
       "resourcePath": "evidence/evd_full-026.png",
       "mediaType": "image/png",
       "sha256": "c51af4a590255314c578f9c0e9414f901931190b89e29ba0627549e415f02896",
@@ -4604,7 +4652,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-027",
       "runId": "run_full",
       "personaId": "per_03",
@@ -4613,6 +4661,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:06:59Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-027.png",
       "mediaType": "image/png",
       "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
@@ -4651,7 +4700,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-028",
       "runId": "run_full",
       "personaId": "per_04",
@@ -4660,6 +4709,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:07:04Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-028.png",
       "mediaType": "image/png",
       "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
@@ -4698,7 +4748,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-029",
       "runId": "run_full",
       "personaId": "per_04",
@@ -4707,6 +4757,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:07:07Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-029.png",
       "mediaType": "image/png",
       "sha256": "4f0e5db05990a0a8e996019307255ae5b7db4f3c54ad7184b3a7cf32eedc2af9",
@@ -4747,7 +4798,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-030",
       "runId": "run_full",
       "personaId": "per_04",
@@ -4756,6 +4807,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:07:11Z",
+      "pageTitle": "開放時間",
       "resourcePath": "evidence/evd_full-030.png",
       "mediaType": "image/png",
       "sha256": "6302287f48132866283b02c5fc91f0b0343426f58db0b5cc39b5ca6c0430512c",
@@ -4794,7 +4846,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-031",
       "runId": "run_full",
       "personaId": "per_04",
@@ -4803,6 +4855,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:07:17Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-031.png",
       "mediaType": "image/png",
       "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
@@ -4841,7 +4894,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-032",
       "runId": "run_full",
       "personaId": "per_04",
@@ -4850,6 +4903,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:07:20Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-032.png",
       "mediaType": "image/png",
       "sha256": "4f0e5db05990a0a8e996019307255ae5b7db4f3c54ad7184b3a7cf32eedc2af9",
@@ -4890,7 +4944,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-033",
       "runId": "run_full",
       "personaId": "per_04",
@@ -4899,6 +4953,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:07:24Z",
+      "pageTitle": "親子活動",
       "resourcePath": "evidence/evd_full-033.png",
       "mediaType": "image/png",
       "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
@@ -4937,7 +4992,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-034",
       "runId": "run_full",
       "personaId": "per_04",
@@ -4946,6 +5001,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:07:28Z",
+      "pageTitle": "親子活動",
       "resourcePath": "evidence/evd_full-034.png",
       "mediaType": "image/png",
       "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
@@ -4984,7 +5040,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-035",
       "runId": "run_full",
       "personaId": "per_04",
@@ -4993,6 +5049,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:07:32Z",
+      "pageTitle": "親子活動",
       "resourcePath": "evidence/evd_full-035.png",
       "mediaType": "image/png",
       "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
@@ -5031,7 +5088,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-036",
       "runId": "run_full",
       "personaId": "per_04",
@@ -5040,6 +5097,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:07:36Z",
+      "pageTitle": "親子活動",
       "resourcePath": "evidence/evd_full-036.png",
       "mediaType": "image/png",
       "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
@@ -5078,7 +5136,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-037",
       "runId": "run_full",
       "personaId": "per_04",
@@ -5087,6 +5145,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:07:42Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-037.png",
       "mediaType": "image/png",
       "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
@@ -5125,7 +5184,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-038",
       "runId": "run_full",
       "personaId": "per_05",
@@ -5134,6 +5193,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:07:47Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-038.png",
       "mediaType": "image/png",
       "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
@@ -5172,7 +5232,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-039",
       "runId": "run_full",
       "personaId": "per_05",
@@ -5181,6 +5241,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:07:50Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-039.png",
       "mediaType": "image/png",
       "sha256": "960f2468c337916d972076ed14c143e720aeb5bdcd547a72fca2695b6f8102ac",
@@ -5219,7 +5280,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-040",
       "runId": "run_full",
       "personaId": "per_05",
@@ -5228,6 +5289,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:07:54Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-040.png",
       "mediaType": "image/png",
       "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
@@ -5266,7 +5328,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-041",
       "runId": "run_full",
       "personaId": "per_05",
@@ -5275,6 +5337,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:07:58Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-041.png",
       "mediaType": "image/png",
       "sha256": "4f0e5db05990a0a8e996019307255ae5b7db4f3c54ad7184b3a7cf32eedc2af9",
@@ -5315,7 +5378,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-042",
       "runId": "run_full",
       "personaId": "per_05",
@@ -5324,6 +5387,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:08:02Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-042.png",
       "mediaType": "image/png",
       "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
@@ -5362,7 +5426,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-043",
       "runId": "run_full",
       "personaId": "per_05",
@@ -5371,6 +5435,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:08:08Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-043.png",
       "mediaType": "image/png",
       "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
@@ -5409,7 +5474,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-044",
       "runId": "run_full",
       "personaId": "per_05",
@@ -5418,6 +5483,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:08:11Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-044.png",
       "mediaType": "image/png",
       "sha256": "4f0e5db05990a0a8e996019307255ae5b7db4f3c54ad7184b3a7cf32eedc2af9",
@@ -5458,7 +5524,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-045",
       "runId": "run_full",
       "personaId": "per_05",
@@ -5467,6 +5533,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:08:15Z",
+      "pageTitle": "親子活動",
       "resourcePath": "evidence/evd_full-045.png",
       "mediaType": "image/png",
       "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
@@ -5505,7 +5572,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-046",
       "runId": "run_full",
       "personaId": "per_05",
@@ -5514,6 +5581,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:08:19Z",
+      "pageTitle": "親子活動",
       "resourcePath": "evidence/evd_full-046.png",
       "mediaType": "image/png",
       "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
@@ -5552,7 +5620,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-047",
       "runId": "run_full",
       "personaId": "per_05",
@@ -5561,6 +5629,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:08:23Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-047.png",
       "mediaType": "image/png",
       "sha256": "4f0e5db05990a0a8e996019307255ae5b7db4f3c54ad7184b3a7cf32eedc2af9",
@@ -5601,7 +5670,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-048",
       "runId": "run_full",
       "personaId": "per_05",
@@ -5610,6 +5679,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:08:27Z",
+      "pageTitle": "親子活動",
       "resourcePath": "evidence/evd_full-048.png",
       "mediaType": "image/png",
       "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
@@ -5648,7 +5718,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-049",
       "runId": "run_full",
       "personaId": "per_05",
@@ -5657,6 +5727,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:08:33Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-049.png",
       "mediaType": "image/png",
       "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
@@ -5695,7 +5766,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-050",
       "runId": "run_full",
       "personaId": "per_06",
@@ -5704,6 +5775,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:08:38Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-050.png",
       "mediaType": "image/png",
       "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
@@ -5742,7 +5814,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-051",
       "runId": "run_full",
       "personaId": "per_06",
@@ -5751,6 +5823,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:08:43Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-051.png",
       "mediaType": "image/png",
       "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
@@ -5789,7 +5862,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-052",
       "runId": "run_full",
       "personaId": "per_06",
@@ -5798,6 +5871,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:08:46Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-052.png",
       "mediaType": "image/png",
       "sha256": "4f0e5db05990a0a8e996019307255ae5b7db4f3c54ad7184b3a7cf32eedc2af9",
@@ -5838,7 +5912,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-053",
       "runId": "run_full",
       "personaId": "per_06",
@@ -5847,6 +5921,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:08:50Z",
+      "pageTitle": "親子活動",
       "resourcePath": "evidence/evd_full-053.png",
       "mediaType": "image/png",
       "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
@@ -5885,7 +5960,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-054",
       "runId": "run_full",
       "personaId": "per_06",
@@ -5894,6 +5969,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:08:54Z",
+      "pageTitle": "確認預約",
       "resourcePath": "evidence/evd_full-054.png",
       "mediaType": "image/png",
       "sha256": "c51af4a590255314c578f9c0e9414f901931190b89e29ba0627549e415f02896",
@@ -5932,7 +6008,7 @@
       "maskedRegionCount": 0
     },
     {
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "evidenceId": "evd_full-055",
       "runId": "run_full",
       "personaId": "per_06",
@@ -5941,6 +6017,7 @@
       "phase": "task",
       "kind": "screenshot",
       "capturedAt": "2026-12-24T02:09:00Z",
+      "pageTitle": "社區圖書館",
       "resourcePath": "evidence/evd_full-055.png",
       "mediaType": "image/png",
       "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
@@ -5980,7 +6057,7 @@
     }
   ],
   "analysis": {
-    "schemaVersion": "1.1.0",
+    "schemaVersion": "1.2.0",
     "runId": "run_full",
     "status": "completed",
     "message": null,
@@ -5993,7 +6070,7 @@
         "severity": "blocker",
         "title": "預約按鈕按下後沒有反應",
         "observedFact": "在活動頁連續按「預約」三次，畫面沒有任何改變。",
-        "impact": "本輪 6 位模擬 Persona 中有 2 位因此無法到達確認頁。",
+        "impact": "本輪 6 位模擬人設中有 2 位因此無法到達確認頁。",
         "possibleCause": "推測按鈕沒有綁定動作，未經驗證。",
         "affectedAttemptIds": [
           "att_full-02",
@@ -6057,7 +6134,7 @@
       {
         "observationId": "obs_01",
         "title": "開放時間入口可能不夠明顯",
-        "description": "一位 Persona 查看頁面與選單後沒有找到入口就放棄。",
+        "description": "一位人設查看頁面與選單後沒有找到入口就放棄。",
         "whyUnverified": "只有一次紀錄，且沒有證據顯示入口本身有問題。",
         "howToVerify": "在真人測試中觀察參與者能否自行找到開放時間。",
         "relatedAttemptIds": [
@@ -6090,6 +6167,7 @@
       {
         "screenGroupId": "sgr_56ddeca9a266ed47",
         "pageKey": "http://127.0.0.1:4173/",
+        "pageTitle": "社區圖書館",
         "openLayers": [],
         "viewport": {
           "width": 1280,
@@ -6131,6 +6209,7 @@
       {
         "screenGroupId": "sgr_c96b54c9737112e7",
         "pageKey": "http://127.0.0.1:4173/hours",
+        "pageTitle": "開放時間",
         "openLayers": [],
         "viewport": {
           "width": 1280,
@@ -6150,6 +6229,7 @@
       {
         "screenGroupId": "sgr_b7270bae34b471d6",
         "pageKey": "http://127.0.0.1:4173/",
+        "pageTitle": "社區圖書館",
         "openLayers": [
           "選單"
         ],
@@ -6191,6 +6271,7 @@
       {
         "screenGroupId": "sgr_9838b629d6ee2552",
         "pageKey": "http://127.0.0.1:4173/events/1",
+        "pageTitle": "親子活動",
         "openLayers": [],
         "viewport": {
           "width": 1280,
@@ -6231,6 +6312,7 @@
       {
         "screenGroupId": "sgr_9ebfa4ec62b1baac",
         "pageKey": "http://127.0.0.1:4173/",
+        "pageTitle": "社區圖書館",
         "openLayers": [],
         "viewport": {
           "width": 1280,
@@ -6250,6 +6332,7 @@
       {
         "screenGroupId": "sgr_14b474355acb053e",
         "pageKey": "http://127.0.0.1:4173/events/1/confirm",
+        "pageTitle": "確認預約",
         "openLayers": [],
         "viewport": {
           "width": 1280,

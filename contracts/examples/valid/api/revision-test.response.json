@@ -1,0 +1,36 @@
+{
+  "revisionId": "rev_demo",
+  "revisionNumber": 1,
+  "baseRunId": "run_full",
+  "personaSetVersion": 1,
+  "taskSpecVersion": 1,
+  "canStart": true,
+  "tasks": [
+    {
+      "taskId": "tsk_01",
+      "name": "查開放時間",
+      "startUrl": "http://127.0.0.1:4173/",
+      "startPagePath": "index.html",
+      "status": "ready",
+      "previewLimits": []
+    },
+    {
+      "taskId": "tsk_02",
+      "name": "預約活動",
+      "startUrl": "http://127.0.0.1:4173/",
+      "startPagePath": "index.html",
+      "status": "ready",
+      "previewLimits": []
+    },
+    {
+      "taskId": "tsk_03",
+      "name": "查借閱紀錄",
+      "startUrl": "http://127.0.0.1:4173/",
+      "startPagePath": "index.html",
+      "status": "limited",
+      "previewLimits": [
+        "test_data_unavailable"
+      ]
+    }
+  ]
+}

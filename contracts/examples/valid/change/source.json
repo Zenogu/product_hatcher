@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.1.0",
+  "schemaVersion": "1.2.0",
   "sourceId": "src_demo",
   "runId": "run_full",
   "displayName": "library-site",
@@ -19,9 +19,29 @@
       "byteLength": 69
     },
     {
+      "path": "events/1.html",
+      "sha256": "2e278c146d51afd3db9aeafbf2e3169cf6fef39a381da48a9d061244a513349b",
+      "byteLength": 115
+    },
+    {
+      "path": "events/1/confirm.html",
+      "sha256": "da6b05ca5372e5b6573239e972bae3908446733669b5c9add0bd083881da7d56",
+      "byteLength": 84
+    },
+    {
+      "path": "hours.html",
+      "sha256": "39b273afd6c692e17aa7499ceb76aafb226e07a3e211ef7a772aa5d7d87ca27a",
+      "byteLength": 43
+    },
+    {
       "path": "index.html",
-      "sha256": "5e0802ed5f4872ccbaab1db8ac623983fa6736db3e09e294cb8bfa4b3dcf5912",
-      "byteLength": 65
+      "sha256": "19a936374bfcd7329189b0a24cb920a227bfc02a2dcfeddc5dd3fb6ac6022828",
+      "byteLength": 118
+    },
+    {
+      "path": "login.html",
+      "sha256": "335fca8574f060eea24ebcdae6b78f32414f5de03da1084fd0e73d710768e3a9",
+      "byteLength": 16
     },
     {
       "path": "style.css",
@@ -29,6 +49,6 @@
       "byteLength": 19
     }
   ],
-  "manifestSha256": "276c0ee78a6d06279c4fb667f2ccac4b5647d0fc578cf09c043c003d5261f7ee",
+  "manifestSha256": "22c451494c92338e508930c85e5433bd08e46ad52315bec5cf71bd6712f00466",
   "registeredAt": "2026-12-24T04:00:00Z"
 }

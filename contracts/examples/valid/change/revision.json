@@ -1,21 +1,29 @@
 {
-  "schemaVersion": "1.1.0",
+  "schemaVersion": "1.2.0",
   "revisionId": "rev_demo",
+  "projectId": "prj_demo",
+  "runId": "run_full",
+  "revisionNumber": 1,
   "planId": "pln_demo",
   "planVersion": 1,
   "sourceId": "src_demo",
+  "baseRevisionId": null,
   "status": "ready",
   "error": null,
   "workingCopyPath": "revisions/rev_demo/copy",
   "previewEntry": "index.html",
-  "originalManifestSha256Before": "276c0ee78a6d06279c4fb667f2ccac4b5647d0fc578cf09c043c003d5261f7ee",
-  "originalManifestSha256After": "276c0ee78a6d06279c4fb667f2ccac4b5647d0fc578cf09c043c003d5261f7ee",
+  "originalManifestSha256Before": "22c451494c92338e508930c85e5433bd08e46ad52315bec5cf71bd6712f00466",
+  "originalManifestSha256After": "22c451494c92338e508930c85e5433bd08e46ad52315bec5cf71bd6712f00466",
+  "baseManifestSha256Before": "22c451494c92338e508930c85e5433bd08e46ad52315bec5cf71bd6712f00466",
+  "baseManifestSha256After": "22c451494c92338e508930c85e5433bd08e46ad52315bec5cf71bd6712f00466",
+  "copyManifestSha256": "437488e01691f24e2f5781109c69561f4fc96570fd1aa492185ebc3cf51bc450",
   "files": [
     {
       "path": "app.js",
       "change": "modified",
       "beforeSha256": "962db3b83334d732cc950a8270993716263340b3f88bb0b08280a31836faa3e0",
       "afterSha256": "25bc03c27755c7b260fb20ec836357a7ddd2d8a98bd47c0e73e06fa3db68ad5b",
+      "afterByteLength": 70,
       "planItemIds": [
         "pit_01"
       ],
@@ -49,6 +57,75 @@
       "message": "通過（示意）。"
     }
   ],
+  "pageComparisons": [
+    {
+      "comparisonId": "cmp_demo-1",
+      "pagePath": "index.html",
+      "role": "entry",
+      "planItemIds": [
+        "pit_01"
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      },
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "visualChange": "same",
+      "before": {
+        "status": "captured",
+        "resourcePath": "captures/cmp_demo-1-before.png",
+        "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
+        "byteLength": 4514,
+        "capturedAt": "2026-12-24T04:02:40Z"
+      },
+      "after": {
+        "status": "captured",
+        "resourcePath": "captures/cmp_demo-1-after.png",
+        "sha256": "5f2587e5cc9a3f7992fb99472e89d6e8e6f6c373875fb364a1f9dc69a085a12d",
+        "byteLength": 4514,
+        "capturedAt": "2026-12-24T04:02:41Z"
+      },
+      "previewLimits": []
+    },
+    {
+      "comparisonId": "cmp_demo-2",
+      "pagePath": "events/1.html",
+      "role": "affected",
+      "planItemIds": [
+        "pit_01"
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      },
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "visualChange": "same",
+      "before": {
+        "status": "captured",
+        "resourcePath": "captures/cmp_demo-2-before.png",
+        "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
+        "byteLength": 4316,
+        "capturedAt": "2026-12-24T04:02:44Z"
+      },
+      "after": {
+        "status": "captured",
+        "resourcePath": "captures/cmp_demo-2-after.png",
+        "sha256": "3dd069d09906ae8cbdfb1b4c80c7fb8be9faecffcf2c1022c77ad2780e3eae2a",
+        "byteLength": 4316,
+        "capturedAt": "2026-12-24T04:02:45Z"
+      },
+      "previewLimits": []
+    }
+  ],
+  "omittedPages": [],
   "createdAt": "2026-12-24T04:02:00Z",
   "finishedAt": "2026-12-24T04:03:00Z"
 }

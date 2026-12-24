@@ -1,6 +1,7 @@
 {
-  "schemaVersion": "1.1.0",
+  "schemaVersion": "1.2.0",
   "projectId": "prj_demo",
+  "name": "社區圖書館",
   "version": 1,
   "url": "http://127.0.0.1:4173/",
   "summary": "示意：社區圖書館網站。主要使用者是想查開放時間、預約活動與查詢借閱紀錄的居民。",

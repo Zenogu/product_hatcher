@@ -51,6 +51,7 @@ flowchart LR
 | [非功能需求](nfr.md) | NFR 在哪裡實作、怎麼檢查？ |
 | [AI 問題的結論與實測清單](open-questions-for-ai.md) | 哪些已定案、哪些等實測？ |
 | [決策 0002](../decisions/0002-g0-contract-convergence.md) | 架構與 AI 規則如何收斂？ |
+| [決策 0003](../decisions/0003-ux-contract-gaps.md) | 畫面需要的契約缺口如何補齊？ |
 | [契約與驗證指令](../../contracts/README.md) | Schema、範例與檢查 |
 
 ## PRD 第 6 節對照
@@ -69,20 +70,20 @@ Schema 都在 [`contracts/schemas/`](../../contracts/schemas/)。
 | Issue | [analysis](../../contracts/schemas/analysis.schema.json) `$defs/issue` | `run_full/`，`analysis` |
 | Observation | [analysis](../../contracts/schemas/analysis.schema.json) `$defs/observation` | 同上 |
 | ChangePlan | [change](../../contracts/schemas/change.schema.json) `$defs/changePlan` | `change/change-plan.json` |
-| Revision | [change](../../contracts/schemas/change.schema.json) `$defs/revision` | `change/revision.json` |
+| Revision | [change](../../contracts/schemas/change.schema.json) `$defs/revision` | `change/revision.json`；再次修改見 `change/again/`，測修改版見 [整輪範例](../../contracts/examples/valid/run_revised/run.json) |
 
 ## 實作計畫 C01～C09 對照
 
 | 契約 | 說明 | 機器可驗證的部分 | 錯誤範例 |
 |---|---|---|---|
-| C01 版本與確認 | [執行規則：版本與確認](runtime-rules.md#版本與確認) | persona-set、task-specification、run；R01～R05 | `contract: "C01"` |
+| C01 版本與確認 | [執行規則：版本與確認](runtime-rules.md#版本與確認) | project、persona-set、task-specification、run；R01～R05、R22、R25 | `contract: "C01"` |
 | C02 模型工具 | [執行規則：模型工具](runtime-rules.md#模型工具) | [tools.v1](../../contracts/model-tools/tools.v1.json)、[model-steps.v1](../../contracts/model-tools/model-steps.v1.json)、[observation](../../contracts/schemas/observation.schema.json)、[model-inputs](../../contracts/schemas/model-inputs.schema.json)、[model-outputs](../../contracts/schemas/model-outputs.schema.json) | `"C02"` |
-| C03 動作與限制 | [執行規則：計數與限制](runtime-rules.md#計數與限制) | action-event、`common#limits`；R04、R07、R10 | `"C03"` |
+| C03 動作與限制 | [執行規則：計數與限制](runtime-rules.md#計數與限制) | action-event、`common#limits`；R04、R07、R10、R23 | `"C03"` |
 | C04 任務結果 | [執行規則：任務結果](runtime-rules.md#任務結果) | task-attempt、[reason-codes](../../contracts/catalog/reason-codes.v1.json)；R06、R08、R11、R17 | `"C04"` |
 | C05 證據與座標 | [證據與圖表](evidence-and-charts.md) | evidence、action-event `click`；R08、R09 | `"C05"` |
 | C06 前後端事件 | [API 與事件](api-and-events.md) | [run-event](../../contracts/schemas/run-event.schema.json)、[error](../../contracts/schemas/error.schema.json)、[endpoints](../../contracts/api/endpoints.v1.json)；R14、R18、R21 | `"C06"` |
 | C07 報告與觀察 | [證據與圖表：問題等級](evidence-and-charts.md#問題等級) | analysis、[chart](../../contracts/schemas/chart.schema.json)；R12、R13 | `"C07"` |
-| C08 靜態修改 | [靜態修改](static-change.md) | change；R19、R20 | `"C08"` |
+| C08 靜態修改 | [靜態修改](static-change.md) | change；R19、R20、R22、R24 | `"C08"` |
 | C09 離線匯出 | [ADR-0004](adr/0004-export-and-preview.md) | [run-export](../../contracts/schemas/run-export.schema.json)；R15、R16 | `"C09"` |
 
 ## 已實測與尚未實測

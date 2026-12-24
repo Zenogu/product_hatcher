@@ -1,0 +1,81 @@
+{
+  "items": [
+    {
+      "runId": "run_revised",
+      "projectId": "prj_demo",
+      "status": "completed",
+      "analysisStatus": "completed",
+      "createdAt": "2026-12-24T05:00:02Z",
+      "endedAt": "2026-12-24T05:03:40Z",
+      "target": {
+        "kind": "revision",
+        "revisionId": "rev_demo",
+        "revisionNumber": 1,
+        "copyManifestSha256": "437488e01691f24e2f5781109c69561f4fc96570fd1aa492185ebc3cf51bc450",
+        "entryHtml": "index.html",
+        "previewOrigin": "http://127.0.0.1:4312"
+      },
+      "baseRunId": "run_full",
+      "completeness": "full",
+      "counts": {
+        "completed": 9,
+        "not_completed": 2,
+        "blocked_precondition": 6,
+        "execution_error": 1,
+        "interrupted": 0,
+        "not_run": 0,
+        "pending": 0
+      },
+      "needsReviewCount": 1,
+      "issueCount": 0
+    },
+    {
+      "runId": "run_stopped",
+      "projectId": "prj_demo",
+      "status": "stopped",
+      "analysisStatus": "not_started",
+      "createdAt": "2026-12-24T03:00:02Z",
+      "endedAt": "2026-12-24T03:01:12Z",
+      "target": {
+        "kind": "project_url"
+      },
+      "baseRunId": null,
+      "completeness": "partial",
+      "counts": {
+        "completed": 2,
+        "not_completed": 1,
+        "blocked_precondition": 1,
+        "execution_error": 0,
+        "interrupted": 1,
+        "not_run": 13,
+        "pending": 0
+      },
+      "needsReviewCount": 0,
+      "issueCount": null
+    },
+    {
+      "runId": "run_full",
+      "projectId": "prj_demo",
+      "status": "completed",
+      "analysisStatus": "completed",
+      "createdAt": "2026-12-24T02:05:02Z",
+      "endedAt": "2026-12-24T02:09:04Z",
+      "target": {
+        "kind": "project_url"
+      },
+      "baseRunId": null,
+      "completeness": "full",
+      "counts": {
+        "completed": 7,
+        "not_completed": 4,
+        "blocked_precondition": 6,
+        "execution_error": 1,
+        "interrupted": 0,
+        "not_run": 0,
+        "pending": 0
+      },
+      "needsReviewCount": 0,
+      "issueCount": 2
+    }
+  ]
+}

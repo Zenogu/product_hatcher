@@ -1,5 +1,8 @@
 {
   "projectId": "prj_demo",
+  "target": {
+    "kind": "project_url"
+  },
   "personaSetVersion": 1,
   "taskSpecVersion": 1,
   "limits": null,

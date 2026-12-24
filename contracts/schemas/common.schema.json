@@ -4,12 +4,14 @@
   "title": "CommonDefinitions",
   "description": "所有契約共用的識別碼、列舉與小型結構。狀態與原因碼只在此定義一次。",
   "$defs": {
-    "schemaVersion": { "const": "1.1.0", "description": "契約格式版本，與資料本身的版本（version）不同。" },
+    "schemaVersion": { "const": "1.2.0", "description": "契約格式版本，與資料本身的版本（version）不同。" },
     "timestamp": { "type": "string", "format": "date-time", "pattern": "Z$", "description": "UTC，RFC 3339，結尾為 Z。" },
     "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
     "version": { "type": "integer", "minimum": 1 },
     "text": { "type": "string", "minLength": 1, "maxLength": 4000, "pattern": "\\S" },
     "shortText": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" },
+    "projectName": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "\\S", "description": "使用者取的專案名稱；只用於顯示，不送給模型。" },
+    "origin": { "type": "string", "pattern": "^https?://[^/@?#]+$" },
     "httpUrl": { "type": "string", "format": "uri", "pattern": "^https?://[^@/?#]+([/?#].*)?$", "maxLength": 4096, "description": "只接受 http／https，且不得在主機前夾帶帳號密碼。" },
     "relativePath": {
       "type": "string", "minLength": 1, "maxLength": 1024,
@@ -35,6 +37,7 @@
     "planId": { "type": "string", "pattern": "^pln_[A-Za-z0-9-]{1,40}$" },
     "planItemId": { "type": "string", "pattern": "^pit_[A-Za-z0-9-]{1,40}$" },
     "revisionId": { "type": "string", "pattern": "^rev_[A-Za-z0-9-]{1,40}$" },
+    "comparisonId": { "type": "string", "pattern": "^cmp_[A-Za-z0-9-]{1,40}$" },
     "reviewItemId": { "type": "string", "pattern": "^rvi_[A-Za-z0-9-]{1,40}$" },
     "promptId": { "enum": ["persona-generation", "task-specification", "action-decision", "outcome-judgment", "issue-analysis", "static-change-plan"], "description": "提示的正式識別；對應 prompts/manifest.json。" },
     "promptVersion": { "type": "string", "pattern": "^(persona-generation|task-specification|action-decision|outcome-judgment|issue-analysis|static-change-plan)-[0-9]+\\.[0-9]+\\.[0-9]+$", "description": "<promptId>-<主.次.修>。" },
@@ -58,12 +61,31 @@
     "scheduleReason": { "enum": ["user_stopped", "run_failed", "app_interrupted"] },
     "loopStopReason": { "enum": ["persona_claimed_completed", "persona_gave_up", "persona_reported_blocked", "action_limit_reached", "no_progress_limit_reached", "model_turn_limit_reached", "stop_boundary_reached"], "description": "任務迴圈因規則或 Persona 回報而結束。" },
     "stopReason": { "anyOf": [{ "$ref": "#/$defs/loopStopReason" }, { "$ref": "#/$defs/blockedReason" }, { "$ref": "#/$defs/executionErrorReason" }], "description": "任務為什麼停下來；由執行器寫入。與 outcome 分開：因錯誤停下的任務仍可能已完成。" },
-    "reviewReason": { "enum": ["criterion_uncertain", "citation_check_failed", "early_give_up", "model_turn_limit", "blocked_claim_unverified"], "description": "結果需要人工複查的原因；是附加標記，不是第五類結果。" },
+    "reviewReason": { "enum": ["criterion_uncertain", "citation_check_failed", "early_give_up", "model_turn_limit", "blocked_claim_unverified", "preview_limited"], "description": "結果需要人工複查的原因；是附加標記，不是第五類結果。" },
     "personaClaim": { "enum": ["completed", "gave_up", "blocked"], "description": "Persona 用 finish_task 提出的主張；不能決定結果，也不提供給判定模型。" },
     "progressResult": { "enum": ["progress", "no_progress", "indeterminate"] },
     "actionErrorCode": { "enum": ["target_not_found", "target_not_visible", "target_obscured", "target_disabled", "target_not_editable", "option_not_found", "no_dialog", "action_timeout", "navigation_failed", "origin_not_allowed", "stop_boundary", "sensitive_input_not_allowed", "browser_error", "interrupted"] },
     "actionKind": { "enum": ["click", "type_text", "press_key", "scroll", "hover", "select_option", "navigate", "respond_dialog"] },
     "severity": { "enum": ["blocker", "major", "minor"], "description": "阻斷／重大阻礙／輕微困擾。" },
+    "previewLimit": { "enum": ["start_page_missing", "login_unavailable", "test_data_unavailable", "external_request", "local_request_missing", "site_link"], "description": "修改版在本機預覽中可能無法照正式網站運作的原因；中文說明見 catalog/reason-codes.v1.json 的 previewLimits。" },
+    "testTarget": {
+      "title": "TestTarget",
+      "description": "這一輪實際測的對象。預覽位址是固定常數，由後端填入，任何請求都不能指定。",
+      "anyOf": [
+        { "type": "object", "additionalProperties": false, "required": ["kind"], "properties": { "kind": { "const": "project_url" } } },
+        {
+          "type": "object", "additionalProperties": false, "required": ["kind", "revisionId", "revisionNumber", "copyManifestSha256", "entryHtml", "previewOrigin"],
+          "properties": {
+            "kind": { "const": "revision" },
+            "revisionId": { "$ref": "#/$defs/revisionId" },
+            "revisionNumber": { "$ref": "#/$defs/version" },
+            "copyManifestSha256": { "$ref": "#/$defs/sha256", "description": "開始測試時重新計算的副本雜湊，證明測的就是這一版。" },
+            "entryHtml": { "$ref": "#/$defs/relativePath" },
+            "previewOrigin": { "const": "http://127.0.0.1:4312" }
+          }
+        }
+      ]
+    },
     "viewport": {
       "type": "object", "additionalProperties": false, "required": ["width", "height", "deviceScaleFactor"],
       "properties": { "width": { "const": 1280 }, "height": { "const": 800 }, "deviceScaleFactor": { "const": 1 } }

@@ -33,8 +33,10 @@
       {"name":"evidence","schema":"model-inputs.schema.json#/$defs/evidenceTexts","source":"Evidence.visibleText；另附相關截圖"} ] },
     { "promptId": "static-change-plan", "output": "changePlan", "effort": "high", "maxTokens": 16000, "inputs": [
       {"name":"confirmed_issues","schema":"model-inputs.schema.json#/$defs/confirmedIssues","source":"Analysis.issues"},
-      {"name":"source_files","schema":"model-inputs.schema.json#/$defs/sourceFiles","source":"登錄來源的可編輯檔案"},
-      {"name":"source_version_note","schema":"model-inputs.schema.json#/$defs/sourceVersionNote","source":"Source.correspondence"} ] }
+      {"name":"source_version_note","schema":"model-inputs.schema.json#/$defs/sourceVersionNote","source":"Source.correspondence；以修改版為基礎時說明是第幾版"},
+      {"name":"source_files","schema":"model-inputs.schema.json#/$defs/sourceFiles","source":"基礎版本（原始來源或修改副本）的可編輯檔案"},
+      {"name":"previous_changes","schema":"model-inputs.schema.json#/$defs/previousChanges","source":"基礎修改版一路以來已套用的 ChangePlan.items"},
+      {"name":"user_adjustment","schema":"model-inputs.schema.json#/$defs/userAdjustment","source":"ChangePlan.adjustment"} ] }
   ],
   "pendingOutputs": [
     { "output": "fileEdits", "note": "把已確認計畫轉成檔案修改的提示尚未撰寫；AI 科學家於 T20 開工前補上並加入 promptId。" }

@@ -8,6 +8,7 @@
 2. [目錄文件](directories.md)的 `src/`、`tests/`、`demo-site/` 結構；空目錄放一個有用途說明的 `index.ts`。
 3. `src/server/app.ts`：建立 Fastify、固定錯誤格式、`Host`／`Origin`／標頭檢查，並註冊全部路由檔。未實作的端點暫時不註冊，由各任務在自己的路由檔加入。
 4. `src/shared/derive.ts` 與 `chart-data.ts`：移植 `derive.mjs`，並以契約範例測試兩者輸出相同。前端需要雜湊時使用後端回傳值，不要把 `node:crypto` 打包進網頁；`chart-data.ts` 不得依賴 Node。
+   `previewPage`、`siteUrl`、`effectiveOrigins`、`isProductAddress`、`revisionTestCheck`、`runSummary` 與兩個顯示名稱函式也在 `derive.mjs`，一併移植；`validate.mjs` 第 8 段的對應表可直接當測試案例。
 5. 最小首頁與 `GET /api/v1/settings`，證明前後端可連通。
 6. `.gitignore`：`node_modules/`、`dist/`、`test-results/`、`playwright-report/`、`.env*`。`.gitattributes`：`* text=auto eol=lf`、`*.png binary`。
 

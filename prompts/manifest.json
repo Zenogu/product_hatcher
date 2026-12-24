@@ -49,11 +49,11 @@
     },
     {
       "id": "static-change-plan",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "file": "static-change-plan.v2.md",
-      "sha256": "05aee8f6da9ac09bad57dcdce3a2262084ec9721a10c4c4828daf5472942f449",
+      "sha256": "afe1413b60ff21c7451c444d0c667c44cdbe868f56e5ab4d044ba2d2ccec8809",
       "output": "changePlan",
-      "inputs": ["confirmed_issues", "source_files", "source_version_note"],
+      "inputs": ["confirmed_issues", "source_version_note", "source_files", "previous_changes", "user_adjustment"],
       "forbidden_inputs": ["credentials", "files_outside_scope"]
     }
   ]
