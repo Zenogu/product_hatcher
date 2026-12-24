@@ -8,7 +8,7 @@
 | `api/endpoints.v1.json` | 每個端點的方法、路徑、請求、回應與錯誤碼 |
 | `catalog/` | 錯誤碼、結果原因碼與中文說明 |
 | `model-tools/tools.v1.json` | Claude 自訂工具的名稱與輸入欄位 |
-| `model-tools/model-steps.v1.json` | 六個提示的正式名稱、可用輸入、輸出格式與候選設定 |
+| `model-tools/model-steps.v1.json` | 七個提示的正式名稱、可用輸入、輸出格式與候選設定 |
 | `catalog/persona-strategy.v1.json` | 六個策略值與固定規則文字 |
 | `scripts/derive.mjs` | 雜湊、畫面分組、同一動作、進展、任務結果、問題等級、座標、圖表統計、測試清單、修改版網址對應的參考演算法 |
 | `scripts/names.mjs` | 名稱檢查；文件、提示與評估只能用契約已有的名稱 |
@@ -34,6 +34,8 @@ npm run examples:build  # 重新產生 examples/valid；產出固定，git diff 
 ## 目前版本
 
 **1.2.0**（2026-12-24，G0b 補齊畫面所需欄位）。相對 1.1.0 有新增必填欄位與改名，屬不相容；因第一版尚未上線、沒有任何保存的資料，依下方規則不升主版號。工具版本維持 1.1.0。變更清單見 [決策 0003](../docs/decisions/0003-ux-contract-gaps.md)，前一版見 [決策 0002](../docs/decisions/0002-g0-contract-convergence.md)。
+
+2026-12-24 補上 `static-change-edits` 的名稱與輸入，並允許 `fileEdits` 為空清單。這些只用於模型請求，不改變任何保存的資料，所以版本維持 1.2.0；見 [決策 0004](../docs/decisions/0004-file-edits-prompt.md)。
 
 ## 改版規則
 
