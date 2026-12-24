@@ -20,6 +20,7 @@
     "test:browser": "vitest run --project browser",
     "test:e2e": "playwright test",
     "test:live": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --mode live",
+    "eval:live": "node --env-file-if-exists=.env evals/tool/cli.ts run",
     "check": "node scripts/check.mjs"
   },
   "dependencies": {

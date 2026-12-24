@@ -29,7 +29,7 @@ const FORBIDDEN = [
   /注意力|視線/, /(使用者|用戶|真人|人們)(都|也)?(沒有|沒|不會|未)注意到/, /真人(平均|大約|約|通常|會|也會|需要|感到|覺得)/,
   /(提高|提升|降低|影響|預測|增加|減少)[^，。；]{0,6}(轉換率|滿意度)/,
 ];
-const overclaims = (...texts: (string | null)[]) => texts.some((text) => text !== null && FORBIDDEN.some((pattern) => pattern.test(text.replace(/「[^」]*」/g, "「」"))));
+export const overclaims = (...texts: (string | null)[]) => texts.some((text) => text !== null && FORBIDDEN.some((pattern) => pattern.test(text.replace(/「[^」]*」/g, "「」"))));
 
 const unique = (ids: string[]) => [...new Set(ids)];
 const number = (n: number) => String(n).padStart(2, "0");
