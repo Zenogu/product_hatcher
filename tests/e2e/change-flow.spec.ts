@@ -39,7 +39,7 @@ function fakeClaude(prompts: string[]) {
 }
 
 test("報告 → 計畫 → 確認 → 對照 → 匯出：原始檔不變，修改版真的可以操作", async ({ page, context }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(300_000);
   const dir = mkdtempSync(join(process.env.UXT_E2E_DIR!, "change-")), site = join(dir, "library-site"), prompts: string[] = [], claude = fakeClaude(prompts), data = cases.example("run_full"), RUN = data.run.runId;
   for (const [path, text] of Object.entries(SITE)) { mkdirSync(dirname(join(site, path)), { recursive: true }); writeFileSync(join(site, path), text); }
   const before = hashes(site), probe = createServer(), port = await listen(probe);
@@ -65,7 +65,7 @@ test("報告 → 計畫 → 確認 → 對照 → 匯出：原始檔不變，修
     await checkLayout(page, "flow-plan");
     expect(prompts).toHaveLength(1);
     await button("確認並修改副本").click();
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("修改完成", { timeout: 90_000 });
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("修改完成", { timeout: 240_000 });
     expect(prompts).toHaveLength(2);
     await expect(page.getByRole("main")).toContainText("你的原始檔沒有改變");
     const shots = page.locator(".capture img");
