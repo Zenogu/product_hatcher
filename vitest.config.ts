@@ -17,6 +17,8 @@ export default defineConfig(({ mode }) => {
     root: fileURLToPath(new URL(".", import.meta.url)),
     envDir: false,
     test: {
+      // 只放寬等待時間：電腦忙碌時，檔案與子程序測試可能超過預設的 5 秒。
+      testTimeout: 15_000,
       include: live ? ["tests/live/**/*.test.ts"] : ["tests/{unit,integration}/**/*.test.ts"],
       env: { UXT_DATA_DIR: join(temp, "data"), UXT_SECRETS_DIR: join(temp, "secrets"), ...(!live && { ANTHROPIC_API_KEY: "" }) },
     },

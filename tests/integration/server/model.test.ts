@@ -1,11 +1,12 @@
 // 只連本機假伺服器，不連 Claude。
-import { cpSync, appendFileSync } from "node:fs";
+import { cpSync, appendFileSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect as globalExpect, test } from "vitest";
 import { createModel, ModelError, type ModelRequest } from "../../../src/server/model/index.ts";
 import { failure, fakeClaude, message, modelInfo, reply, ROOT, tempDir } from "./helpers.ts";
 
 const KEY = "sk-ant-FAKE-MODEL-TEST-0001";
+const PROMPT_IDS: string[] = JSON.parse(readFileSync(new URL("contracts/schemas/common.schema.json", ROOT), "utf8")).$defs.promptId.enum;
 const request: ModelRequest = { max_tokens: 1024, system: "s", messages: [{ role: "user", content: "hi" }], output_config: { effort: "medium" } };
 const connect = (baseURL: string, key: string | null = KEY) => createModel({ modelId: "claude-opus-5-6", baseURL, secrets: { apiKey: async () => key } });
 async function fails(work: Promise<unknown>): Promise<ModelError> {
@@ -122,16 +123,16 @@ describe.concurrent("Claude 連線", () => {
 
 describe("提示", () => {
   const secrets = { apiKey: async () => null }, base = { modelId: "m", baseURL: "http://127.0.0.1:9", secrets };
-  test("載入清單中的六份提示與版本", () => {
+  test("載入契約列出的全部提示與版本", () => {
     const { prompts } = createModel(base);
-    globalExpect(prompts.size).toBe(6);
+    globalExpect([...prompts.keys()]).toEqual(PROMPT_IDS);
     globalExpect(prompts.get("static-change-plan")).toMatchObject({ promptVersion: "static-change-plan-2.1.0", sha256: globalExpect.stringMatching(/^[0-9a-f]{64}$/) });
     globalExpect(prompts.get("action-decision")!.text.length).toBeGreaterThan(100);
   });
   test("內容與雜湊不符時拒絕載入，並指出檔案", () => {
     const dir = tempDir();
     cpSync(fileURLToPath(new URL("prompts/", ROOT)), dir, { recursive: true });
-    globalExpect(createModel({ ...base, promptDir: dir }).prompts.size).toBe(6);
+    globalExpect(createModel({ ...base, promptDir: dir }).prompts.size).toBe(PROMPT_IDS.length);
     appendFileSync(`${dir}/action-decision.v2.md`, " ");
     globalExpect(() => createModel({ ...base, promptDir: dir })).toThrow("action-decision.v2.md");
   });
