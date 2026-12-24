@@ -155,7 +155,9 @@ test("F03～F05、F10：同一專案連續三輪（強制關閉、停止、跑�
     expect(report.run).toMatchObject({ status: "completed", comparison: { baseRunId: second, changedSettings: [] } });
     expect(wrong(compare(report, plays))).toEqual([]);
     inOrder(report, plays.length);
-    expect(report.analysis.issues).toEqual([]);
+    // 分析確實完成，而且模型硬列的「執行錯誤」與「條件不足」問題都沒有被採用。
+    expect(report.analysis).toMatchObject({ status: "completed", issues: [] });
+    expect(claude.prompts.filter((x) => x.kind === "analysis").length).toBeGreaterThan(0);
 
     // 三輪都在，前兩輪沒有被改寫；每一輪都符合契約規則，也都能匯出。
     expect((await p.ok("GET", `/projects/${projectId}/runs`)).items.map((r: any) => r.runId)).toEqual([third, second, first]);
