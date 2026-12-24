@@ -6,9 +6,9 @@ import { checkLayout, watch } from "./helpers.ts";
 
 test.describe.configure({ mode: "parallel" });
 
-const STEP = { run: "執行測試", report: "查看報告", change: "修改介面（選用）" };
+const STEP = { report: "查看報告", change: "修改介面（選用）" };
 
-const NOT_OPEN = ["run", "report", "change"] as const;
+const NOT_OPEN = ["report", "change"] as const;
 for (const page_ of NOT_OPEN) {
   const title = PROJECT_PAGES[page_];
   test(`直接開啟「${title}」：步驟與選單正確，標示尚未開放`, async ({ page }) => {
