@@ -43,7 +43,8 @@ demo-site/                 受控示範站：scenarios/F01～F10，expected/ 為
 | `server/model` | Developer B | T05 建立，T07 補完 |
 | `server/browser` | Developer B | T07 建立介面，之後只由 T11 修改 |
 | `server/prep`、`routes/{projects,persona-set,task-spec}.ts` | Developer B | T08 |
-| `server/runner`、`routes/runs.ts` | Developer B | T13、T15 |
+| `server/runner` | Developer B | T13 |
+| `server/runs`、`routes/runs.ts` | Developer B | T15 |
 | `server/{analysis,export}`、`routes/reports.ts` | Developer B | T16、T18 |
 | `server/revision`、`routes/changes.ts` | Developer B | T20、T22 |
 | `src/web` | Developer A | T06、T09、T14、T21 |
