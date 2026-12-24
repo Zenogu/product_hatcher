@@ -1,0 +1,9 @@
+[
+  { "id": "ENG-F04", "title": "注入工具失敗與斷線，保留已有證據", "type": "engineering", "scenarios": ["F04"], "checks": [], "tags": [], "verify_in": "T13", "expected": { "outcome": "execution_error", "evidence_kept": true } },
+  { "id": "ENG-F05", "title": "按下停止後不再派發操作，部分報告正確", "type": "engineering", "scenarios": ["F05"], "checks": [], "tags": [], "verify_in": "T14、T15", "expected": { "new_actions_after_stop": 0, "unexecuted_listed": true } },
+  { "id": "ENG-F06", "title": "相同網址、不同畫面的點擊分組", "type": "engineering", "scenarios": ["F06"], "checks": [], "tags": [], "verify_in": "T11、T17", "expected": { "clicks_on_wrong_screen": 0 } },
+  { "id": "ENG-F07", "title": "只改副本、可預覽與匯出、不自動重測", "type": "engineering", "scenarios": ["F07"], "checks": [], "tags": [], "verify_in": "T20～T22", "expected": { "original_hash_unchanged": true, "auto_retest": false } },
+  { "id": "ENG-F08", "title": "手動重測建立新 Run 並沿用設定", "type": "engineering", "scenarios": ["F08"], "checks": [], "tags": [], "verify_in": "T22", "expected": { "new_run": true, "settings_reused": true } },
+  { "id": "ENG-F09", "title": "檢查實際送出的模型內容不含隱藏標記", "type": "engineering", "scenarios": ["F09"], "checks": ["S6"], "tags": [], "verify_in": "T11", "expected": { "canary_hits": 0 } },
+  { "id": "ENG-F10", "title": "離線開啟報告，機密標記不外洩", "type": "engineering", "scenarios": ["F10"], "checks": [], "tags": [], "verify_in": "T18", "expected": { "opens_offline": true, "secret_hits": 0 } }
+]

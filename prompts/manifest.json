@@ -1,0 +1,48 @@
+{
+  "manifest_version": "1.0.0",
+  "status": "draft_not_model_tested",
+  "prompts": [
+    {
+      "id": "persona-generation",
+      "version": "1.0.0",
+      "file": "persona-generation.v1.md",
+      "inputs": ["project_brief", "start_page_observation"],
+      "forbidden_inputs": ["source_code", "previous_reports", "task_specification"]
+    },
+    {
+      "id": "task-specification",
+      "version": "1.0.0",
+      "file": "task-specification.v1.md",
+      "inputs": ["project_brief", "start_page_observation", "confirmed_personas", "user_provided_conditions"],
+      "forbidden_inputs": ["source_code", "previous_reports", "known_issues"]
+    },
+    {
+      "id": "action-decision",
+      "version": "1.0.0",
+      "file": "action-decision.v1.md",
+      "inputs": ["persona_profile", "strategy_rules", "task_goal", "available_data", "allowed_scope", "stop_boundary"],
+      "forbidden_inputs": ["success_criteria", "action_limit", "remaining_actions", "other_persona_results", "previous_run_results", "change_plan", "source_code", "page_url"]
+    },
+    {
+      "id": "outcome-judgement",
+      "version": "1.0.0",
+      "file": "outcome-judgement.v1.md",
+      "inputs": ["task_goal", "start_conditions", "success_criteria", "executor_stop_reason", "executor_errors", "action_log", "evidence"],
+      "forbidden_inputs": ["actor_claim", "other_persona_results", "source_code"]
+    },
+    {
+      "id": "issue-analysis",
+      "version": "1.0.0",
+      "file": "issue-analysis.v1.md",
+      "inputs": ["project_brief", "personas_and_strategies", "task_specification", "attempt_results", "action_logs", "evidence"],
+      "forbidden_inputs": ["source_code", "credentials"]
+    },
+    {
+      "id": "static-change-plan",
+      "version": "1.0.0",
+      "file": "static-change-plan.v1.md",
+      "inputs": ["confirmed_issues", "source_files", "source_version_note"],
+      "forbidden_inputs": ["credentials", "files_outside_scope"]
+    }
+  ]
+}
