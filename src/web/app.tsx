@@ -7,6 +7,7 @@ import { usePathname } from "./navigation.ts";
 import { OverviewPage } from "./pages/overview.tsx";
 import { PersonasPage } from "./pages/personas.tsx";
 import { ProjectsPage } from "./pages/projects.tsx";
+import { ReportPage } from "./pages/report.tsx";
 import { SettingsPage } from "./pages/settings.tsx";
 import { NewProjectPage, SitePage } from "./pages/site.tsx";
 import { TasksPage } from "./pages/tasks.tsx";
@@ -40,6 +41,7 @@ function Page({ pathname }: { pathname: string }) {
     case "site": return <SitePage key={route.projectId} projectId={route.projectId} />;
     case "personas": return <PersonasPage key={route.projectId} projectId={route.projectId} />;
     case "tasks": return <TasksPage key={route.projectId} projectId={route.projectId} />;
+    case "report": return <ReportPage key={`${route.projectId}/${route.runId}`} {...route} />;
     default: return <NotOpenPage page={route.page} projectId={route.projectId} name="專案" />;
   }
 }

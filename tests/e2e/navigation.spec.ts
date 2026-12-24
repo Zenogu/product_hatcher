@@ -8,7 +8,7 @@ test.describe.configure({ mode: "parallel" });
 
 const STEP = { run: "執行測試", report: "查看報告", change: "修改介面（選用）" };
 
-const NOT_OPEN = ["run", "report", "change"] as const;
+const NOT_OPEN = ["run", "change"] as const;
 for (const page_ of NOT_OPEN) {
   const title = PROJECT_PAGES[page_];
   test(`直接開啟「${title}」：步驟與選單正確，標示尚未開放`, async ({ page }) => {
@@ -38,8 +38,8 @@ test("新專案與指定某一輪的網址", async ({ page }) => {
   await page.goto("/projects/new");
   await expect(page.locator(".nav-project")).toContainText("新專案");
   await expect(page.locator("[aria-current=step]")).toHaveText("網址與簡介");
-  await page.goto("/projects/prj_demo/report/run_a");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("測試報告");
+  await page.goto("/projects/prj_demo/run/run_a");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("執行測試");
 });
 
 test("不認得的網址有清楚說明，並可回到所有專案", async ({ page }) => {
