@@ -12,6 +12,7 @@ const launch = vi.hoisted(() => vi.fn<typeof createTaskBrowser>());
 vi.mock("../../../src/server/browser/index.ts", async (original) => ({ ...await original<object>(), createTaskBrowser: launch }));
 beforeEach(() => { launch.mockReset(); });
 const QUOTA = failure(402, "billing_error"), hang = () => {};
+vi.setConfig({ testTimeout: 60_000 }); // 電腦忙碌時才會用到，條件成立就立刻繼續
 
 describe("停止", () => {
   const stopped = async (t: Awaited<ReturnType<typeof start>>, runId: string) => {

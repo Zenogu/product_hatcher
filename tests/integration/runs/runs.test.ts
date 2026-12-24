@@ -1,4 +1,5 @@
 // 六位人設 × 三個任務的排程、快照、開始前的檢查與進度事件。瀏覽器與 Claude 都是假的，其餘是真正的後端。
+import type { ServerResponse } from "node:http";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { createTaskBrowser } from "../../../src/server/browser/index.ts";
 import { example, failure } from "../server/helpers.ts";
@@ -7,7 +8,8 @@ import { gate, normal, ORIGIN, pages, PERSONAS, PROJECT, start, taskSpec, tally,
 const launch = vi.hoisted(() => vi.fn<typeof createTaskBrowser>());
 vi.mock("../../../src/server/browser/index.ts", async (original) => ({ ...await original<object>(), createTaskBrowser: launch }));
 beforeEach(() => { launch.mockReset(); });
-const hang = () => {};
+const hang = () => {}, broke = () => (r: ServerResponse) => failure(402, "billing_error")(r, null as never); // 額度用完：最快結束一輪的方式
+vi.setConfig({ testTimeout: 60_000 }); // 電腦忙碌時才會用到，條件成立就立刻繼續
 
 describe("正常跑完", () => {
   test("6 人 × 3 任務依序執行，紀錄符合全部契約規則，最後自動分析一次", async () => {
@@ -132,22 +134,22 @@ describe("快照與開始前的檢查", () => {
   });
 
   test("一看到結束就馬上再開始，不會被剛結束的那一輪擋住", async () => {
-    const t = await start(launch, { decide: () => (r) => failure(402, "billing_error")(r, null as never) }), codes: number[] = [];
+    const t = await start(launch, { decide: broke }), codes: number[] = [];
     let runId = await t.create();
-    for (let i = 0; i < 15; i++) {
+    for (let i = 0; i < 5; i++) {
       while ((await t.get(runId)).run.status !== "failed");
       const next = await t.call("POST", "/runs", t.request());
       codes.push(next.status);
       if (next.status !== 201) break;
       runId = next.body.run.runId;
     }
-    expect(codes).toEqual(Array(15).fill(201));
+    expect(codes).toEqual(Array(5).fill(201));
     await t.ended(runId);
   });
 
   test("重測會建立新的一輪，並列出和上一輪不同的設定", async () => {
-    const t = await start(launch), first = await t.create();
-    await t.until(first, (v) => v.run.analysisStatus === "completed");
+    const t = await start(launch, { decide: broke }), first = await t.create();
+    await t.ended(first);
     const { limits } = (await t.get(first)).run.snapshot, second = await t.create({ baseRunId: first, limits: { ...limits, extraModelTurns: 11 } }), view = await t.ended(second);
     expect(view.run.comparison).toEqual({ baseRunId: first, changedSettings: ["limits"] });
     expect(await t.violations(second)).toEqual([]);

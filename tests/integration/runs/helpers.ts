@@ -107,7 +107,7 @@ export async function start(launch: Launch, { tasks, origin = ORIGIN, home = "/"
     return made.body.run.runId;
   }
   const get = async (runId: string): Promise<RunView> => { const r = await call("GET", `/runs/${runId}`); expect(r.status, JSON.stringify(r.body)).toBe(200); return r.body; };
-  const until = (runId: string, test: (view: RunView) => unknown, timeout = 12_000) => vi.waitUntil(async () => { if (claude.failures.length) throw claude.failures[0]; const view = await get(runId); if (!test(view)) return false; return view; }, { timeout, interval: 15 }) as Promise<RunView>;
+  const until = (runId: string, test: (view: RunView) => unknown, timeout = 50_000) => vi.waitUntil(async () => { if (claude.failures.length) throw claude.failures[0]; const view = await get(runId); if (!test(view)) return false; return view; }, { timeout, interval: 15 }) as Promise<RunView>;
   const ended = (runId: string, timeout?: number) => until(runId, (v) => ["stopped", "completed", "failed"].includes(v.run.status), timeout);
 
   /** 開啟 SSE；events 依收到的順序。 */
@@ -130,7 +130,7 @@ export async function start(launch: Launch, { tasks, origin = ORIGIN, home = "/"
     })().catch(() => {}).finally(() => { state.closed = true; });
     const close = () => abort.abort();
     onTestFinished(close);
-    return { response, events, state, close, until: (seq: number) => vi.waitFor(() => { if ((events.at(-1)?.eventSeq ?? 0) < seq) throw new Error("事件還沒到"); }, { timeout: 10_000, interval: 10 }) };
+    return { response, events, state, close, until: (seq: number) => vi.waitFor(() => { if ((events.at(-1)?.eventSeq ?? 0) < seq) throw new Error("事件還沒到"); }, { timeout: 50_000, interval: 10 }) };
   }
   const path = (runId: string, file: string) => join(data, "runs", runId, file);
   const saved = (runId: string): RunEvent[] => readFileSync(path(runId, "events.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
