@@ -11,6 +11,13 @@ export type Query =
   | { op: "focus"; frames: (Node | null)[] };
 export type Inspected = { points: { x: number; y: number }[]; chain: Link[]; submits: string[]; frame: number; x: number; y: number };
 
+/** 依 collect() 記下的位置找回元素。 */
+export function locate(at: string): Element | null {
+  let e: Element | null = document.documentElement;
+  for (const [, kind, index] of at.matchAll(/([/^])(\d+)/g)) e = (kind === "^" ? e?.shadowRoot : e)?.children[Number(index)] ?? null;
+  return e;
+}
+
 export function inspect(query: Query): Inspected {
   const out: Inspected = { points: [], chain: [], submits: [], frame: -1, x: 0, y: 0 };
   const up = (n: Element): Element | null => n.assignedSlot ?? (n.parentNode instanceof ShadowRoot ? n.parentNode.host : n.parentElement);

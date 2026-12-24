@@ -1,13 +1,14 @@
 // 一個工作階段＝一個獨立的 Chromium 程序，關閉後不留下 cookie、儲存或程序。
 import { spawn } from "node:child_process";
 import { debuglog } from "node:util";
-import { chromium, type Browser, type BrowserContext, type CDPSession, type Dialog, type Page } from "playwright";
+import { chromium, type Browser, type BrowserContext, type CDPSession, type Dialog, type Page, type Request } from "playwright";
 import type { ModelObservation } from "../../shared/generated/observation.schema.d.ts";
 import { isProductAddress } from "../../shared/derive.ts";
 import { classifyAccess, classifyFailure, type AccessResult } from "./access.ts";
 import { BrowserError } from "./errors.ts";
 import { startGate } from "./gate.ts";
-import { snapshot, VIEWPORT, type Snapshot } from "./snapshot.ts";
+import type { Noise } from "./noise.ts";
+import { snapshot, VIEWPORT, type Snapshot, type View } from "./snapshot.ts";
 
 export type SessionOptions = {
   /** 取消時立刻關閉瀏覽器，進行中的呼叫以 interrupted 結束。 */
@@ -44,7 +45,28 @@ const debug = debuglog("uxt-browser");
 const REDIRECTS = [301, 302, 303, 307, 308];
 const BUSY_TYPES = ["document", "script", "stylesheet", "xhr", "fetch"];
 
-type Tab = { page: Page; cdp: Promise<CDPSession>; busy: Set<unknown>; main: { status: number; challenge: boolean } | null; dialog: Dialog | null };
+export type Tab = {
+  page: Page; cdp: Promise<CDPSession>; busy: Set<unknown>; main: { status: number; challenge: boolean } | null; dialog: Dialog | null;
+  /** 還沒收到回應的整頁換頁。 */
+  leaving: unknown;
+  /** 最近一次整頁換頁失敗，而且不是被取消或取代。 */
+  loadFailed: boolean;
+  chooser: boolean;
+  /** 畫面串流的最後一格；只在對話框開著、無法截圖時使用。 */
+  frame: Buffer | null;
+};
+export type NetworkRequest = { url: string; method: string; resourceType: string; mainFrame: boolean };
+/** 只在產品內部使用的設定；openAndObserve 與 createSession 不會用到。 */
+export type EngineOptions = SessionOptions & {
+  /** 唯一放行的預覽埠：4311 或 4312。 */
+  previewPort?: number;
+  /** 不使用 service worker，並要求網頁減少動畫。 */
+  still?: boolean;
+  /** 送出請求前詢問；回傳 false 就取消，畫面停在原處。轉址後的每一站都會再問一次。 */
+  allow?: { every: boolean; check(request: NetworkRequest): boolean };
+};
+export type Look = Observed & { snap: Snapshot | null; earlier: Snapshot | null; tab: Tab };
+export type Engine = Awaited<ReturnType<typeof createEngine>>;
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -68,6 +90,12 @@ async function killBrowser(pid: number): Promise<void> {
 }
 
 export async function createSession(options: SessionOptions = {}): Promise<BrowserSession> {
+  const { open, observe, close } = await createEngine(options);
+  return { open, observe, close };
+}
+
+/** 工作階段的內部介面，供 task.ts 與 preview.ts 使用；不從 index.ts 匯出。 */
+export async function createEngine(options: EngineOptions = {}) {
   const { signal, navigationTimeoutMs = 30_000, settleTimeoutMs = 5_000, sampleIntervalMs = 500, dialogs = "keep" } = options;
   if (signal?.aborted) throw new BrowserError("interrupted");
 
@@ -75,7 +103,7 @@ export async function createSession(options: SessionOptions = {}): Promise<Brows
   const fatal = new Promise<never>((_, reject) => { fail = reject; });
   fatal.catch(() => {});
 
-  const gate = await startGate(options.blockedPorts);
+  const gate = await startGate(options.blockedPorts, options.previewPort);
   let browser: Browser, pid: number | undefined;
   try {
     const { ANTHROPIC_API_KEY: _omitted, ...env } = process.env; // 瀏覽器程序不需要金鑰
@@ -121,10 +149,13 @@ export async function createSession(options: SessionOptions = {}): Promise<Brows
   }
 
   const tabs: Tab[] = [];
+  /** 由目前的任務設定：遮蔽方式、已點開的下拉選單、雜訊紀錄。 */
+  const view: View & { noise?: Noise } = {};
+  const downloads = new Set<string>();
   let context: BrowserContext, wakeOnDialog: (() => void) | null = null, index = 0;
 
   function track(page: Page): void {
-    const tab: Tab = { page, cdp: context.newCDPSession(page), busy: new Set(), main: null, dialog: null };
+    const tab: Tab = { page, cdp: context.newCDPSession(page), busy: new Set(), main: null, dialog: null, leaving: null, loadFailed: false, chooser: false, frame: null };
     tab.cdp.catch(() => {});
     tabs.push(tab);
     page.on("close", () => { tabs.splice(tabs.indexOf(tab), 1); });
@@ -134,13 +165,48 @@ export async function createSession(options: SessionOptions = {}): Promise<Brows
       tab.dialog = dialog;
       wakeOnDialog?.();
     });
-    page.on("request", (r) => { if (BUSY_TYPES.includes(r.resourceType())) tab.busy.add(r); });
-    page.on("requestfailed", (r) => tab.busy.delete(r));
+    const whole = (r: Request) => { try { return r.isNavigationRequest() && r.frame() === page.mainFrame(); } catch { return false; } };
+    page.on("request", (r) => {
+      if (BUSY_TYPES.includes(r.resourceType())) tab.busy.add(r);
+      if (whole(r)) { tab.leaving = r; tab.loadFailed = false; }
+    });
+    page.on("requestfailed", (r) => {
+      tab.busy.delete(r);
+      if (!whole(r) || tab.leaving !== r) return;
+      tab.leaving = null;
+      tab.loadFailed = !/ERR_ABORTED|ERR_BLOCKED_BY_CLIENT/.test(r.failure()?.errorText ?? "");
+    });
+    page.on("download", (d) => { downloads.add(d.url()); });
     page.on("requestfinished", (r) => tab.busy.delete(r));
     page.on("response", (r) => {
       if (!r.request().isNavigationRequest() || r.frame() !== page.mainFrame() || REDIRECTS.includes(r.status())) return;
+      tab.leaving = null;
       tab.main = { status: r.status(), challenge: r.headers()["cf-mitigated"] === "challenge" };
     });
+  }
+
+  /** 在整個瀏覽器攔截，新分頁的第一個請求與轉址後的請求都不會漏掉。 */
+  async function guard({ every, check }: NonNullable<EngineOptions["allow"]>): Promise<void> {
+    const cdp = await browser.newBrowserCDPSession();
+    cdp.on("Fetch.requestPaused", async ({ requestId, request, resourceType, frameId }) => {
+      const url = request.url + (request.urlFragment ?? "");
+      const ask = (mainFrame: boolean) => check({ url, method: request.method, resourceType: resourceType.toLowerCase(), mainFrame });
+      try {
+        if (resourceType !== "Document") {
+          if (ask(false)) await cdp.send("Fetch.continueRequest", { requestId });
+          else await cdp.send("Fetch.failRequest", { requestId, errorReason: "BlockedByClient" });
+          return;
+        }
+        // 分頁最外層頁框的編號就是分頁的編號；iframe 不在分頁清單中。查不到清單時一律當作整頁。
+        const targets = (await cdp.send("Target.getTargets").catch(() => null))?.targetInfos, target = targets?.find((t) => t.targetId === frameId && t.type === "page");
+        const mainFrame = !targets || !!target;
+        if (ask(mainFrame)) return void await cdp.send("Fetch.continueRequest", { requestId });
+        await cdp.send("Fetch.failRequest", { requestId, errorReason: "Aborted" });
+        // 為了被擋下的網址而開的空白分頁沒有內容，一併關閉。
+        if (target?.openerId && !/^https?:/.test(target.url)) await cdp.send("Target.closeTarget", { targetId: target.targetId });
+      } catch { /* 分頁或瀏覽器已經關閉 */ }
+    });
+    await cdp.send("Fetch.enable", { patterns: [every ? { urlPattern: "*" } : { urlPattern: "*", resourceType: "Document" }] });
   }
 
   try {
@@ -153,7 +219,9 @@ export async function createSession(options: SessionOptions = {}): Promise<Brows
     context = await step("new context", browser.newContext({
       viewport: { width: VIEWPORT.width, height: VIEWPORT.height }, deviceScaleFactor: VIEWPORT.deviceScaleFactor,
       colorScheme: "light", locale: "zh-TW", timezoneId: "Asia/Taipei", acceptDownloads: false,
+      ...(options.still && { serviceWorkers: "block" as const, reducedMotion: "reduce" as const }),
     }), LAUNCH_TIMEOUT);
+    if (options.allow) await step("network rules", guard(options.allow), LAUNCH_TIMEOUT);
     await step("permissions", context.grantPermissions([]), LAUNCH_TIMEOUT); // 定位、通知、相機等一律拒絕
     context.on("page", track);
     await step("new page", context.newPage(), LAUNCH_TIMEOUT);
@@ -166,21 +234,25 @@ export async function createSession(options: SessionOptions = {}): Promise<Brows
   const current = (): Tab => { const tab = tabs.at(-1); if (!tab) throw new BrowserError("browser_tool_failed"); return tab; };
   const dialogOpened = () => new Promise<"dialog">((resolve) => { wakeOnDialog = () => resolve("dialog"); if (tabs.at(-1)?.dialog) resolve("dialog"); });
 
-  async function settle(tab: Tab): Promise<{ snap: Snapshot; screenshot: Buffer; settled: boolean }> {
-    const deadline = Date.now() + settleTimeoutMs;
-    let previous: string | null = null, failures = 0;
+  async function settle(tab: Tab): Promise<{ snap: Snapshot; earlier: Snapshot; screenshot: Buffer; settled: boolean }> {
+    const deadline = Date.now() + settleTimeoutMs, { noise } = view, shots: Snapshot[] = [];
+    const same = (a: Snapshot, b: Snapshot) => (noise ? noise.same(a, b) : a.key === b.key);
+    let previous: Snapshot | null = null, failures = 0;
     for (;;) {
       try {
-        let snap = await step("collect", snapshot(tab.page));
-        const stable = snap.key === previous, expired = Date.now() >= deadline;
+        let snap = await step("collect", snapshot(tab.page, view));
+        const expired = Date.now() >= deadline;
+        shots.push(snap);
+        if (expired) noise?.settleTimeout(shots);
+        const stable = previous !== null && same(previous, snap);
         if (expired || (stable && snap.loaded && tab.busy.size === 0)) {
           // 截圖前後的狀態相同，才能說截圖與觀察是同一個畫面。
           const { data } = await step("screenshot", (await tab.cdp).send("Page.captureScreenshot", { format: "png" }));
-          const after = await step("collect again", snapshot(tab.page)), same = after.key === snap.key;
-          if (same || expired) return { snap: after, screenshot: Buffer.from(data, "base64"), settled: same && stable };
+          const after = await step("collect again", snapshot(tab.page, view)), unchanged = same(snap, after);
+          if (unchanged || expired) return { snap: after, earlier: snap, screenshot: Buffer.from(data, "base64"), settled: unchanged && stable };
           snap = after;
         }
-        previous = snap.key;
+        previous = snap;
       } catch (error) {
         // 觀察到一半換頁，舊頁面的內容會失效；等新頁面再試。
         if (error instanceof BrowserError || tab.page.isClosed() || ++failures > 20) throw error;
@@ -192,7 +264,9 @@ export async function createSession(options: SessionOptions = {}): Promise<Brows
     }
   }
 
-  async function look(): Promise<Observed & { snap: Snapshot | null; tab: Tab }> {
+  let last: Look | null = null;
+  async function look(): Promise<Look> { return last = await observeNow(); }
+  async function observeNow(): Promise<Look> {
     for (let switched = 0; ; switched++) {
       const tab = current();
       let result: Awaited<ReturnType<typeof settle>> | "dialog";
@@ -211,19 +285,22 @@ export async function createSession(options: SessionOptions = {}): Promise<Brows
         const { dialog } = tab;
         const kind = (dialog?.type() ?? "alert") as NonNullable<ModelObservation["dialog"]>["kind"];
         return {
-          tab, snap: null, screenshot: null, settled: true,
-          observation: { observationIndex, viewport: VIEWPORT, scroll: { x: 0, y: 0 }, canScroll: { up: false, down: false, left: false, right: false }, elements: [], visibleText: "", visibleTextTruncated: false, dialog: { kind, message: (dialog?.message() ?? "").slice(0, 4000) }, openTabs },
+          tab, snap: null, earlier: null, screenshot: null, settled: true,
+          observation: { observationIndex, viewport: VIEWPORT, scroll: { x: 0, y: 0 }, canScroll: { up: false, down: false, left: false, right: false }, elements: [], visibleText: "", visibleTextTruncated: false, dialog: { kind, message: (view.redact ?? String)(dialog?.message() ?? "").slice(0, 4000) }, openTabs },
         };
       }
-      return { tab, snap: result.snap, screenshot: result.screenshot, settled: result.settled, observation: { observationIndex, viewport: VIEWPORT, ...result.snap.content, dialog: null, openTabs } };
+      return { tab, snap: result.snap, earlier: result.earlier, screenshot: result.screenshot, settled: result.settled, observation: { observationIndex, viewport: VIEWPORT, ...result.snap.content, dialog: null, openTabs } };
     }
   }
 
   return {
-    async open(url) {
+    tabs, view, downloads, context, current, step, failure, look, dialogOpened, sampleIntervalMs, navigationTimeoutMs,
+    /** open() 最後看到的畫面。 */
+    last: () => last,
+    async open(url: string): Promise<OpenResult> {
       let target: URL;
       try { target = new URL(url); } catch (error) { throw new BrowserError("url_not_allowed", error); }
-      if (!["http:", "https:"].includes(target.protocol) || target.username || target.password || isProductAddress(target.href)) throw new BrowserError("url_not_allowed");
+      if (!["http:", "https:"].includes(target.protocol) || target.username || target.password || (isProductAddress(target.href) && !(options.previewPort && target.origin === `http://127.0.0.1:${options.previewPort}`))) throw new BrowserError("url_not_allowed");
       const checkedAt = () => new Date().toISOString();
       const nothing = (error: unknown): OpenResult => {
         debug("no page: %s", error);
@@ -243,7 +320,7 @@ export async function createSession(options: SessionOptions = {}): Promise<Brows
         if (!/interrupted by another navigation/.test(String(error))) return nothing(error);
       }
 
-      const { tab, snap, ...seen } = await look();
+      const { tab, snap, earlier: _earlier, ...seen } = await look();
       const finalUrl = tab.page.url();
       if (!/^https?:/.test(finalUrl)) return nothing(`stopped at ${finalUrl}, tabs ${tabs.length}`); // 後續轉址失敗，停在瀏覽器的錯誤頁
       const verdict = classifyAccess({
@@ -252,7 +329,7 @@ export async function createSession(options: SessionOptions = {}): Promise<Brows
       });
       return { access: { ...verdict, checkedAt: checkedAt(), finalUrl: finalUrl.length <= 4096 ? finalUrl : null }, ...seen };
     },
-    async observe() {
+    async observe(): Promise<Observed> {
       const { observation, screenshot, settled } = await look();
       return { observation, screenshot, settled };
     },

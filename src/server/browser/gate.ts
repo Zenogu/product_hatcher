@@ -71,9 +71,15 @@ async function serve(client: Socket, blocked: ReadonlySet<number>): Promise<void
 
 export type Gate = { server: string; close(): void };
 
-/** extraPorts 只能增加封鎖的埠，不能解除預設封鎖。 */
-export async function startGate(extraPorts: readonly number[] = []): Promise<Gate> {
-  const blocked = new Set([...PRODUCT_PORTS, ...extraPorts]), clients = new Set<Socket>();
+/** extraPorts 只能增加封鎖的埠。唯一能放行的是一個預覽埠（ADR-0002、ADR-0004）；4310 永遠封鎖。 */
+export function blockedPorts(extraPorts: readonly number[] = [], previewPort: number | null = null): Set<number> {
+  const blocked = new Set([...PRODUCT_PORTS, ...extraPorts]);
+  if (previewPort === 4311 || previewPort === 4312) blocked.delete(previewPort);
+  return blocked;
+}
+
+export async function startGate(extraPorts: readonly number[] = [], previewPort: number | null = null): Promise<Gate> {
+  const blocked = blockedPorts(extraPorts, previewPort), clients = new Set<Socket>();
   const server = createServer((client) => {
     clients.add(client);
     client.on("error", () => client.destroy()).on("close", () => clients.delete(client));
