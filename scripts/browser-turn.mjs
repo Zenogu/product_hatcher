@@ -3,7 +3,7 @@
 import { createServer } from "node:net";
 
 /**
- * 等到輪到自己，回傳交還的函式。kind："check" 是 npm run check，"direct" 是單獨執行 vitest 或 playwright。
+ * 等到輪到自己，回傳交還的函式。kind："check" 是 npm run check，"direct" 是單獨執行 vitest 或 playwright，"preview-ports" 是使用固定埠 4311、4312 的測試。
  * 用具名管道當作鎖：程序結束或當掉時，系統會自動釋放。只有 Windows 需要（產品的支援平台）。
  */
 export async function browserTurn(kind) {
@@ -15,7 +15,7 @@ export async function browserTurn(kind) {
       server.listen(`\\\\.\\pipe\\ux-agent-tester-${kind}`, () => resolve(true));
     });
     if (held) return () => new Promise((resolve) => { server.close(() => resolve()); });
-    if (!waited) console.log("另一份測試正在使用瀏覽器，排隊等候中……");
+    if (!waited) console.log(`另一份測試正在使用${kind === "preview-ports" ? " 4311、4312 埠" : "瀏覽器"}，排隊等候中……`);
     await new Promise((resolve) => setTimeout(resolve, 1000));
   }
 }

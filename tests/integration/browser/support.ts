@@ -5,6 +5,7 @@ import { createServer, type RequestListener } from "node:http";
 import type { AddressInfo, Socket } from "node:net";
 import { promisify } from "node:util";
 import { inflateSync } from "node:zlib";
+import { onTestFinished } from "vitest";
 
 export async function serve(handler: RequestListener, host = "127.0.0.1") {
   const server = createServer(handler), sockets = new Set<Socket>();
@@ -59,3 +60,7 @@ export async function ownBrowsers(): Promise<{ pid: number; type: string }[]> {
   return all.filter((p) => mine.has(p.pid) && p.name === "chrome.exe" && alive(p.pid)).map(({ pid, type }) => ({ pid, type }));
 }
 export const alive = (pid: number) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+
+const { browserTurn }: { browserTurn: (kind: string) => Promise<() => void | Promise<void>> } = await import(new URL("../../../scripts/browser-turn.mjs", import.meta.url).href);
+/** 4311、4312 是固定埠：整台電腦同時只能有一個測試使用，其他的排隊。測試結束後自動交還；等候時間算在測試的時限內。 */
+export async function previewPortsTurn(): Promise<void> { onTestFinished(await browserTurn("preview-ports")); }

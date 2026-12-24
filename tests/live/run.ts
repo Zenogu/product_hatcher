@@ -1,18 +1,16 @@
 // 計畫、執行與保存。每次請求後都存檔，所以任何時候中斷都保留已有結果。
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type Anthropic from "@anthropic-ai/sdk";
-import { createModel, ModelError, type ModelRequest } from "../../src/server/model/index.ts";
+import { createModel, ModelError } from "../../src/server/model/index.ts";
 import { MAX_TURNS, singles, toolInputValid, turnRequest, turns, type Finding, type Single, type Turn } from "./checks.ts";
+import { createSender, OFFICIAL_URL, paidAccess, printNow, redactor, sdkVersion } from "./guard.ts";
 import { BudgetStop, createMeter, type Call } from "./meter.ts";
 import type { Screens } from "./pages.ts";
 import { bound, MODEL_IDS, PRICES, worstUsd, type Bound, type ModelId } from "./pricing.ts";
 import { planText, summary } from "./report.ts";
 
-export const OFFICIAL_URL = "https://api.anthropic.com";
-/** 只有暫時性的失敗才重送一次；重送同樣要先通過費用檢查。 */
-const RETRIES = 1, TIMEOUT_MS = 120_000;
-const sdkVersion: string = JSON.parse(readFileSync(new URL("../../node_modules/@anthropic-ai/sdk/package.json", import.meta.url), "utf8")).version;
+export { OFFICIAL_URL, parseMaxUsd, printNow } from "./guard.ts";
 
 export type PlanItem = { check: string; label: string; calls: number; inputTokens: number; outputTokens: number; worstUsd: number; roughUsd: number };
 export type Plan = { models: { model: ModelId; items: PlanItem[] }[]; calls: number; worstUsd: number; roughUsd: number };
@@ -67,15 +65,6 @@ export function prepare(screens: Screens) {
   return { checks, script, prompts: [...prompts.values()].map((p) => p.promptVersion), plan: makePlan(checks, script) };
 }
 
-export function parseMaxUsd(value: string | undefined): number {
-  const max = /^\d+(\.\d+)?$/.test(value?.trim() ?? "") ? Number(value) : NaN;
-  if (!(max > 0)) throw new Error("沒有執行：必須設定 UXT_MAX_USD（美元，大於 0 的數字），作為這次的花費上限。");
-  return max;
-}
-
-/** vitest 由 AI 代理執行時會藏起 console.log，所以直接寫到標準輸出，確保送出前就看得到費用。 */
-export const printNow = (text: string): void => { process.stdout.write(`${text}\n`); };
-
 export type RunOptions = {
   screens: Screens; env: Record<string, string | undefined>; outDir: string;
   /** 只有測試會指定本機假伺服器。 */
@@ -85,12 +74,10 @@ export type RunOptions = {
 export async function runLiveCheck({ screens, env, outDir, baseURL = OFFICIAL_URL, signal, print = printNow, retryWaitMs = 5_000 }: RunOptions): Promise<Report> {
   const { checks, script, prompts, plan } = prepare(screens);
   print(planText(plan));
-  const apiKey = env.ANTHROPIC_API_KEY?.trim();
-  if (!apiKey || env.UXT_ALLOW_PAID !== "1") throw new Error("沒有執行：必須同時有 ANTHROPIC_API_KEY 與 UXT_ALLOW_PAID=1。");
-  const maxUsd = parseMaxUsd(env.UXT_MAX_USD);
+  const { apiKey, maxUsd } = paidAccess(env);
   print(`這次的花費上限（UXT_MAX_USD）：US$${maxUsd}。${maxUsd < plan.worstUsd ? "低於最高費用，可能中途停止；已完成的結果仍會保存。" : "足以涵蓋最高費用（不含重送）。"}`);
 
-  const redact = (text: string) => text.replaceAll(apiKey, "[已遮蔽]").replace(/sk-ant-[\w-]+/g, "[已遮蔽]");
+  const redact = redactor(apiKey);
   const report: Report = {
     status: "running", stopReason: null, startedAt: new Date().toISOString(), finishedAt: null, maxUsd, chargedUsd: 0, sdkVersion, prompts, plan,
     models: MODEL_IDS.map((model) => ({ model, findings: [], notRun: [], turns: [] })), calls: [],
@@ -124,19 +111,7 @@ export async function runLiveCheck({ screens, env, outDir, baseURL = OFFICIAL_UR
   return report;
 
   async function runModel(result: ModelResult): Promise<void> {
-    const model = createModel({ modelId: result.model, baseURL, secrets: { apiKey: async () => apiKey! } });
-    const send = async (check: string, label: string, request: ModelRequest, history = 0): Promise<Anthropic.Message> => {
-      for (let attempt = 1; ; attempt++) {
-        // SDK 不自行重試，否則重試不會經過費用檢查。
-        const { value, failure, call } = await meter.run({ model: result.model, check, label, attempt }, request, history, () => model.send(request, { maxRetries: 0, timeoutMs: TIMEOUT_MS, ...(signal && { signal }) }));
-        report.chargedUsd = meter.spent();
-        save();
-        if (value) return value.message;
-        const temporary = failure instanceof ModelError && (failure.reason === "model_unavailable" || failure.reason === "model_timeout") && (call.httpStatus === null || call.httpStatus === 429 || call.httpStatus >= 500);
-        if (!temporary || attempt > RETRIES || meter.stopped()) throw failure;
-        await new Promise((resolve) => setTimeout(resolve, Math.min(60_000, Math.max(retryWaitMs, (call.retryAfterSeconds ?? 0) * 1000))));
-      }
-    };
+    const send = createSender({ meter, modelId: result.model, apiKey, baseURL, retryWaitMs, signal, onSettled: () => { report.chargedUsd = meter.spent(); save(); } });
     /** 停止或單項失敗時記下原因，其他項目照常進行。 */
     const attempt = async (label: string, work: () => Promise<void>) => {
       try { await work(); } catch (error) {

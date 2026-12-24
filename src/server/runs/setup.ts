@@ -35,7 +35,7 @@ type Step = { promptId: string; effort: "medium" | "high"; maxTokens: number };
 const modelSteps: Step[] = JSON.parse(readFileSync(new URL("../../../contracts/model-tools/model-steps.v1.json", import.meta.url), "utf8")).steps;
 const { toolsVersion } = JSON.parse(readFileSync(new URL("../../../contracts/model-tools/tools.v1.json", import.meta.url), "utf8")) as Pick<Snapshot["model"], "toolsVersion">;
 
-function modelSettings({ modelId, prompts }: SetupOptions["model"]): Snapshot["model"] {
+export function modelSettings({ modelId, prompts }: SetupOptions["model"]): Snapshot["model"] {
   const step = (promptId: keyof Snapshot["model"]["steps"]) => {
     const prompt = prompts.get(promptId), settings = modelSteps.find((s) => s.promptId === promptId);
     if (!prompt || !settings) throw new Error(`找不到 ${promptId} 的提示或設定`);

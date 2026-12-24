@@ -7,7 +7,7 @@ import { afterAll, expect, onTestFinished, test, vi } from "vitest";
 import { startDemoSite, type DemoSiteOptions } from "../../../demo-site/server.ts";
 import type { createTaskBrowser } from "../../../src/server/browser/index.ts";
 import { scan } from "../../../src/server/revision/scan.ts";
-import { ownBrowsers, serve } from "../browser/support.ts";
+import { ownBrowsers, previewPortsTurn, serve } from "../browser/support.ts";
 import { revisedCopy, scenarioDir } from "../demo-site/walk.ts";
 import { example } from "../server/helpers.ts";
 import { click, done, look, start as startWorld, statuses, tally, type Reply, type StartOptions, type TaskChange, type Turn } from "./helpers.ts";
@@ -63,7 +63,8 @@ test("操作送出後才停止：等操作結束並保存，不再操作網站",
 /** 4312 是契約固定的埠；被別的程式占用時據實失敗，不去停止對方。 */
 const portFree = (port: number) => new Promise<boolean>((go) => { const probe = createServer().once("error", () => go(false)).listen({ host: "127.0.0.1", port, exclusive: true }, () => probe.close(() => go(true))); });
 
-test("測試修改版：瀏覽器真的開啟 4312 的副本，原網站沒有收到請求", { timeout: 300_000 }, async () => {
+test("測試修改版：瀏覽器真的開啟 4312 的副本，原網站沒有收到請求", { timeout: 900_000 }, async () => {
+  await previewPortsTurn();
   for (const port of [4311, 4312]) expect(await portFree(port), `${port} 埠被其他程式占用，無法驗證修改版測試`).toBe(true);
   const GOAL = "安排好在東區分館領書", site = await demo(), startUrl = `${site.origin}/pickup/index.html`;
   const steps = (t: Turn): Reply => {
@@ -119,7 +120,8 @@ test("測試修改版：瀏覽器真的開啟 4312 的副本，原網站沒有�
   for (const port of [4311, 4312]) expect(await portFree(port)).toBe(true);
 });
 
-test("測修改版時記錄實際遇到的限制；換任務重新計算，字型與圖片不算", { timeout: 300_000 }, async () => {
+test("測修改版時記錄實際遇到的限制；換任務重新計算，字型與圖片不算", { timeout: 900_000 }, async () => {
+  await previewPortsTurn();
   expect(await portFree(4312), "4312 埠被其他程式占用，無法驗證預覽限制").toBe(true);
   const other = await serve((_, response) => { response.writeHead(200, { "access-control-allow-origin": "*" }).end("{}"); }), official = `http://127.0.0.1:${other.port}`, outside = `http://localhost:${other.port}`;
   onTestFinished(() => other.close());
