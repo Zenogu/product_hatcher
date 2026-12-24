@@ -1,16 +1,16 @@
 // 沒有金鑰、金鑰失效、額度不足時，真正的後端在各頁的說明。只有 Claude 是本機假伺服器。
-import { mkdirSync, mkdtempSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { startDemoSite } from "../../demo-site/server.ts";
 import { files, openStorage } from "../../src/server/storage/index.ts";
-import { expected, KEY, prepareProject, processesUsing, startClaude, startProduct, type Mode } from "../acceptance/world.ts";
+import { expected, KEY, leaks, prepareProject, processesUsing, startClaude, startProduct, type Mode } from "../acceptance/world.ts";
 import { seed } from "../integration/export/support.ts";
 import { hashes, writeTree } from "../integration/revision/product.ts";
 import * as cases from "../unit/report/fixtures.ts";
 
 test.use({ actionTimeout: 15_000 });
-const SLOW = 180_000, main = (page: Page) => page.getByRole("main"), press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
+const BAD = "sk-ant-FAKE-WRONG-KEY-3F8J1Z", SLOW = 180_000, main = (page: Page) => page.getByRole("main"), press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
 async function shoot(page: Page, name: string) {
   if (!process.env.UXT_SHOTS) return;
   mkdirSync(process.env.UXT_SHOTS, { recursive: true });
@@ -36,13 +36,26 @@ test("沒有金鑰、金鑰失效、額度不足：每一頁都說明原因與�
     await p.ok("POST", `/projects/${fresh}/access-check`);
     const runs = async () => (await p.ok("GET", `/projects/${ready.projectId}/runs`)).items;
 
+    // 先留下一輪停止的測試，重測頁才有上一輪可以沿用。
+    const earlier = (await p.ok("POST", "/runs", ready.request)).run.runId;
+    await p.ok("POST", `/runs/${earlier}/stop`);
+    await p.until(earlier, (v) => v.run.status === "stopped", 60_000);
+
     // 沒有金鑰：能做的先做，要用 Claude 的步驟直接說明並帶到設定。
     await p.ok("DELETE", "/settings/api-key");
     await page.goto(`${p.url}/settings`);
     await expect(main(page)).toContainText("連接你的 Claude 帳號");
     await shoot(page, "none-settings");
+    // 貼上無效的金鑰：不儲存，畫面與日誌都不重複內容。
+    await page.getByLabel("API 金鑰").fill(BAD);
+    await press(page, "驗證並儲存");
+    await expect(main(page)).toContainText("金鑰沒有通過驗證，尚未儲存", { timeout: 30_000 });
+    await shoot(page, "invalid-settings");
+    expect(await p.ok("GET", "/settings")).toMatchObject({ apiKeyConfigured: false });
+    expect([await page.content(), p.log()].filter((x) => x.includes(BAD))).toEqual([]);
     for (const [name, url, text] of [
       ["site", `${p.url}/projects/${fresh}/site`, "產生人設需要金鑰"], ["tasks", `${p.url}/projects/${ready.projectId}/tasks`, "開始測試需要金鑰"], ["change", `${reports}/change/${full.run.runId}`, "產生修改計畫需要金鑰"],
+      ["retest", `${p.url}/projects/${ready.projectId}/report/${earlier}/retest`, "開始測試需要金鑰"],
     ] as const) {
       await page.goto(url);
       await expect(main(page), name).toContainText(text);
@@ -115,4 +128,15 @@ test("沒有金鑰、金鑰失效、額度不足：每一頁都說明原因與�
     for (const { type, description } of test.info().annotations) console.log(`${type}：${description}`);
   } finally { await p.stop(); claude.close(); await site.close(); }
   await expect.poll(() => processesUsing(dir), { timeout: 30_000 }).toEqual([]);
+  expect(leaks(dir, [KEY, BAD])).toEqual([]);
+});
+
+test("機密搜尋本身有效：原文、UTF-16、網址編碼、Base64 與檔名都找得到，沒有機密時不誤報", () => {
+  const dir = mkdtempSync(join(process.env.UXT_E2E_DIR!, "scan-")), secret = "FAKE 密碼+scan/1234567890";
+  const forms = { "plain.txt": `x${secret}y`, "utf16.txt": Buffer.from(secret, "utf16le"), "url.txt": encodeURIComponent(secret), ...Object.fromEntries([0, 1, 2].map((n) => [`base64-${n}.txt`, Buffer.from(`${"a".repeat(n)}${secret}`).toString("base64")])) };
+  for (const [name, content] of Object.entries(forms)) writeFileSync(join(dir, name), content);
+  writeFileSync(join(dir, "clean.txt"), "沒有機密");
+  expect(leaks(dir, [secret]).map((x) => basename(x.split("：")[0]!)).sort()).toEqual(Object.keys(forms).sort());
+  writeFileSync(join(dir, "name-FAKE123456.txt"), "");
+  expect(leaks(dir, ["FAKE123456"])).toHaveLength(1);
 });
