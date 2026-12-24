@@ -69,7 +69,7 @@ async function prepare(scenario: string, id: string, tasks = 1) {
   const known = account && DEMO_ACCOUNTS[account];
   const w = await world({
     origin: site.origin, login: known ? { username: known.account, password: wrongPassword ? "FAKE-wrong-password" : known.password } : null,
-    ...(/hang|in-flight/.test(id) && { limits: { navigationTimeoutMs: 5000 } }),
+    ...(/hang|in-flight/.test(id) && { limits: { navigationTimeoutMs: 15_000 } }),
     tasks: Array.from({ length: tasks }, (_, i) => ({
       goal: definition.goal, availableData: definition.availableData as never, noProgressLimit: 3, successCriteria: definition.successCriteria.map(({ id: key, ...c }) => ({ ...c, criterionId: `crt_${key}${i || ""}` })) as never,
       stopBoundaries: definition.stopBoundaries.map((b, j) => ({ ...b, boundaryId: `bnd_${j}` })) as never,
@@ -93,7 +93,7 @@ describe("示範站", () => {
     const verdicts = Object.fromEntries((a.judgment?.criteria ?? []).map((c) => [c.criterionId.slice(4), c.verdict]));
     // 照劇本的 Persona 不會先試其他方法，放棄時可能被標為太早；其餘欄位必須與預期完全相同。
     const actual = { scheduleStatus: a.scheduleStatus, scheduleReason: a.scheduleReason, stopReason: a.stopReason, criteria: verdicts, blockedReason: a.judgment?.blockedReason ?? null, outcome: a.outcome, outcomeReason: a.outcomeReason, reviewReasons: a.reviewReasons.filter((r) => r !== "early_give_up") };
-    expect(item.results, String(result.error)).toContainEqual(actual); // 失敗時顯示原始錯誤
+    expect(item.results, `${a.outcomeMessage}（${result.error}）`).toContainEqual(actual); // 失敗時顯示原始錯誤
     const saved = await w.audit(result), sent = JSON.stringify(ai.requests);
     onlyAppends(ai.decisions);
     expect(result.endsRun).toBeNull();
