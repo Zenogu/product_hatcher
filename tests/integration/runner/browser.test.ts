@@ -70,7 +70,7 @@ async function prepare(scenario: string, id: string, tasks = 1) {
     origin: site.origin, login: known ? { username: known.account, password: wrongPassword ? "FAKE-wrong-password" : known.password } : null,
     ...(/hang|in-flight/.test(id) && { limits: { navigationTimeoutMs: 5000 } }),
     tasks: Array.from({ length: tasks }, (_, i) => ({
-      goal: definition.goal, availableData: definition.availableData as never, noProgressLimit: 3, successCriteria: definition.successCriteria.map(({ id: key, ...c }) => ({ ...c, criterionId: `crt_${key}` })) as never,
+      goal: definition.goal, availableData: definition.availableData as never, noProgressLimit: 3, successCriteria: definition.successCriteria.map(({ id: key, ...c }) => ({ ...c, criterionId: `crt_${key}${i || ""}` })) as never,
       stopBoundaries: definition.stopBoundaries.map((b, j) => ({ ...b, boundaryId: `bnd_${j}` })) as never,
       startConditions: { startUrl: `${site.origin}/${definition.startPage}`, ...(i && { session: "continue" as const }), ...(known && { login: "logged_in" as const, credentialRef: "cred_test" }) },
     })),
