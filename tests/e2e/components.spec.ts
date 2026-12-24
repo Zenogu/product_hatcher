@@ -17,7 +17,8 @@ test("還沒有頁面使用的元件：三種寬度無破版、重疊與錯誤",
   const seen = watch(page);
   await page.reload();
   await expect(page.getByRole("region", { name: "等你決定 用這 6 位人設？" })).toBeVisible();
-  await expect(page.locator(".nav li a")).toHaveCount(0); // 頁面還沒做好，流程允許也不變成連結
+  // 已完成而且流程允許的才是連結：任務還沒輪到，執行測試的頁面還沒做好。
+  await expect(page.locator(".nav li a")).toHaveText(["專案總覽", "網址與簡介", "受測人設"]);
   await expect(page.locator(".steps .done")).toHaveText("網址與簡介（已完成）");
   await checkLayout(page, "components");
   await page.setViewportSize({ width: 1280, height: 2200 });

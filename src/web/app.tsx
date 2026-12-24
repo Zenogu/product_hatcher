@@ -4,8 +4,12 @@ import { Card } from "./components/card.tsx";
 import { PageHead, PageLayout, ProjectLayout } from "./components/layout.tsx";
 import { Empty } from "./components/states.tsx";
 import { usePathname } from "./navigation.ts";
+import { OverviewPage } from "./pages/overview.tsx";
+import { PersonasPage } from "./pages/personas.tsx";
 import { ProjectsPage } from "./pages/projects.tsx";
 import { SettingsPage } from "./pages/settings.tsx";
+import { NewProjectPage, SitePage } from "./pages/site.tsx";
+import { TasksPage } from "./pages/tasks.tsx";
 import { parseRoute, pathTo, PROJECT_PAGES, type ProjectPage } from "./routes.ts";
 
 export function App() {
@@ -29,14 +33,19 @@ function Page({ pathname }: { pathname: string }) {
     // key：在「設定」與「更換金鑰」之間切換時重新開始，不留下前一個畫面的提示。
     case "settings": return <SettingsPage key="settings" />;
     case "settings-key": return <SettingsPage key="settings-key" changing />;
-    case "new-project": return <NotOpenPage page="site" name="新專案" />;
+    case "new-project": return <NewProjectPage />;
     case "not-found": return <NotFoundPage />;
+    // key：換到另一個專案時重新開始，不留下前一個專案的輸入與提示。
+    case "overview": return <OverviewPage key={route.projectId} projectId={route.projectId} />;
+    case "site": return <SitePage key={route.projectId} projectId={route.projectId} />;
+    case "personas": return <PersonasPage key={route.projectId} projectId={route.projectId} />;
+    case "tasks": return <TasksPage key={route.projectId} projectId={route.projectId} />;
     default: return <NotOpenPage page={route.page} projectId={route.projectId} name="專案" />;
   }
 }
 
 /** 還沒做好的頁面：外框與步驟照規格，內容只說明尚未開放，不放假資料。 */
-const NotOpenPage = ({ page, projectId, name }: { page: ProjectPage; projectId?: string; name: string }) => (
+const NotOpenPage = ({ page, projectId, name }: { page: ProjectPage; projectId: string; name: string }) => (
   <ProjectLayout page={page} projectId={projectId} name={name} status="專案功能尚未開放">
     <PageHead title={PROJECT_PAGES[page]} />
     <Card title="尚未開放">

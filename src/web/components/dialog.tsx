@@ -57,12 +57,12 @@ export function Dialog({ title, size = "medium", busy = false, onClose, onSubmit
   );
 }
 
-type ConfirmProps = { title: string; confirm: string; busy?: boolean; onConfirm: () => void; onClose: () => void; children: ReactNode };
+type ConfirmProps = { title: string; confirm: string; /** 取消按鈕的文字 */ cancel?: string; busy?: boolean; onConfirm: () => void; onClose: () => void; children: ReactNode };
 
 /** 移除、取代等動作前的確認。 */
-export const ConfirmDialog = ({ title, confirm, busy = false, onConfirm, onClose, children }: ConfirmProps) => (
+export const ConfirmDialog = ({ title, confirm, cancel = "取消", busy = false, onConfirm, onClose, children }: ConfirmProps) => (
   <Dialog title={title} size="small" busy={busy} onClose={onClose}
-    footer={<><Button busy={busy} onClick={onClose}>取消</Button><Button primary busy={busy} onClick={onConfirm}>{confirm}</Button></>}>
+    footer={<><Button busy={busy} onClick={onClose}>{cancel}</Button><Button primary busy={busy} onClick={onConfirm}>{confirm}</Button></>}>
     {children}
   </Dialog>
 );
