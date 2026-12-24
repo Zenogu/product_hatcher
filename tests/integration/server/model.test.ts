@@ -60,7 +60,7 @@ describe.concurrent("Claude 連線", () => {
 
   test("逾時會重試，仍逾時就回報", async ({ expect, onTestFinished }) => {
     const server = await fakeClaude([() => {}], onTestFinished);
-    expect(await fails(connect(server.url).send(request, { timeoutMs: 100, maxRetries: 1 }))).toMatchObject({ reason: "model_timeout", retryCount: 1 });
+    expect(await fails(connect(server.url).send(request, { timeoutMs: 1_000, maxRetries: 1 }))).toMatchObject({ reason: "model_timeout", retryCount: 1 });
     expect(server.requests).toHaveLength(2);
   });
 
