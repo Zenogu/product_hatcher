@@ -232,11 +232,13 @@ function Activity({ runId, actions, count }: { runId: string; actions: readonly 
   const last = actions.at(-1), evidenceId = last && (last.afterEvidenceId ?? last.beforeEvidenceId);
   const waiting = count ? "打開這頁之前的操作不會列在這裡，下一個操作完成後會更新。" : "這一項還沒有操作。";
   return (
-    <>
-      <Card title="最新畫面">
-        {last && evidenceId ? <LatestScreen key={evidenceId} src={evidenceImageUrl(runId, evidenceId)} caption={`${last.phase === "preparation" ? "準備動作" : "操作"} ${last.sequence} ${last.afterEvidenceId ? "之後" : "之前"}的測試畫面${last.afterEvidenceId ? "" : "（沒有操作後畫面）"}`} /> : <p className="footnote">{waiting}</p>}
-      </Card>
-      <Card title="最近的操作" actions="只列實際操作紀錄">{actions.length > 0 ? <RecentActions actions={actions} /> : <p className="footnote">{waiting}</p>}</Card>
-    </>
+    <Card title="最近的操作" actions="只列實際操作紀錄">
+      {last && evidenceId ? (
+        <div className="run-activity">
+          <LatestScreen key={evidenceId} src={evidenceImageUrl(runId, evidenceId)} caption={`${last.phase === "preparation" ? "準備動作" : "操作"} ${last.sequence} ${last.afterEvidenceId ? "之後" : "之前"}的測試畫面${last.afterEvidenceId ? "" : "（沒有操作後畫面）"}`} />
+          <RecentActions actions={actions} />
+        </div>
+      ) : <p className="footnote">{waiting}</p>}
+    </Card>
   );
 }

@@ -71,8 +71,8 @@ test("上一頁、下一頁、重新整理；換頁後焦點移到新標題", as
 });
 
 test("按住 Ctrl 點連結會開新分頁，原頁不變", async ({ page, context }) => {
-  await page.goto("/projects/prj_demo/run");
+  await page.goto("/projects/new");
   const [opened] = await Promise.all([context.waitForEvent("page"), page.getByRole("link", { name: "Claude 設定" }).click({ modifiers: ["Control"] })]);
   await expect(opened).toHaveURL("/settings");
-  await expect(page).toHaveURL("/projects/prj_demo/run");
+  await expect(page).toHaveURL("/projects/new");
 });

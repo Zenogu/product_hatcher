@@ -24,3 +24,9 @@
 .run-screen .shot { padding: 12px; }
 .run-screen img { height: auto; }
 .card > .run-count + .footnote, .segments + .footnote { margin-top: 10px; }
+.run-matrix tr:last-child > th { border-bottom: 0; }
+.run-matrix thead tr:last-child > th { border-bottom: 1px solid var(--line); }
+.run-activity { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (min-width: 1600px) { .run-activity { grid-template-columns: 520px minmax(0, 1fr); } }
+.run-activity .history { table-layout: fixed; }
+.run-activity .history th:first-child { width: 56px; }

@@ -1,4 +1,5 @@
 // 執行畫面的每一個狀態：攔截 API、假的進度事件、三種寬度檢查版面。真正的事件連線在 run-flow.spec.ts。
+import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import type { RunSummary, RunView } from "../../src/shared/generated/api.schema.d.ts";
 import { contractError, SETTINGS } from "../fixtures/web/contract.ts";
@@ -7,7 +8,7 @@ import { samplePng } from "../fixtures/web/png.ts";
 import { personas, project, tasks } from "../fixtures/web/prep-data.ts";
 import { action, analysisEvent, changes, fakeEvents, RUN_ID, runView, scroll, statusEvent, summary } from "../fixtures/web/run-data.ts";
 import * as reports from "../unit/report/fixtures.ts";
-import { checkLayout, watch } from "./helpers.ts";
+import { checkLayout as checkViewport, watch, WIDTHS } from "./helpers.ts";
 
 test.use({ actionTimeout: 10_000 });
 test.describe.configure({ mode: "parallel" });
@@ -16,6 +17,16 @@ const PNG = samplePng(1280, 800), AT = "/projects/prj_demo", RUN = `${AT}/run/${
 const main = (page: Page) => page.getByRole("main"), decision = (page: Page) => page.locator(".decision"), title = (page: Page) => page.getByRole("heading", { level: 1 });
 const spoken = (page: Page) => page.locator("[data-run-status]");
 const cell = (page: Page, persona: string, task: number) => page.getByRole("row", { name: new RegExp(`^${persona}`) }).getByRole("cell").nth(task - 1);
+
+/** 執行畫面比一個視窗長，另存整頁截圖才看得到矩陣。 */
+async function checkLayout(page: Page, name: string) {
+  await checkViewport(page, name);
+  if (!process.env.UXT_SHOTS) return;
+  for (const { width, height } of WIDTHS) {
+    await page.setViewportSize({ width, height });
+    await page.screenshot({ path: join(process.env.UXT_SHOTS, `full-${name}-${width}.png`), fullPage: true, animations: "disabled" });
+  }
+}
 
 type Data = { view: RunView; runs: RunSummary[] };
 async function open(page: Page, view: RunView, handlers: Handlers = {}, path = RUN) {
@@ -145,7 +156,7 @@ test("重新整理後以後端狀態為準，並說明較早的操作不在這�
 
 test("畫面證據讀不到：說明原因，不放替代圖", async ({ page }) => {
   const s = await open(page, runView(), { getEvidenceImage: () => contractError("not_found") });
-  await s.events.send({ type: "action.recorded", data: { action: action(1, { status: "unknown", stateChanged: null, settled: false, afterEvidenceId: null, urlAfter: null, progressResult: "indeterminate" }) } });
+  await s.events.send({ type: "action.recorded", data: { action: action(1, { status: "unknown", error: { code: "browser_error", message: "測試瀏覽器沒有回應。" }, stateChanged: null, settled: false, afterEvidenceId: null, urlAfter: null, progressResult: "indeterminate" }) } });
   await expect(main(page)).toContainText("畫面證據無法讀取。");
   await expect(main(page)).toContainText("操作 1 之前的測試畫面（沒有操作後畫面）");
   await expect(main(page)).toContainText("已送出，但無法確認結果");
