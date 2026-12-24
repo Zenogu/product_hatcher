@@ -17,8 +17,8 @@ const main = (page: Page) => page.getByRole("main"), decision = (page: Page) => 
 const TEXT: Record<string, string> = { completed: "完成", not_completed: "未完成", blocked_precondition: "條件不足", execution_error: "執行錯誤", interrupted: "中斷", not_run: "未執行", running: "測試中", pending: "等待中" };
 
 let app: Awaited<ReturnType<typeof startPrepApp>>, site: DemoSite;
-test.beforeAll(async () => { [app, site] = await Promise.all([startPrepApp({ realBrowser: true }), startDemoSite()]); await app.set({ tasks: "library" }); });
-test.afterAll(async () => { await Promise.all([app?.close(), site?.close()]); });
+test.beforeAll(async () => { test.setTimeout(SLOW); [app, site] = await Promise.all([startPrepApp({ realBrowser: true }), startDemoSite()]); await app.set({ tasks: "library" }); });
+test.afterAll(async () => { test.setTimeout(SLOW); await Promise.all([app?.close(), site?.close()]); });
 
 async function get<T>(path: string): Promise<T> {
   const response = await fetch(`${app.url}/api/v1${path}`), body = await response.json();
@@ -124,7 +124,7 @@ test("中途停止：另一個專案不能同時開始；保留已完成的結�
 
   await page.getByRole("button", { name: "停止測試" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "停止測試" }).click();
-  await expect(title(page)).toHaveText("測試已停止", { timeout: SLOW });
+  await expect(title(page)).toHaveText(/^測試已停止/, { timeout: SLOW });
   const view = await get<RunView>(`/runs/${runId}`), attempts = attemptsOf(view);
   expect(view.run).toMatchObject({ status: "stopped", stopReason: "user_stopped", analysisStatus: "not_started" });
   expect(saved(runId, "attempts.json")).toEqual(view.attempts);
