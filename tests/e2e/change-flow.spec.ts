@@ -173,7 +173,10 @@ test("完整流程：計畫 → 確認 → 只改副本 → 對照 → 手動重
 
     // 使用者自己按下才重測；測的是 4312 的副本。
     await follow(page, "用修改版重新測試");
+    await expect(page.getByRole("radio", { name: /^修改版第 1 版/ })).toBeChecked();
+    await expect(page.getByRole("radio")).toHaveCount(3); // 修改版、網址不變、改用其他網址
     await expect(page.getByRole("main")).toContainText("不能自行指定網址");
+    await expect(page.getByRole("main")).toContainText("仍會從那裡讀取"); // 寫死正式網址的檔案不會被擋（0003 實測），畫面不可說完全不連
     expect(product.runIds()).toEqual([run]);
     await checkLayout(page, "accept-retest");
     await press(page, "開始測試");

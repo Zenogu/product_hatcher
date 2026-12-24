@@ -2,7 +2,7 @@
 import { join } from "node:path";
 import { afterAll, expect, onTestFinished, test } from "vitest";
 import { createTaskBrowser, openPreviewPage } from "../../../../src/server/browser/index.ts";
-import { previewLimits } from "../../../../src/server/revision/compare.ts";
+import { comparePages, previewLimits } from "../../../../src/server/revision/compare.ts";
 import { absoluteLinks } from "../../../../src/server/revision/inspect.ts";
 import { createPreview } from "../../../../src/server/revision/preview.ts";
 import { scan } from "../../../../src/server/revision/scan.ts";
@@ -131,9 +131,21 @@ test("外部字型與圖片：照常載入，不列為限制", LONG, async () =>
 });
 
 test("外部與寫死正式網址的資料請求：會連過去，並記為限制", LONG, async () => {
-  const world = await outside(), result = await visit(world, { "index.html": page(`<p>內容</p><script>fetch('${world.other}/a.json'); fetch('${world.official}/b.json'); fetch('/none.json');</script>`) });
+  const world = await outside(), result = await visit(world, { "index.html": page(`<p>內容</p><script>fetch('${world.other}/a.json'); fetch('${world.official}/b.json'); fetch('/none.json').then((r) => r.text());</script>`) });
   const both = { got: ["外部 /a.json", "正式 /b.json"], limits: ["external_request", "local_request_missing", "site_link"] };
   expect([result.capture, result.test]).toEqual([both, both]);
+  // 網頁不讀 404 的內容時，執行測試仍記得到；拍截圖那邊目前會漏記（0003 的已知限制）。
+  expect((await visit(world, { "index.html": page("<p>內容</p><script>fetch('/none.json');</script>") })).test.limits).toEqual(["local_request_missing"]);
+});
+
+test("自己會變動的頁面：樣式動畫不影響對照；一直變的時鐘即使沒有修改也會顯示「畫面有改變」", LONG, async () => {
+  const compare = async (html: string) => {
+    const [before, after] = await Promise.all([preview({ "index.html": html }), preview({ "index.html": html })]);
+    const [result] = await comparePages({ open: openPreviewPage, signal: new AbortController().signal, url: (side, path) => `${{ before, after }[side].origin}/${path}` }, [{ path: "index.html", role: "entry", planItemIds: [] }], new Map([["index.html", html]]), "https://site.test/", async () => {});
+    return result!.visualChange;
+  };
+  expect(await compare(page("<h1>輪播</h1>", "<style>@keyframes move { to { margin-left: 400px } } h1 { animation: move 1s infinite alternate }</style>"))).toBe("same");
+  expect(await compare(page('<h1 id="t"></h1><script>setInterval(() => { document.querySelector("#t").textContent = performance.timeOrigin + performance.now(); }, 20)</script>'))).toBe("changed");
 });
 
 test("寫死正式網址的樣式、程式與圖片：目前會載入正式網站的舊檔，而且沒有提醒", LONG, async () => {
