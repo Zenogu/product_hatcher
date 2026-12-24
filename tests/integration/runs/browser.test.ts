@@ -110,7 +110,7 @@ test("測試修改版：瀏覽器真的開啟 4312 的副本，原網站沒有�
   expect([ended.run.status, statuses(ended).slice(0, 3)]).toEqual(["stopped", ["finished", "finished", "finished"]]);
   expect(await t.violations(runId)).toEqual([]);
 
-  const { evidence } = (await t.call("GET", `/runs/${runId}/report`)).body, urls: string[] = evidence.map((e: any) => e.state.url);
+  const { evidence } = (await t.call("GET", `/runs/${runId}/report`)).body, urls: string[] = evidence.map((e: any) => e.url);
   expect(urls).toContain("http://127.0.0.1:4312/reserve.html");
   expect(urls.every((url) => url.startsWith("http://127.0.0.1:4312/"))).toBe(true);
   expect(site.requests).toHaveLength(visits);
