@@ -57,7 +57,8 @@ function check(expect: ExpectStatic, result: OpenResult) {
 }
 const near = (expect: ExpectStatic, a: ModelObservation["elements"][number]["box"], b: typeof a) => { for (const k of ["x", "y", "width", "height"] as const) expect(Math.abs(a[k] - b[k]), `${k}：${a[k]} 與 ${b[k]}`).toBeLessThanOrEqual(1); };
 
-describe.concurrent("真正的 Chromium", { timeout: 120_000 }, () => {
+// 時限包含排隊等瀏覽器名額的時間；產品本身的時限另外由各測試檢查。
+describe.concurrent("真正的 Chromium", { timeout: 300_000 }, () => {
   test("各種隱藏方式都不外洩，看得到的內容仍保留", async ({ expect }) => {
     const { observation, named } = check(expect, await visit("/hidden"));
     for (const text of ["常見問題", "第一行", "看得到", "可見連結", "畫面上有的字", "透明層下的字"]) expect(observation.visibleText).toContain(text);

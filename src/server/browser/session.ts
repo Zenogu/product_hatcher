@@ -48,19 +48,23 @@ type Tab = { page: Page; cdp: Promise<CDPSession>; busy: Set<unknown>; main: { s
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-const run = (command: string, args: string[], env = process.env) => new Promise<void>((resolve) => {
-  spawn(command, args, { stdio: "ignore", windowsHide: true, env }).on("error", () => resolve()).on("close", () => resolve());
-});
-/** 連同子程序一起結束；只用於自己啟動、而且還活著的瀏覽器，不會誤殺重複使用的 pid。 */
-async function killTree(pid: number): Promise<void> {
-  if (process.platform === "win32") return run("taskkill", ["/PID", String(pid), "/T", "/F"]);
-  try { process.kill(pid, "SIGKILL"); } catch { /* 已經結束 */ }
-}
-/** 主程序當掉後，子程序可能多留十幾秒。同時核對父程序與 Playwright 的執行檔路徑，不碰其他瀏覽器。 */
-async function killOrphans(parent: number): Promise<void> {
-  if (process.platform !== "win32") return;
-  const script = "Get-CimInstance Win32_Process -Filter \"ParentProcessId=$env:UXT_PARENT\" | Where-Object { $_.ExecutablePath -eq $env:UXT_CHROMIUM } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }";
-  await run("powershell", ["-NoProfile", "-NonInteractive", "-Command", script], { SystemRoot: process.env.SystemRoot, PATH: process.env.PATH, UXT_PARENT: String(parent), UXT_CHROMIUM: chromium.executablePath() });
+// 主程序與子程序都要核對 Playwright 的執行檔路徑，所以不會碰到其他瀏覽器或重複使用的 pid。
+// 結束途中 Chromium 可能又開新的子程序，因此反覆檢查到沒有為止；ThreadCount 0 是已結束、只是還列在清單上的程序。
+const KILL_SCRIPT = `
+Get-CimInstance Win32_Process -Filter "ProcessId=$env:UXT_PID" | Where-Object { $_.ExecutablePath -eq $env:UXT_CHROMIUM } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+foreach ($i in 1..20) {
+  $left = @(Get-CimInstance Win32_Process -Filter "ParentProcessId=$env:UXT_PID" | Where-Object { $_.ExecutablePath -eq $env:UXT_CHROMIUM -and $_.ThreadCount -gt 0 })
+  if ($left.Count -eq 0) { break }
+  $left | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+  Start-Sleep -Milliseconds 100
+}`;
+/** 結束自己啟動的瀏覽器與它的所有子程序；主程序已經當掉時也適用。 */
+async function killBrowser(pid: number): Promise<void> {
+  if (process.platform !== "win32") { try { process.kill(pid, "SIGKILL"); } catch { /* 已經結束 */ } return; }
+  const env = { SystemRoot: process.env.SystemRoot, PATH: process.env.PATH, UXT_PID: String(pid), UXT_CHROMIUM: chromium.executablePath() };
+  await new Promise<void>((resolve) => {
+    spawn("powershell", ["-NoProfile", "-NonInteractive", "-Command", KILL_SCRIPT], { stdio: "ignore", windowsHide: true, env }).on("error", () => resolve()).on("close", () => resolve());
+  });
 }
 
 export async function createSession(options: SessionOptions = {}): Promise<BrowserSession> {
@@ -93,12 +97,10 @@ export async function createSession(options: SessionOptions = {}): Promise<Brows
     signal?.removeEventListener("abort", abort);
     fail(new BrowserError("interrupted"));
     // Chromium 正常關閉在忙碌的電腦上可能要 10 秒以上；設定檔本來就用完即丟，所以直接結束程序。
-    const killed = browser.isConnected() && running();
-    if (killed) await killTree(pid!);
-    else if (pid !== undefined) await killOrphans(pid);
+    if (pid !== undefined) await killBrowser(pid);
     // 之後 Playwright 會刪除暫存設定檔。程序已經結束，就不必等它。
     const cleaned = browser.close().catch(() => {});
-    if (!killed) await Promise.race([cleaned, sleep(CLOSE_TIMEOUT)]);
+    if (running() || pid === undefined) await Promise.race([cleaned, sleep(CLOSE_TIMEOUT)]);
     gate.close();
   })();
   const abort = () => { fail(new BrowserError("interrupted")); void close(); };
