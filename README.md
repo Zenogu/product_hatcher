@@ -101,7 +101,8 @@ notepad .env
 | `npm run contracts:check` | 檢查 `contracts/` 的格式、範例與文件 |
 | `npm run contracts:types` | 契約改變後，重新產生 `src/shared/generated/` |
 | `npm run test:live` | **會呼叫真實 Claude 並產生費用，執行後不會再問一次。** 先讀 [Claude 最小能力實測](docs/ai/live-check.md) |
+| `npm run eval:live` | 用真實 Claude 評估 AI 判斷品質，**同樣會產生費用，執行後不會再問一次。** 先讀 [語意評估](docs/ai/evaluation.md) |
 
-除了 `test:live`，測試都使用假的 Claude、暫存資料夾和臨時的埠，不會動到你的資料。同一台電腦有多份瀏覽器測試時會自動排隊。
+除了 `test:live` 與 `eval:live`，測試都使用假的 Claude、暫存資料夾和臨時的埠，不會動到你的資料。同一台電腦有多份瀏覽器測試時會自動排隊。
 
 設計與分工說明在 [docs/architecture/](docs/architecture/README.md)。

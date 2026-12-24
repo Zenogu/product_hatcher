@@ -1,6 +1,6 @@
 # 第一版畫面規格（T03）
 
-外觀沿用[設計圖](../../design/screens/)，功能以 [PRD](../../PRD.md) 與[決策 0001](../decisions/0001-mvp-scope-and-design.md) 為準。這是規格與線框，產品功能尚未實作。
+外觀沿用[設計圖](../../design/screens/)，功能以 [PRD](../../PRD.md) 與[決策 0001](../decisions/0001-mvp-scope-and-design.md) 為準。這是規格與線框；實際畫面在 `src/web/`，兩者不同時以[決策紀錄](../decisions/)與程式為準。
 
 | 文件 | 內容 |
 |---|---|
