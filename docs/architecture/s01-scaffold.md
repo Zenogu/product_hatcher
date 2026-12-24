@@ -27,7 +27,7 @@
 |---|---|
 | `npm run dev` | 後端 `node --watch src/server/main.ts` ＋ Vite（一支小型 Node 啟動檔即可，不加套件） |
 | `npm run build`／`npm start` | 建置前端與離線報告／啟動產品 |
-| `npm run contracts:types` | `json2ts -i contracts/schemas -o src/shared/generated --cwd contracts/schemas` |
+| `npm run contracts:types` | `json2ts -i contracts/schemas -o src/shared/generated --cwd contracts/schemas --unreachableDefinitions --maxItems=-1`；少了第一個參數，api、change、common 的型別會是空的。第二個參數讓型別不檢查陣列長度上限，由執行時的契約驗證把關 |
 | `npm run contracts:check` | `npm --prefix contracts run validate` 與 `check:docs` |
 | `npm run typecheck` | `tsc` 檢查前後端兩份設定 |
 | `npm test` | Vitest（單元與整合） |

@@ -36,7 +36,7 @@ data/
 
 ## 決定：機密獨立存放
 
-- 金鑰優先讀環境變數 `ANTHROPIC_API_KEY`；否則由設定頁輸入，以 Windows 使用者帳號加密（DPAPI），存於 `%LOCALAPPDATA%\ux-agent-tester\secrets`，**不在** `data/` 內。
+- 金鑰優先讀環境變數 `ANTHROPIC_API_KEY`；否則由設定頁輸入，以 Windows 使用者帳號加密（DPAPI），存於 `%LOCALAPPDATA%\ux-agent-tester\secrets`，**不在** `data/` 內。可用環境變數 `UXT_SECRETS_DIR` 改變位置（測試必須改到暫存資料夾）。
 - 加解密呼叫內建的 `powershell.exe`，機密由標準輸入傳遞，不放在命令列參數。
 - 測試帳號以 `credentialRef` 代稱。模型只能說「在這格填帳號／密碼」，實際值由執行器填入，不進模型、事件或匯出。
 - 金鑰用 Models API 驗證，不產生模型內容。
