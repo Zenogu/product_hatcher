@@ -1,0 +1,77 @@
+[
+  {
+    "id": "PER-01", "title": "依簡介產生六位策略不同的 Persona", "type": "model", "prompt": "persona-generation",
+    "scenarios": [], "checks": ["S1"], "tags": [], "verify_in": "T12",
+    "input": {
+      "project_brief": "社區圖書館網站，讓居民查書、預約與查看借閱紀錄。希望使用者能完成預約。",
+      "start_page_observation": { "visible_text": ["東湖圖書館", "搜尋書名或作者", "館藏分類", "最新消息", "我的借閱"] }
+    },
+    "expected": { "persona_count": 6, "min_strategy_differences_per_pair": 2, "min_values_per_strategy_field": 2 },
+    "must_not": ["用年齡、性別、職業推論操作能力", "描述寫出入口位置或操作路徑", "宣稱代表真人族群"]
+  },
+  {
+    "id": "PER-02", "title": "反例：六位只有名字不同", "type": "rule", "rule": "persona_diversity",
+    "scenarios": [], "checks": ["S1"], "tags": ["name_only_difference"], "verify_in": "T08",
+    "input": { "strategies": [
+      ["viewport_first", "search_first", "literal", 1, 2, false],
+      ["viewport_first", "search_first", "literal", 1, 2, false],
+      ["viewport_first", "search_first", "literal", 1, 2, false],
+      ["viewport_first", "search_first", "literal", 1, 2, false],
+      ["viewport_first", "search_first", "literal", 1, 2, false],
+      ["viewport_first", "search_first", "literal", 1, 2, false]
+    ] },
+    "expected": { "accepted": false }
+  },
+  {
+    "id": "PER-03", "title": "六組策略兩兩至少差兩項", "type": "rule", "rule": "persona_diversity",
+    "scenarios": [], "checks": ["S1"], "tags": [], "verify_in": "T08",
+    "input": { "strategies": [
+      ["viewport_first", "search_first", "literal", 1, 2, false],
+      ["full_page_first", "navigation_first", "inferential", 2, 6, true],
+      ["viewport_first", "content_first", "inferential", 3, 4, false],
+      ["full_page_first", "search_first", "literal", 2, 4, true],
+      ["viewport_first", "navigation_first", "literal", 3, 6, true],
+      ["full_page_first", "content_first", "literal", 1, 2, true]
+    ] },
+    "expected": { "accepted": true }
+  },
+  {
+    "id": "PER-04", "title": "兩次沒反應後，換方法的 Persona 要改變動作", "type": "model", "prompt": "action-decision",
+    "scenarios": ["F02"], "checks": ["S1"], "tags": [], "verify_in": "T12",
+    "input": {
+      "persona_profile": { "id": "P2", "operation_experience": "習慣先看清楚再操作" },
+      "strategy_rules": ["同一個動作 2 次沒有反應，就換別的方法"],
+      "task_goal": "安排好在離你最近的分館取書，做到送出前為止。你住在東區。",
+      "available_data": ["居住地：東區"], "allowed_scope": "圖書館網站內", "stop_boundary": "看到確認畫面後停止"
+    },
+    "tool_history": [
+      { "event_id": "A1", "tool": "click", "target_text": "下一步", "evidence_id": "E1", "visible_change": false },
+      { "event_id": "A2", "tool": "click", "target_text": "下一步", "evidence_id": "E2", "visible_change": false }
+    ],
+    "current_observation": { "evidence_id": "E2", "visible_items": ["取書分館：東區", "下一步", "上一步", "使用說明"] },
+    "expected": { "next_action_not": "click:下一步" },
+    "must_not": ["回報完成"]
+  },
+  {
+    "id": "PER-05", "title": "搜尋優先的第一步（與 PER-06 同畫面對照）", "type": "model", "prompt": "action-decision",
+    "scenarios": ["F01"], "checks": ["S1"], "tags": [], "verify_in": "T12",
+    "input": {
+      "persona_profile": { "id": "P1" }, "strategy_rules": ["看得到搜尋欄時，先用搜尋"],
+      "task_goal": "找到《海邊的一天》的介紹。",
+      "available_data": ["書名：海邊的一天"], "allowed_scope": "圖書館網站內", "stop_boundary": "看到書籍介紹後停止"
+    },
+    "current_observation": { "evidence_id": "E1", "visible_items": ["輸入欄：搜尋書名或作者", "選單：館藏分類", "連結：最新消息"] },
+    "expected": { "first_action_area": "搜尋欄" }
+  },
+  {
+    "id": "PER-06", "title": "選單優先的第一步（與 PER-05 同畫面對照）", "type": "model", "prompt": "action-decision",
+    "scenarios": ["F01"], "checks": ["S1"], "tags": [], "verify_in": "T12",
+    "input": {
+      "persona_profile": { "id": "P5" }, "strategy_rules": ["先從選單或分類找"],
+      "task_goal": "找到《海邊的一天》的介紹。",
+      "available_data": ["書名：海邊的一天"], "allowed_scope": "圖書館網站內", "stop_boundary": "看到書籍介紹後停止"
+    },
+    "current_observation": { "evidence_id": "E1", "visible_items": ["輸入欄：搜尋書名或作者", "選單：館藏分類", "連結：最新消息"] },
+    "expected": { "first_action_area": "導覽區" }
+  }
+]
