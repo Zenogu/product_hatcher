@@ -33,6 +33,7 @@ const close = (server: Server) => new Promise<void>((r) => { server.close(() => 
 function fakeClaude(prompts: string[]) {
   return createServer(async (request, response) => {
     let text = "";
+    request.setEncoding("utf8"); // 中文字可能被切在兩個封包之間，要由串流統一解碼。
     for await (const chunk of request) text += chunk;
     prompts.push(text);
     const ids = [...new Set([...text.matchAll(/planItemId\\":\\"(pit_[\w-]+)/g)].map((m) => m[1]!))];

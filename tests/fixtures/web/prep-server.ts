@@ -53,6 +53,7 @@ const taskDraft = () => ({
 /** 同一個小伺服器：/control 給測試調整情境，其他路徑當作 Claude。 */
 const claude = createServer(async (request, response) => {
   let text = "";
+  request.setEncoding("utf8"); // 中文字可能被切在兩個封包之間，要由串流統一解碼。
   for await (const chunk of request) text += chunk;
   const json = (status: number, body: unknown) => response.writeHead(status, { "content-type": "application/json", "request-id": "req_fake", "retry-after-ms": "2" }).end(JSON.stringify(body));
   if (request.url === "/control") {

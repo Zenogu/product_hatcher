@@ -40,7 +40,7 @@ const signIn = (site: DemoSite, id: SiteId, account: string, password: string) =
 function cli(...args: string[]) {
   const child = spawn(process.execPath, ["demo-site/server.ts", ...args], { cwd: ROOT });
   let output = "";
-  for (const stream of [child.stdout, child.stderr]) stream.on("data", (chunk) => { output += chunk; });
+  for (const stream of [child.stdout, child.stderr]) stream.setEncoding("utf8").on("data", (chunk) => { output += chunk; });
   return { child, closed: once(child, "close"), output: () => output };
 }
 

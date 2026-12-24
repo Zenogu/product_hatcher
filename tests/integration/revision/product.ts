@@ -62,6 +62,7 @@ async function startClaude(script: Script) {
   const take = <T>(list: readonly T[], n: number): T => list[Math.min(n, list.length) - 1]!;
   const server = createServer(async (request, response) => {
     let raw = "";
+    request.setEncoding("utf8"); // 中文字可能被切在兩個封包之間，要由串流統一解碼。
     for await (const chunk of request) raw += chunk;
     const send = (stop_reason: string, block: object) => reply(response, stop_reason, block), text = (value: unknown) => send("end_turn", { type: "text", text: JSON.stringify(value) });
     try {
@@ -112,7 +113,7 @@ export async function startProduct(dir: string, data: any, script: Script) {
       cwd: ROOT, stdio: ["ignore", "pipe", "pipe"], windowsHide: true,
       env: { ...process.env, UXT_PORT: String(port), UXT_DATA_DIR: dataDir, UXT_SECRETS_DIR: join(dir, "secrets"), UXT_MODEL_BASE_URL: claude.url, ANTHROPIC_API_KEY: "sk-ant-FAKE-ACCEPTANCE" },
     });
-    for (const stream of [own.stdout!, own.stderr!]) stream.on("data", (chunk) => { log += chunk; });
+    for (const stream of [own.stdout!, own.stderr!]) stream.setEncoding("utf8").on("data", (chunk) => { log += chunk; });
     for (const end = Date.now() + 60_000; !(await fetch(`${url}/api/v1/settings`).then((r) => r.ok, () => false)); await wait(100))
       if (own.exitCode !== null || Date.now() > end) throw new Error(`產品沒有啟動：${log}`);
   }

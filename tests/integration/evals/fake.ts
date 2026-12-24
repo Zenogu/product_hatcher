@@ -59,6 +59,7 @@ export async function startFake(override: Override = () => null) {
   const requests: { caseId: string; body: any; key: string | undefined }[] = [], cases = await known, counts = new Map<string, number>();
   const server = createServer(async (request, response) => {
     let raw = "";
+    request.setEncoding("utf8"); // 中文字可能被切在兩個封包之間，要由串流統一解碼。
     for await (const chunk of request) raw += chunk;
     const body = JSON.parse(raw), c = cases.get(key(body));
     if (!c) { response.writeHead(400).end("{}"); return; }

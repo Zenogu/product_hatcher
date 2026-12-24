@@ -24,6 +24,7 @@ export async function fakeClaude(handlers: Handler[], finished: typeof onTestFin
   const requests: Seen[] = [];
   const server = createServer(async (request, response) => {
     let text = "";
+    request.setEncoding("utf8"); // 中文字可能被切在兩個封包之間，要由串流統一解碼。
     for await (const chunk of request) text += chunk;
     const seen = { method: request.method!, url: request.url!, headers: request.headers, body: text ? JSON.parse(text) : null };
     requests.push(seen);

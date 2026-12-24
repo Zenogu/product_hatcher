@@ -135,8 +135,9 @@ test("外部與寫死正式網址的資料請求：會連過去，並記為限�
   const world = await outside(), result = await visit(world, { "index.html": page(`<p>內容</p><script>fetch('${world.other}/a.json'); fetch('${world.official}/b.json'); fetch('/none.json').then((r) => r.text());</script>`) });
   const both = { got: ["外部 /a.json", "正式 /b.json"], limits: ["external_request", "local_request_missing", "site_link"] };
   expect([result.capture, result.test]).toEqual([both, both]);
-  // 網頁不讀 404 的內容時，執行測試仍記得到；拍截圖那邊目前會漏記（0003 的已知限制）。
-  expect((await visit(world, { "index.html": page("<p>內容</p><script>fetch('/none.json');</script>") })).test.limits).toEqual(["local_request_missing"]);
+  // 網頁不讀 404 的內容時，瀏覽器不會回報請求結束；兩邊仍都要記到。
+  const unread = await visit(world, { "index.html": page("<p>內容</p><script>fetch('/none.json');</script>") });
+  expect([unread.capture.limits, unread.test.limits]).toEqual([["local_request_missing"], ["local_request_missing"]]);
 });
 
 test("自己會變動的頁面：樣式動畫不影響對照；一直變的時鐘即使沒有修改也會顯示「畫面有改變」", LONG, async () => {

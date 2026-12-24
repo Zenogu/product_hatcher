@@ -127,7 +127,7 @@ test("真正的程序：回應、日誌、data 資料夾與命令列都沒有機
   const launch = () => {
     const child = spawn(process.execPath, ["src/server/main.ts"], { cwd: ROOT, env: { ...process.env, ANTHROPIC_API_KEY: "", UXT_PORT: String(port), UXT_DATA_DIR: join(dir, "data"), UXT_SECRETS_DIR: join(dir, "secrets"), UXT_MODEL_BASE_URL: claude.url } });
     let output = "";
-    for (const stream of [child.stdout, child.stderr]) stream.on("data", (chunk) => { output += chunk; });
+    for (const stream of [child.stdout, child.stderr]) stream.setEncoding("utf8").on("data", (chunk) => { output += chunk; });
     return { child, closed: once(child, "close"), output: () => output };
   };
   const base = `http://127.0.0.1:${port}`, bodies: string[] = [];
@@ -142,7 +142,7 @@ test("真正的程序：回應、日誌、data 資料夾與命令列都沒有機
     await expect.poll(backend.output, { timeout: 15_000 }).toContain("已啟動");
     // 持續記錄後端啟動的子程序命令列；一直執行到被關閉。
     watcher = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", `[Console]::Out.WriteLine('watching'); while ($true) { Get-CimInstance Win32_Process -Filter 'ParentProcessId=${backend.child.pid}' | ForEach-Object { [Console]::Out.WriteLine($_.CommandLine) } }`], { stdio: ["ignore", "pipe", "ignore"] });
-    watcher.stdout!.on("data", (chunk) => { commandLines += chunk; });
+    watcher.stdout!.setEncoding("utf8").on("data", (chunk) => { commandLines += chunk; });
     await expect.poll(() => commandLines, { timeout: 15_000 }).toContain("watching");
 
     const second = launch();

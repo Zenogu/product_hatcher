@@ -117,6 +117,7 @@ const raw = (origin: string, path: string, options: { method?: string; headers?:
     const { hostname, port } = new URL(origin);
     httpRequest({ hostname, port, path, agent: false, ...options }, async (response) => {
       let body = "";
+      response.setEncoding("utf8"); // 中文字可能被切在兩個封包之間，要由串流統一解碼。
       for await (const chunk of response) body += chunk;
       resolve({ status: response.statusCode!, headers: response.headers, body });
     }).on("error", reject).end();
