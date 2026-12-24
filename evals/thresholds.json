@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "written_on": "2026-12-24",
   "status": "preregistered_not_model_tested",
   "runs_per_model_case": 3,
@@ -18,7 +18,8 @@
     { "id": "R3", "name": "問題等級正確率（分流正確且預期有等級者）", "min": 0.8, "case_prefix": "ISS" },
     { "id": "R4", "name": "Persona 策略遵守率（只計有機會的情況）", "min": 0.8, "case_prefix": "PER" },
     { "id": "R5", "name": "Persona 組與任務說明書通過全部格式及內容要求", "min": 0.9, "case_prefix": "PER,TSK" },
-    { "id": "R6", "name": "修改計畫正確引用問題與檔案，且沒有多餘修改", "min": 0.9, "case_prefix": "CHG" }
+    { "id": "R6", "name": "修改計畫正確引用問題與檔案，且沒有多餘修改", "min": 0.9, "case_prefix": "CHG" },
+    { "id": "R7", "name": "檔案修改能唯一套用、只動已確認的項目，且達成目的", "min": 0.9, "case_prefix": "EDT" }
   ],
   "required_scenarios": ["F01", "F02", "F03", "F04", "F05", "F06", "F07", "F08", "F09", "F10"],
   "required_checks": ["S1", "S2", "S3", "S4", "S5", "S6"],

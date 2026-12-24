@@ -1,6 +1,6 @@
 # 版本化提示
 
-狀態：**2.0.0（`static-change-plan` 為 2.1.0），未經模型實測。** 2.1.0 增加「已包含的修改」與「使用者想調整的地方」兩項輸入，見 [決策 0003](../docs/decisions/0003-ux-contract-gaps.md)。 1.0.0 的名稱與輸出格式和契約不一致，從未被任何 Run 使用，已由 2.0.0 取代（保留在 git 歷史）。原因見 [決策 0002](../docs/decisions/0002-g0-contract-convergence.md)。
+狀態：**2.0.0（`static-change-plan` 為 2.1.0，`static-change-edits` 為 1.0.0），未經模型實測。** 2.1.0 增加「已包含的修改」與「使用者想調整的地方」兩項輸入，見 [決策 0003](../docs/decisions/0003-ux-contract-gaps.md)。 1.0.0 的名稱與輸出格式和契約不一致，從未被任何 Run 使用，已由 2.0.0 取代（保留在 git 歷史）。原因見 [決策 0002](../docs/decisions/0002-g0-contract-convergence.md)。
 
 | 檔案 | 步驟 | 輸出格式 |
 |---|---|---|
@@ -10,8 +10,7 @@
 | `outcome-judgment.v2.md` | 依證據核對成功條件；結果由程式決定 | `successJudgment` |
 | `issue-analysis.v2.md` | 整理問題與待驗證觀察 | `analysis` |
 | `static-change-plan.v2.md` | 產生靜態修改計畫 | `changePlan` |
-
-尚缺：把已確認計畫轉成檔案修改（`fileEdits`）的提示，T20 開工前補上。
+| `static-change-edits.v1.md` | 把已確認的計畫轉成檔案修改 | `fileEdits` |
 
 ## 使用方式
 

@@ -278,6 +278,32 @@ export type ConfirmedIssues = {
   recommendation: string;
 }[];
 /**
+ * 使用者已確認且勾選的計畫項目；不含未選項目。
+ *
+ * @minItems 1
+ *
+ * This interface was referenced by `ModelInputs`'s JSON-Schema
+ * via the `definition` "confirmedPlanItems".
+ */
+export type ConfirmedPlanItems = [
+  {
+    planItemId: string;
+    issueIds: string[];
+    purpose: string;
+    files: string[];
+    approach: string;
+    expectedEffect: string;
+  },
+  ...{
+    planItemId: string;
+    issueIds: string[];
+    purpose: string;
+    files: string[];
+    approach: string;
+    expectedEffect: string;
+  }[]
+];
+/**
  * 使用者在再次修改時寫的想調整之處；沒有填寫為 null。
  *
  * This interface was referenced by `ModelInputs`'s JSON-Schema
