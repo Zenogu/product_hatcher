@@ -6,6 +6,7 @@
 
 - 模型看到的截圖就是證據，不另外補拍。操作前 `beforeEvidenceId` 是模型決策時所見；操作後另存 `afterEvidenceId`，並可作為下一個操作的「操作前」。
 - 若決策後畫面自行改變，執行器在送出前發現 `stateKeySha256` 不同，就不點擊，回報 `target_not_visible` 並提供新畫面。
+- 每筆證據保存當時的可見文字 `visibleText`、可否捲動 `canScroll` 與排除的雜訊區數；判定與分析引用的文字以它核對。
 - 證據在執行當下寫入，產生報告時只能引用，不能新增。
 
 ## 座標
@@ -57,11 +58,15 @@
 
 | 等級 | 引用的任務中必須有 | 意義 |
 |---|---|---|
-| `blocker` 阻斷 | 至少一個 `not_completed` | 介面問題使任務無法完成 |
-| `major` 重大阻礙 | 至少一個 `completed` | 完成了，但明顯繞路或反覆嘗試 |
-| `minor` 輕微困擾 | 至少一個 `completed` | 完成了，有誤解或多餘操作 |
+| `blocker` 阻斷 | 至少一個 `not_completed`，且 `reviewReasons` 為空 | 介面問題使任務無法完成 |
+| `major` 重大阻礙 | 至少一個 `completed`，其多餘操作 ≥ 3，或同一動作連續無進展 ≥ 2 | 完成了，但明顯繞路或反覆嘗試 |
+| `minor` 輕微困擾 | 至少一個 `completed`，其多餘操作 1～2 | 完成了，有誤解或多餘操作 |
+
+模型在 `relatedActionIds` 指出哪些操作屬於同一問題，次數與 `major`／`minor` 由程式的 `frictionLevel` 計算。多餘操作 = 沒有進展的操作，加上走錯後返回的操作。門檻由 T12 校準。
+
+- 觀察事實 `observedFact`、影響 `impact`、推測原因 `possibleCause` 與建議 `recommendation` 分欄；推測可留空，介面必須標示「推測」。
 
 - 問題必須有證據、重現步驟（每步對應真實 `actionId`）與建議，且只能引用 `completed`／`not_completed` 的任務。條件不足、執行錯誤、中斷都不能當成問題。
-- 不符合上述規則，或只是推測，就放進 `observations`（待驗證觀察），沒有等級。
+- 不符合上述規則，或只是推測，就放進 `observations`（待驗證觀察），沒有等級，並以 `howToVerify` 寫明驗證方法。
 - 後端驗證模型分析時，引用不存在或等級不符的問題**降為待驗證觀察**，`whyUnverified` 寫明原因；引用不存在的 ID 一律移除，不補造。
 - 受影響的 Persona 與任務由 `affectedAttemptIds` 推導，不另存。人數不得換算成真人比例。

@@ -1,62 +1,64 @@
-# 給架構師的契約需求
+# AI 需求在契約中的位置
 
-這是**需求清單，不是 schema**。英文名稱除 PRD 已有者外都是暫用名，由架構師決定正式名稱，再由協調者收斂。收斂後，提示、案例與檢查腳本中的暫用名要一起更新。
+原本的需求清單已於 G0 收斂。本頁記錄每項的去向；正式定義以 [`contracts/`](../../contracts/README.md) 為準，理由見 [決策 0002](../decisions/0002-g0-contract-convergence.md)。
 
-## 1. 各實體需要的資訊
+## 1. 各實體
 
-| 實體 | 需要的資訊 | 為什麼／限制 |
+| 實體 | 需求 | 契約位置 |
 |---|---|---|
-| Persona | PRD 欄位＋六個策略值（`scan_scope`、`entry_preference`、`label_matching`、`switch_after`、`give_up_after`、`review_before_submit`） | 固定選項；差異檢查見 persona-strategy.md |
-| PersonaSet | 差異檢查結果 | 不通過不可確認；數量「剛好六位」由程式檢查 |
-| TaskSpecification | 每條**成功條件有獨立 ID** | 判定要逐條對證據 |
-| | 可用資料與登入條件分開；登入只存引用 | 密碼不進提示與匯出 |
-| | 洩露檢查結果與使用者是否看過警示 | 任務目標含介面文字時提醒 |
-| | 生成時無法確認的條件清單 | 請使用者補充，不替他假設 |
-| Run | 各步驟的提示 ID＋版本＋內容雜湊、模型 ID、effort、工具版本 | 結果可追溯 |
-| TaskAttempt | 排程狀態、結果、停止原因**三者分開** | 停止原因由程式寫 |
-| | 判定狀態：已判定／尚未判定 | 判定模型不可用時不補造結果 |
-| | `needs_review` 與原因 | 附加標記，不是第五種結果 |
-| | 逐條成功條件判定與證據引用 | `completed` 必備 |
-| | 操作模型的結束主張 | 只存紀錄，不送判定步驟 |
-| | 操作數、模型回合數、連續無進展次數、走不通次數 | 都由程式計算 |
-| ActionEvent | 動作簽章、是否計數、執行成功與否、進展結果（`progress`／`no_progress`／`indeterminate`） | 規則見 action-and-progress-rules.md |
-| | 動作前後證據 ID；模型一句理由（標示為模型敘述） | 理由不可當證據 |
-| | 目標的可見文字、外觀類型、所在區塊（導覽／主要內容／其他） | 策略檢查需要 |
-| Evidence | 當時可見文字、可見元素、可見狀態指紋、雜訊區 | 複核引用與進展判定 |
-| | 頁面是否可捲動、是否已到底 | 策略檢查需要 |
-| Issue | 觀察事實、影響、可能原因（可空）、建議分欄 | 避免推測混入事實 |
-| | 歸因的事件 ID 與程式算出的次數 | 核對等級 |
-| Observation | 為何不能確定、如何驗證；**沒有等級欄** | 與 Issue 分流 |
-| ChangePlan | 每項引用問題 ID、檔案、修改目的、預期效果、取捨；來源版本雜湊 | 版本改變時確認失效 |
+| Persona | 六個策略值 | `strategy`；規則文字在 [persona-strategy](../../contracts/catalog/persona-strategy.v1.json) |
+| PersonaSet | 差異檢查結果 | 不另存；由 `diversityProblems` 重算，API 回傳 `diversityCheck`，確認前必須通過（R05） |
+| | 生成時的假設 | `assumptions` |
+| TaskSpecification | 成功條件獨立 ID | `criterionId`，由後端產生 |
+| | 可用資料與登入分開 | `availableData`、`requiredData`、`login`；登入只存 `credentialRef` |
+| | 洩露檢查與使用者看過警示、缺少的條件 | `reviewItems`；納入確認雜湊 |
+| Run | 提示 ID、版本、雜湊、模型、effort、工具版本 | `snapshot.model`：`steps`、`modelId`、`toolsVersion` |
+| TaskAttempt | 排程狀態、結果、停止原因分開 | `scheduleStatus`、`outcome`（與 `outcomeReason`）、`stopReason` |
+| | 已判定／尚未判定 | `judgmentStatus` |
+| | 需要複查與原因 | `reviewReasons` |
+| | 逐條判定與證據 | `judgment.criteria` |
+| | Persona 的主張 | `personaReport` |
+| | 各種計數 | `actionCount`、`modelTurnCount`、`deadEndCount`；連續無進展在每筆操作的 `noProgressStreak` |
+| ActionEvent | 同一動作、執行結果、進展 | `sameActionKey`、`status`、`progressResult`；每筆 ActionEvent 都計數，不另設欄位 |
+| | 前後證據與一句理由 | `beforeEvidenceId`、`afterEvidenceId`、`modelReason` |
+| | 目標文字、類型、區塊 | `target` 的 `label`、`role`、`region` |
+| Evidence | 可見文字、指紋、雜訊區、可否捲動 | `visibleText`、`progressSha256`、`noiseRegionCount`、`canScroll` |
+| | 可見元素清單 | 不放進 Evidence；完整觀察存在本機檔案，不匯出（ADR-0003） |
+| Issue | 事實、影響、推測、建議分欄 | `observedFact`、`impact`、`possibleCause`、`recommendation` |
+| | 歸因的操作與次數 | `relatedActionIds`；次數由程式重算，不另存 |
+| Observation | 為何不確定、如何驗證，沒有等級 | `whyUnverified`、`howToVerify` |
+| ChangePlan | 問題、檔案、目的、效果、取捨、來源雜湊 | `items`、`notPlanned`、`sourceManifestSha256` |
 
-## 2. 停止原因需要能區分
+## 2. 停止原因
 
-以下是語意，不是正式代碼：操作模型回報完成、操作模型回報做不到且被接受、操作模型回報缺少條件、操作上限、重複動作無進展、模型回合上限、模型格式錯誤或拒答、起始條件檢查失敗、碰到任務邊界、工具錯誤、網站連線錯誤、使用者停止。
+| 語意 | 代碼 |
+|---|---|
+| 回報完成／做不到／缺少條件 | `persona_claimed_completed`／`persona_gave_up`／`persona_reported_blocked` |
+| 操作上限／重複無進展／模型回合上限 | `action_limit_reached`／`no_progress_limit_reached`／`model_turn_limit_reached` |
+| 碰到任務邊界 | `stop_boundary_reached` |
+| 格式錯誤／拒答／空轉 | `model_output_invalid`／`model_refused`／`idle_turn_limit_reached` |
+| 起始條件不成立 | `start_state_not_reached` 等條件不足原因碼 |
+| 工具或連線錯誤 | `browser_crashed`、`site_unreachable` 等執行錯誤原因碼 |
+| 使用者停止 | 不是 `stopReason`；用 `scheduleReason` 的 `user_stopped` |
 
-## 3. 操作模型的工具需要
+## 3. 工具
 
-| 工具 | 參數 | 限制 |
-|---|---|---|
-| 觀察 | 無 | 不計操作數；回傳截圖＋可見元素清單 |
-| 點擊、懸停 | 本次觀察的臨時編號，或截圖座標 | 編號過期時回錯誤，不猜測 |
-| 輸入文字 | 目標、文字或**機密資料的代號** | 執行器代換密碼，模型看不到明碼 |
-| 捲動 | 方向、目標容器 | 距離由執行器固定 |
-| 按鍵 | 白名單按鍵 | |
-| 上一頁／下一頁／重新整理 | 無 | 不提供任意網址 |
-| 等待 | 無 | 固定短時間；不計操作數 |
-| 結束回報 | 類型（完成／做不到／缺少條件）、一句可見依據 | 只是主張 |
+以 [tools.v1.json](../../contracts/model-tools/tools.v1.json) 為準。與原需求不同處：
 
-每個工具結果回傳：是否執行、是否可見改變、新截圖與可見元素。**不回傳**連續無進展次數、剩餘操作數、內部選擇器或錯誤堆疊。受測網頁文字以 JSON 編碼並標明來源。
+- 「上一頁／重新整理」合併為 `navigate`，另有回起始頁與回上一個分頁；不提供往前一頁。
+- 另有 `select_option` 與 `respond_dialog`，因為下拉選單與瀏覽器對話框無法只靠點擊可靠處理。
+- 捲動距離由模型提供，但比較同一動作時不看距離。
+- 所有操作工具都要填 `reason`；`ToolResult` 不回傳剩餘次數。
 
-## 4. 需要一起決定的事項
+## 4. N1～N8
 
-| # | 事項 | AI 端建議 |
-|---|---|---|
-| N1 | 人工停止時，執行中任務的表示方式 | 不給四類結果，另以排程狀態表示「被停止」 |
-| N2 | 8 px、500 ms、5 秒、畫面差異比例等數值 | 先當候選，T11 以示範站校準 |
-| N3 | 固定視窗尺寸 | 1280×800、縮放比例 1 |
-| N4 | 官方瀏覽器工具組或自訂工具 | 自訂工具 |
-| N5 | 模型回合與重試上限 | 見 action-and-progress-rules.md 第 5 節 |
-| N6 | 同一 Persona 任務之間的瀏覽器狀態 | 依任務起始條件建立並檢查 |
-| N7 | 起始條件檢查由誰執行 | 程式先檢查可機械判斷的部分，其餘由判定步驟看起始畫面 |
-| N8 | 停止條件可調範圍 | 不低於 1；低於 Persona 的 `switch_after` 時要求確認 |
+| # | 結論 |
+|---|---|
+| N1 人工停止 | 需求負責人決定：`interrupted`、`outcome` 為 null，不判成敗 |
+| N2 數值 | 16 px、500 ms、5 秒先作預設；像素差異比例不採用，T11 校準後再決定 |
+| N3 視窗 | 1280×800、比例 1，定案 |
+| N4 工具 | 自訂工具，定案；T07 驗證 API 接受度 |
+| N5 回合與重試 | 操作上限 × 2 ＋ 10；空轉第 3 次提醒、第 5 次停止；格式錯誤 3；重試 2。T07 實測 |
+| N6 任務間瀏覽器狀態 | 依 `startConditions.session` |
+| N7 起始條件檢查 | 程式先檢查；其餘列入 `unverified`，由判定步驟看畫面 |
+| N8 提前停止範圍 | 維持最小 2：設 1 會讓任何一次失誤就停止。低於 `switchAfter` 時以 `strategy_limit_conflict` 提醒 |

@@ -1,8 +1,8 @@
 # AI 方法規格（T04）
 
-版本：1.0.0（2026-12-24）　狀態：**規格完成，尚未做任何模型實測**
+版本：2.0.0（2026-12-24，G0 收斂後）　狀態：**規格完成，尚未做任何模型實測**
 
-依據：[PRD](../../PRD.md)、[實作計畫](../../IMPLEMENTATION_PLAN.md)、[決策 0001](../decisions/0001-mvp-scope-and-design.md)。
+依據：[PRD](../../PRD.md)、[實作計畫](../../IMPLEMENTATION_PLAN.md)、[決策 0001](../decisions/0001-mvp-scope-and-design.md)、[決策 0002](../decisions/0002-g0-contract-convergence.md)。
 
 | 文件 | 回答的問題 |
 |---|---|
@@ -12,7 +12,7 @@
 | [outcome-rules.md](outcome-rules.md) | 四種任務結果怎麼判、要什麼證據 |
 | [issue-classification.md](issue-classification.md) | 問題怎麼分級、推測放哪裡 |
 | [model-settings.md](model-settings.md) | 候選模型與設定，附官方來源 |
-| [contract-needs.md](contract-needs.md) | 請架構師納入契約的欄位與限制 |
+| [contract-needs.md](contract-needs.md) | 每項需求最後放在契約哪裡 |
 | [prompt-leak-review.md](prompt-leak-review.md) | 提示逐份人工檢查是否洩露答案 |
 
 提示在 [`prompts/`](../../prompts/README.md)，評估門檻與案例在 [`evals/`](../../evals/README.md)。
@@ -25,4 +25,4 @@
 
 ## 名稱約定
 
-PRD 已有的名稱（例如 `completed`、TaskAttempt）直接沿用。其他英文名稱都是**暫用名**，正式名稱以架構師的契約為準，對照見 contract-needs.md。文中標示「候選值」的數字，都要經 T07／T12 實測才能定稿。
+所有欄位、工具、原因碼與提示名稱都以 [`contracts/`](../../contracts/README.md) 為唯一正式來源；使用不存在的名稱時，`node evals/check-cases.mjs` 會失敗。執行細節見 [執行規則](../architecture/runtime-rules.md)。文中標示「候選值」的數字，都要經 T07／T12 實測才能定稿。

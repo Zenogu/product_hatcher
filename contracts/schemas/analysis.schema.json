@@ -10,7 +10,7 @@
     "runId": { "$ref": "common.schema.json#/$defs/runId" },
     "status": { "$ref": "common.schema.json#/$defs/analysisStatus" },
     "message": { "anyOf": [{ "$ref": "common.schema.json#/$defs/text" }, { "type": "null" }] },
-    "promptVersion": { "anyOf": [{ "$ref": "common.schema.json#/$defs/shortText" }, { "type": "null" }] },
+    "promptVersion": { "anyOf": [{ "$ref": "common.schema.json#/$defs/promptVersion" }, { "type": "null" }] },
     "modelId": { "anyOf": [{ "$ref": "common.schema.json#/$defs/shortText" }, { "type": "null" }] },
     "generatedAt": { "anyOf": [{ "$ref": "common.schema.json#/$defs/timestamp" }, { "type": "null" }] },
     "issues": { "type": "array", "items": { "$ref": "#/$defs/issue" } },
@@ -25,14 +25,16 @@
     "issue": {
       "title": "Issue",
       "type": "object", "additionalProperties": false,
-      "required": ["issueId", "severity", "title", "description", "impact", "affectedAttemptIds", "reproductionSteps", "evidenceIds", "recommendation"],
+      "required": ["issueId", "severity", "title", "observedFact", "impact", "possibleCause", "affectedAttemptIds", "relatedActionIds", "reproductionSteps", "evidenceIds", "recommendation"],
       "properties": {
         "issueId": { "$ref": "common.schema.json#/$defs/issueId" },
         "severity": { "$ref": "common.schema.json#/$defs/severity" },
         "title": { "$ref": "common.schema.json#/$defs/shortText" },
-        "description": { "$ref": "common.schema.json#/$defs/text" },
-        "impact": { "$ref": "common.schema.json#/$defs/text" },
+        "observedFact": { "$ref": "common.schema.json#/$defs/text", "description": "只寫紀錄中發生的事，不寫原因。" },
+        "impact": { "$ref": "common.schema.json#/$defs/text", "description": "對本輪任務的影響。" },
+        "possibleCause": { "anyOf": [{ "$ref": "common.schema.json#/$defs/text" }, { "type": "null" }], "description": "推測，介面必須標示「推測」；沒有根據時為 null。" },
         "affectedAttemptIds": { "allOf": [{ "$ref": "#/$defs/attemptIds" }, { "minItems": 1 }], "description": "受影響 Persona 與任務由此推導，不另存一份。" },
+        "relatedActionIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/actionId" }, "description": "模型歸因於此問題的操作；次數與 major／minor 由程式依這些操作計算。" },
         "reproductionSteps": {
           "type": "array", "minItems": 1, "maxItems": 50,
           "items": {
@@ -48,15 +50,15 @@
       "title": "Observation",
       "description": "待驗證觀察：僅屬推測，沒有等級。",
       "type": "object", "additionalProperties": false,
-      "required": ["observationId", "title", "description", "whyUnverified", "relatedAttemptIds", "evidenceIds", "recommendation"],
+      "required": ["observationId", "title", "description", "whyUnverified", "howToVerify", "relatedAttemptIds", "evidenceIds"],
       "properties": {
         "observationId": { "$ref": "common.schema.json#/$defs/observationId" },
         "title": { "$ref": "common.schema.json#/$defs/shortText" },
         "description": { "$ref": "common.schema.json#/$defs/text" },
         "whyUnverified": { "$ref": "common.schema.json#/$defs/text" },
+        "howToVerify": { "$ref": "common.schema.json#/$defs/text" },
         "relatedAttemptIds": { "$ref": "#/$defs/attemptIds" },
-        "evidenceIds": { "$ref": "#/$defs/evidenceIds" },
-        "recommendation": { "anyOf": [{ "$ref": "common.schema.json#/$defs/text" }, { "type": "null" }] }
+        "evidenceIds": { "$ref": "#/$defs/evidenceIds" }
       }
     }
   }

@@ -4,7 +4,7 @@
   "title": "ActionEvent",
   "description": "一次動作嘗試。每一筆 phase=task 的事件不論成敗都計一次操作。",
   "type": "object", "additionalProperties": false,
-  "required": ["schemaVersion", "actionId", "runId", "personaId", "taskId", "attemptId", "phase", "sequence", "modelTurn", "kind", "target", "params", "status", "dispatched", "stateChanged", "sameActionKey", "noProgressStreak", "url", "urlAfter", "beforeEvidenceId", "afterEvidenceId", "click", "error", "startedAt", "endedAt"],
+  "required": ["schemaVersion", "actionId", "runId", "personaId", "taskId", "attemptId", "phase", "sequence", "modelTurn", "kind", "target", "params", "modelReason", "status", "dispatched", "settled", "stateChanged", "progressResult", "sameActionKey", "noProgressStreak", "url", "urlAfter", "beforeEvidenceId", "afterEvidenceId", "click", "error", "startedAt", "endedAt"],
   "properties": {
     "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
     "actionId": { "$ref": "common.schema.json#/$defs/actionId" },
@@ -20,22 +20,26 @@
       "anyOf": [
         { "type": "null" },
         {
-          "type": "object", "additionalProperties": false, "required": ["elementId", "role", "label", "box"],
+          "type": "object", "additionalProperties": false, "required": ["elementId", "role", "label", "region", "box"],
           "properties": {
             "elementId": { "anyOf": [{ "$ref": "common.schema.json#/$defs/elementId" }, { "type": "null" }] },
             "role": { "type": ["string", "null"], "maxLength": 60 },
             "label": { "type": ["string", "null"], "maxLength": 500, "description": "畫面上實際可見的文字；沒有可見文字則為 null。" },
+            "region": { "enum": ["navigation", "main", "other", null], "description": "目標所在區塊，只供評估 Persona 策略；不得傳給模型。" },
             "box": { "anyOf": [{ "$ref": "common.schema.json#/$defs/box" }, { "type": "null" }] }
           }
         }
       ]
     },
     "params": { "type": "object" },
+    "modelReason": { "anyOf": [{ "$ref": "common.schema.json#/$defs/text" }, { "type": "null" }], "description": "模型自述的一句理由。只是模型敘述，不可當成證據；執行器自行執行的準備動作為 null。" },
     "status": { "enum": ["in_progress", "succeeded", "failed", "rejected", "unknown"], "description": "rejected：執行器規則攔下；unknown：已送出但無法確認結果。in_progress 只存在執行期紀錄。" },
     "dispatched": { "type": "boolean", "description": "輸入是否確實送達瀏覽器。" },
-    "stateChanged": { "type": ["boolean", "null"], "description": "progressSha256 前後是否不同；無法判定時為 null。" },
+    "settled": { "type": "boolean", "description": "操作後畫面是否在 settleTimeoutMs 內穩定並成功取得狀態。" },
+    "stateChanged": { "type": ["boolean", "null"], "description": "progressSha256 前後是否不同；settled=false 或沒有操作後畫面時為 null。" },
+    "progressResult": { "$ref": "common.schema.json#/$defs/progressResult", "description": "由 derive.mjs 的 replayProgress 計算。" },
     "sameActionKey": { "$ref": "common.schema.json#/$defs/sha256" },
-    "noProgressStreak": { "type": "integer", "minimum": 0 },
+    "noProgressStreak": { "type": "integer", "minimum": 0, "description": "同一動作連續沒有進展的次數；indeterminate 不增加也不歸零。" },
     "url": { "$ref": "common.schema.json#/$defs/httpUrl" },
     "urlAfter": { "anyOf": [{ "$ref": "common.schema.json#/$defs/httpUrl" }, { "type": "null" }] },
     "beforeEvidenceId": { "$ref": "common.schema.json#/$defs/evidenceId" },
@@ -62,7 +66,7 @@
         {
           "type": "object", "additionalProperties": false, "required": ["code", "message"],
           "properties": {
-            "code": { "enum": ["target_not_found", "target_not_visible", "target_obscured", "target_disabled", "target_not_editable", "option_not_found", "no_dialog", "action_timeout", "navigation_failed", "origin_not_allowed", "stop_boundary", "sensitive_input_not_allowed", "browser_error", "interrupted"] },
+            "code": { "$ref": "common.schema.json#/$defs/actionErrorCode" },
             "message": { "$ref": "common.schema.json#/$defs/text" }
           }
         }
@@ -84,7 +88,7 @@
     { "if": { "properties": { "kind": { "const": "respond_dialog" } } }, "then": { "properties": { "params": { "$ref": "#/$defs/respondDialogParams" } } } },
     { "if": { "properties": { "status": { "const": "rejected" } } }, "then": { "properties": { "dispatched": { "const": false } } } },
     { "if": { "properties": { "status": { "enum": ["succeeded", "unknown"] } } }, "then": { "properties": { "dispatched": { "const": true } } } },
-    { "if": { "properties": { "status": { "const": "succeeded" } } }, "then": { "properties": { "error": { "type": "null" }, "afterEvidenceId": { "type": "string" }, "endedAt": { "type": "string" }, "stateChanged": { "type": "boolean" } } } },
+    { "if": { "properties": { "status": { "const": "succeeded" } } }, "then": { "properties": { "error": { "type": "null" }, "afterEvidenceId": { "type": "string" }, "endedAt": { "type": "string" } } } },
     { "if": { "properties": { "status": { "enum": ["failed", "rejected", "unknown"] } } }, "then": { "properties": { "error": { "type": "object" }, "endedAt": { "type": "string" } } } }
   ],
   "$defs": {

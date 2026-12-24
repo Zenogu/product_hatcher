@@ -1,15 +1,31 @@
 {
-  "note": "outcome=none 為排程原因，不是任務結果。endsRun=true 時整輪立即結束，其餘排程標為 not_run／run_failed。",
+  "note": "loopStopReasons 說明任務為何停下（TaskAttempt.stopReason，另可為 blocked／execution_error 的原因碼）；reasons 說明最後結果。outcome=none 為排程原因，不是任務結果。endsRun=true 時整輪立即結束，其餘排程標為 not_run／run_failed。",
+  "loopStopReasons": [
+    {"code":"persona_claimed_completed","label":"Persona 回報完成"},
+    {"code":"persona_gave_up","label":"Persona 回報做不到"},
+    {"code":"persona_reported_blocked","label":"Persona 回報缺少條件"},
+    {"code":"action_limit_reached","label":"已達操作上限"},
+    {"code":"no_progress_limit_reached","label":"同一動作連續無進展達上限"},
+    {"code":"model_turn_limit_reached","label":"已達模型回合上限"},
+    {"code":"stop_boundary_reached","label":"到達停止邊界"}
+  ],
+  "reviewReasons": [
+    {"code":"criterion_uncertain","label":"有成功條件無法從證據分辨"},
+    {"code":"citation_check_failed","label":"判定引用的證據或文字核對不通過"},
+    {"code":"early_give_up","label":"Persona 放棄得比設定的耐心早"},
+    {"code":"model_turn_limit","label":"因模型回合用完而停止，未必是介面問題"},
+    {"code":"blocked_claim_unverified","label":"Persona 回報缺少條件，但畫面證據不足"}
+  ],
   "reasons": [
     {"code":"success_criteria_met","outcome":"completed","label":"所有成功條件都有證據","endsRun":false},
     {"code":"action_limit_reached","outcome":"not_completed","label":"已達操作上限","endsRun":false},
     {"code":"no_progress_limit_reached","outcome":"not_completed","label":"同一動作連續無進展達上限","endsRun":false},
     {"code":"model_turn_limit_reached","outcome":"not_completed","label":"已達模型回合上限","endsRun":false},
-    {"code":"idle_turn_limit_reached","outcome":"not_completed","label":"連續只觀察不操作達上限","endsRun":false},
     {"code":"persona_gave_up","outcome":"not_completed","label":"Persona 依其耐心規則放棄","endsRun":false},
     {"code":"stop_boundary_reached","outcome":"not_completed","label":"到達停止邊界，但成功條件未成立","endsRun":false},
     {"code":"success_not_met","outcome":"not_completed","label":"Persona 自稱完成，但證據顯示未達成","endsRun":false},
     {"code":"success_unverified","outcome":"not_completed","label":"無法確認是否達成，保守列為未完成","endsRun":false},
+    {"code":"blocked_claim_unverified","outcome":"not_completed","label":"Persona 回報缺少條件，但證據不足以確認","endsRun":false},
     {"code":"login_required","outcome":"blocked_precondition","label":"需要登入但沒有可用帳號","endsRun":false},
     {"code":"credentials_rejected","outcome":"blocked_precondition","label":"提供的測試帳號無法登入","endsRun":false},
     {"code":"test_data_missing","outcome":"blocked_precondition","label":"缺少任務所需資料","endsRun":false},
@@ -28,6 +44,8 @@
     {"code":"model_quota_exceeded","outcome":"execution_error","label":"Claude 額度或用量不足","endsRun":true},
     {"code":"model_refused","outcome":"execution_error","label":"模型拒絕執行","endsRun":false},
     {"code":"model_output_invalid","outcome":"execution_error","label":"模型連續輸出不符格式","endsRun":false},
+    {"code":"model_context_exceeded","outcome":"execution_error","label":"對話內容超過模型可接受的大小","endsRun":false},
+    {"code":"idle_turn_limit_reached","outcome":"execution_error","label":"模型連續只觀察不操作達上限","endsRun":false},
     {"code":"storage_failed","outcome":"execution_error","label":"無法寫入證據或紀錄","endsRun":true},
     {"code":"user_stopped","outcome":"none","label":"使用者停止測試","endsRun":false},
     {"code":"run_failed","outcome":"none","label":"整輪因嚴重錯誤中止","endsRun":false},

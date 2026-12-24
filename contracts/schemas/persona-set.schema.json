@@ -3,7 +3,7 @@
   "$id": "https://contracts.local/v1/persona-set.schema.json",
   "title": "PersonaSet",
   "type": "object", "additionalProperties": false,
-  "required": ["schemaVersion", "personaSetId", "projectId", "projectVersion", "version", "status", "confirmation", "personas", "promptVersion", "createdAt"],
+  "required": ["schemaVersion", "personaSetId", "projectId", "projectVersion", "version", "status", "confirmation", "personas", "assumptions", "promptVersion", "createdAt"],
   "properties": {
     "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
     "personaSetId": { "$ref": "common.schema.json#/$defs/personaSetId" },
@@ -13,7 +13,8 @@
     "status": { "enum": ["draft", "confirmed", "superseded"] },
     "confirmation": { "anyOf": [{ "$ref": "common.schema.json#/$defs/confirmation" }, { "type": "null" }] },
     "personas": { "type": "array", "minItems": 6, "maxItems": 6, "items": { "$ref": "#/$defs/persona" } },
-    "promptVersion": { "$ref": "common.schema.json#/$defs/shortText" },
+    "assumptions": { "type": "array", "maxItems": 10, "items": { "$ref": "common.schema.json#/$defs/text" }, "description": "簡介資訊不足時模型所做的假設，供使用者確認前檢視。" },
+    "promptVersion": { "$ref": "common.schema.json#/$defs/promptVersion" },
     "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" }
   },
   "allOf": [
@@ -25,7 +26,7 @@
     "persona": {
       "title": "Persona",
       "type": "object", "additionalProperties": false,
-      "required": ["personaId", "name", "goal", "productFamiliarity", "operationExperience", "explorationPatience", "strategyRules"],
+      "required": ["personaId", "name", "goal", "productFamiliarity", "operationExperience", "explorationPatience", "strategy", "strategySummary"],
       "properties": {
         "personaId": { "$ref": "common.schema.json#/$defs/personaId" },
         "name": { "$ref": "common.schema.json#/$defs/shortText" },
@@ -33,14 +34,20 @@
         "productFamiliarity": { "$ref": "#/$defs/level" },
         "operationExperience": { "$ref": "#/$defs/level" },
         "explorationPatience": { "$ref": "#/$defs/level" },
-        "strategyRules": {
-          "type": "array", "minItems": 1, "maxItems": 10,
-          "description": "會改變實際操作的可觀察規則。",
-          "items": {
-            "type": "object", "additionalProperties": false, "required": ["situation", "behavior"],
-            "properties": { "situation": { "$ref": "common.schema.json#/$defs/text" }, "behavior": { "$ref": "common.schema.json#/$defs/text" } }
+        "strategy": {
+          "type": "object", "additionalProperties": false,
+          "required": ["scanScope", "entryPreference", "labelMatching", "switchAfter", "giveUpAfter", "reviewBeforeSubmit"],
+          "description": "真正決定行為的六個固定策略值；提示用的規則文字取自 catalog/persona-strategy.v1.json。",
+          "properties": {
+            "scanScope": { "enum": ["viewport_first", "full_page_first"] },
+            "entryPreference": { "enum": ["search_first", "navigation_first", "content_first"] },
+            "labelMatching": { "enum": ["literal", "inferential"] },
+            "switchAfter": { "enum": [1, 2, 3] },
+            "giveUpAfter": { "enum": [2, 4, 6] },
+            "reviewBeforeSubmit": { "enum": [true, false] }
           }
-        }
+        },
+        "strategySummary": { "$ref": "common.schema.json#/$defs/text", "description": "給使用者看的白話說明；不送給操作模型，避免與策略值矛盾。" }
       }
     }
   }

@@ -3,7 +3,7 @@
   "$id": "https://contracts.local/v1/task-specification.schema.json",
   "title": "TaskSpecification",
   "type": "object", "additionalProperties": false,
-  "required": ["schemaVersion", "taskSpecId", "projectId", "projectVersion", "version", "personaSetId", "personaSetVersion", "status", "confirmation", "tasks", "promptVersion", "createdAt"],
+  "required": ["schemaVersion", "taskSpecId", "projectId", "projectVersion", "version", "personaSetId", "personaSetVersion", "status", "confirmation", "tasks", "reviewItems", "promptVersion", "createdAt"],
   "properties": {
     "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
     "taskSpecId": { "$ref": "common.schema.json#/$defs/taskSpecId" },
@@ -15,7 +15,21 @@
     "status": { "enum": ["draft", "confirmed", "needs_review", "superseded"], "description": "needs_review：所依據的 Project 或 PersonaSet 已改版，不可用來開始測試。" },
     "confirmation": { "anyOf": [{ "$ref": "common.schema.json#/$defs/confirmation" }, { "type": "null" }] },
     "tasks": { "type": "array", "minItems": 3, "maxItems": 5, "items": { "$ref": "#/$defs/task" }, "description": "陣列順序就是執行順序。" },
-    "promptVersion": { "$ref": "common.schema.json#/$defs/shortText" },
+    "reviewItems": {
+      "type": "array", "maxItems": 50,
+      "description": "確認前要讓使用者看到的提醒。包含在 contentSha256 內，因此確認即代表已看過這些提醒；不阻擋確認。",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["reviewItemId", "kind", "source", "taskId", "message"],
+        "properties": {
+          "reviewItemId": { "$ref": "common.schema.json#/$defs/reviewItemId" },
+          "kind": { "enum": ["missing_condition", "leak_risk", "strategy_limit_conflict"], "description": "缺少條件／任務目標可能洩露答案／提前停止次數低於某位 Persona 的 switchAfter。" },
+          "source": { "enum": ["model", "program"], "description": "program 的項目每次儲存都重新計算。" },
+          "taskId": { "$ref": "common.schema.json#/$defs/taskId" },
+          "message": { "$ref": "common.schema.json#/$defs/text" }
+        }
+      }
+    },
+    "promptVersion": { "$ref": "common.schema.json#/$defs/promptVersion" },
     "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" }
   },
   "allOf": [
@@ -26,12 +40,13 @@
     "task": {
       "title": "Task",
       "type": "object", "additionalProperties": false,
-      "required": ["taskId", "name", "goal", "personaScope", "startConditions", "successCriteria", "maxActions", "noProgressLimit", "allowedScope", "stopBoundaries", "missingConditionHandling"],
+      "required": ["taskId", "name", "goal", "personaScope", "availableData", "startConditions", "successCriteria", "maxActions", "noProgressLimit", "allowedScope", "stopBoundaries", "missingConditionHandling"],
       "properties": {
         "taskId": { "$ref": "common.schema.json#/$defs/taskId" },
         "name": { "$ref": "common.schema.json#/$defs/shortText" },
         "goal": { "$ref": "common.schema.json#/$defs/text", "description": "不得透露入口位置或步驟（語意檢查由 AI 評估負責）。" },
         "personaScope": { "const": "all" },
+        "availableData": { "type": "array", "maxItems": 20, "items": { "$ref": "common.schema.json#/$defs/text" }, "description": "會交給 Persona 使用的資料，例如「書名：海邊的一天」；不得放帳號密碼。" },
         "startConditions": {
           "type": "object", "additionalProperties": false,
           "required": ["startUrl", "session", "login", "credentialRef", "requiredData", "prerequisiteTaskIds"],
@@ -40,7 +55,7 @@
             "session": { "enum": ["fresh", "continue"], "description": "fresh：新的瀏覽器工作階段；continue：沿用同一 Persona 前一任務的工作階段。" },
             "login": { "enum": ["not_required", "logged_in", "logged_out"] },
             "credentialRef": { "anyOf": [{ "$ref": "common.schema.json#/$defs/credentialRef" }, { "type": "null" }] },
-            "requiredData": { "type": "array", "maxItems": 10, "items": { "$ref": "common.schema.json#/$defs/text" } },
+            "requiredData": { "type": "array", "maxItems": 10, "items": { "$ref": "common.schema.json#/$defs/text" }, "description": "網站內必須先存在的資料，例如「帳號內有一筆訂單」；不直接交給 Persona。" },
             "prerequisiteTaskIds": { "type": "array", "uniqueItems": true, "maxItems": 4, "items": { "$ref": "common.schema.json#/$defs/taskId" } }
           }
         },

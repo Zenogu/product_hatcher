@@ -1,6 +1,6 @@
 {
   "personaSet": {
-    "schemaVersion": "1.0.0",
+    "schemaVersion": "1.1.0",
     "personaSetId": "pst_demo",
     "projectId": "prj_demo",
     "projectVersion": 1,
@@ -15,12 +15,15 @@
         "productFamiliarity": "low",
         "operationExperience": "low",
         "explorationPatience": "low",
-        "strategyRules": [
-          {
-            "situation": "第一眼沒看到相關文字",
-            "behavior": "只嘗試最顯眼的一個入口，再不行就放棄"
-          }
-        ]
+        "strategy": {
+          "scanScope": "viewport_first",
+          "entryPreference": "search_first",
+          "labelMatching": "literal",
+          "switchAfter": 3,
+          "giveUpAfter": 2,
+          "reviewBeforeSubmit": false
+        },
+        "strategySummary": "看到合適的項目就動手，很快放棄"
       },
       {
         "personaId": "per_02",
@@ -29,12 +32,15 @@
         "productFamiliarity": "low",
         "operationExperience": "high",
         "explorationPatience": "high",
-        "strategyRules": [
-          {
-            "situation": "找不到入口",
-            "behavior": "先捲動看完整頁，再開啟選單"
-          }
-        ]
+        "strategy": {
+          "scanScope": "full_page_first",
+          "entryPreference": "navigation_first",
+          "labelMatching": "inferential",
+          "switchAfter": 2,
+          "giveUpAfter": 6,
+          "reviewBeforeSubmit": true
+        },
+        "strategySummary": "先捲動看完整頁，再從選單找"
       },
       {
         "personaId": "per_03",
@@ -43,12 +49,15 @@
         "productFamiliarity": "high",
         "operationExperience": "medium",
         "explorationPatience": "medium",
-        "strategyRules": [
-          {
-            "situation": "看到熟悉的詞",
-            "behavior": "直接點擊，不先讀說明"
-          }
-        ]
+        "strategy": {
+          "scanScope": "viewport_first",
+          "entryPreference": "content_first",
+          "labelMatching": "inferential",
+          "switchAfter": 1,
+          "giveUpAfter": 4,
+          "reviewBeforeSubmit": false
+        },
+        "strategySummary": "看到相近的詞就點，沒反應就換"
       },
       {
         "personaId": "per_04",
@@ -57,12 +66,15 @@
         "productFamiliarity": "medium",
         "operationExperience": "low",
         "explorationPatience": "high",
-        "strategyRules": [
-          {
-            "situation": "按下按鈕沒有反應",
-            "behavior": "重複按同一個按鈕確認"
-          }
-        ]
+        "strategy": {
+          "scanScope": "viewport_first",
+          "entryPreference": "navigation_first",
+          "labelMatching": "literal",
+          "switchAfter": 3,
+          "giveUpAfter": 6,
+          "reviewBeforeSubmit": true
+        },
+        "strategySummary": "沒有反應時會重複按同一個按鈕確認"
       },
       {
         "personaId": "per_05",
@@ -71,12 +83,15 @@
         "productFamiliarity": "medium",
         "operationExperience": "high",
         "explorationPatience": "low",
-        "strategyRules": [
-          {
-            "situation": "頁面文字很多",
-            "behavior": "只看標題與按鈕"
-          }
-        ]
+        "strategy": {
+          "scanScope": "full_page_first",
+          "entryPreference": "content_first",
+          "labelMatching": "literal",
+          "switchAfter": 1,
+          "giveUpAfter": 2,
+          "reviewBeforeSubmit": true
+        },
+        "strategySummary": "先看完整頁，走不通兩次就放棄"
       },
       {
         "personaId": "per_06",
@@ -85,16 +100,26 @@
         "productFamiliarity": "high",
         "operationExperience": "high",
         "explorationPatience": "high",
-        "strategyRules": [
-          {
-            "situation": "有多個可能入口",
-            "behavior": "逐一比較後再選擇"
-          }
-        ]
+        "strategy": {
+          "scanScope": "full_page_first",
+          "entryPreference": "search_first",
+          "labelMatching": "literal",
+          "switchAfter": 2,
+          "giveUpAfter": 4,
+          "reviewBeforeSubmit": true
+        },
+        "strategySummary": "先看完整頁再用搜尋，送出前會檢查"
       }
     ],
-    "promptVersion": "persona-0.1.0",
+    "assumptions": [
+      "示意假設：簡介未說明是否需要會員。"
+    ],
+    "promptVersion": "persona-generation-2.0.0",
     "createdAt": "2026-12-24T02:01:00Z"
   },
-  "contentSha256": "567f8a68ba31bc7bd411df9d280a211fc6260fc90b80ecff2af6d29d7041069b"
+  "contentSha256": "b89f93581365fde9a94ae2b22bad4b7e79a68a5b688c5049db28c7aba0b49db4",
+  "diversityCheck": {
+    "passed": true,
+    "problems": []
+  }
 }

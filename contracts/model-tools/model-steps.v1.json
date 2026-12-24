@@ -1,0 +1,42 @@
+{
+  "note": "每個模型步驟的正式名稱、可用輸入與輸出。未列出的資料一律不得送入。effort 與 maxTokens 為候選值，T07／T12 實測後定稿。output=tools 表示以 tools.v1.json 的工具呼叫輸出，其餘對應 model-outputs.schema.json。",
+  "steps": [
+    { "promptId": "persona-generation", "output": "personaDraft", "effort": "high", "maxTokens": 16000, "inputs": [
+      {"name":"project_brief","schema":"model-inputs.schema.json#/$defs/text","source":"Project.summary"},
+      {"name":"start_page_observation","schema":"observation.schema.json","source":"準備階段觀察；另附截圖"} ] },
+    { "promptId": "task-specification", "output": "taskDraft", "effort": "high", "maxTokens": 16000, "inputs": [
+      {"name":"project_brief","schema":"model-inputs.schema.json#/$defs/text","source":"Project.summary"},
+      {"name":"start_page_observation","schema":"observation.schema.json","source":"準備階段觀察；另附截圖"},
+      {"name":"confirmed_personas","schema":"model-inputs.schema.json#/$defs/personasForTasks","source":"PersonaSet.personas"},
+      {"name":"user_provided_conditions","schema":"model-inputs.schema.json#/$defs/textList","source":"Project.accessConditions 的 description"} ] },
+    { "promptId": "action-decision", "output": "tools", "effort": "medium", "maxTokens": 8000, "inputs": [
+      {"name":"persona_profile","schema":"model-inputs.schema.json#/$defs/personaProfile","source":"Persona 描述欄位，不含 strategySummary"},
+      {"name":"strategy_rules","schema":"model-inputs.schema.json#/$defs/textList","source":"derive.mjs 的 strategyRuleTexts"},
+      {"name":"task_goal","schema":"model-inputs.schema.json#/$defs/text","source":"Task.goal"},
+      {"name":"available_data","schema":"model-inputs.schema.json#/$defs/textList","source":"Task.availableData；登入時只說明可用 credentialField"},
+      {"name":"allowed_scope","schema":"model-inputs.schema.json#/$defs/text","source":"Task.allowedScope.description"},
+      {"name":"stop_boundaries","schema":"model-inputs.schema.json#/$defs/textList","source":"Task.stopBoundaries 的 description，不含 blockedLabels"} ] },
+    { "promptId": "outcome-judgment", "output": "successJudgment", "effort": "high", "maxTokens": 16000, "inputs": [
+      {"name":"task_goal","schema":"model-inputs.schema.json#/$defs/text","source":"Task.goal"},
+      {"name":"start_conditions","schema":"model-inputs.schema.json#/$defs/startConditions","source":"TaskAttempt.startConditionCheck"},
+      {"name":"success_criteria","schema":"model-inputs.schema.json#/$defs/successCriteria","source":"Task.successCriteria 中 check=semantic 者"},
+      {"name":"executor_stop_reason","schema":"model-inputs.schema.json#/$defs/judgeStopReason","source":"derive.mjs 的 judgeStopReason"},
+      {"name":"executor_errors","schema":"model-inputs.schema.json#/$defs/executorErrors","source":"執行器記錄的錯誤"},
+      {"name":"action_log","schema":"model-inputs.schema.json#/$defs/judgeActions","source":"ActionEvent，phase=task"},
+      {"name":"evidence","schema":"model-inputs.schema.json#/$defs/evidenceTexts","source":"本任務全部 Evidence.visibleText；另附起始與最後 3 張截圖"} ] },
+    { "promptId": "issue-analysis", "output": "analysis", "effort": "high", "maxTokens": 16000, "inputs": [
+      {"name":"project_brief","schema":"model-inputs.schema.json#/$defs/text","source":"Project.summary"},
+      {"name":"personas_and_strategies","schema":"model-inputs.schema.json#/$defs/personasForAnalysis","source":"PersonaSet.personas"},
+      {"name":"task_specification","schema":"model-inputs.schema.json#/$defs/tasks","source":"TaskSpecification.tasks"},
+      {"name":"attempt_results","schema":"model-inputs.schema.json#/$defs/attemptResults","source":"TaskAttempt"},
+      {"name":"action_logs","schema":"model-inputs.schema.json#/$defs/analysisActions","source":"ActionEvent，phase=task"},
+      {"name":"evidence","schema":"model-inputs.schema.json#/$defs/evidenceTexts","source":"Evidence.visibleText；另附相關截圖"} ] },
+    { "promptId": "static-change-plan", "output": "changePlan", "effort": "high", "maxTokens": 16000, "inputs": [
+      {"name":"confirmed_issues","schema":"model-inputs.schema.json#/$defs/confirmedIssues","source":"Analysis.issues"},
+      {"name":"source_files","schema":"model-inputs.schema.json#/$defs/sourceFiles","source":"登錄來源的可編輯檔案"},
+      {"name":"source_version_note","schema":"model-inputs.schema.json#/$defs/sourceVersionNote","source":"Source.correspondence"} ] }
+  ],
+  "pendingOutputs": [
+    { "output": "fileEdits", "note": "把已確認計畫轉成檔案修改的提示尚未撰寫；AI 科學家於 T20 開工前補上並加入 promptId。" }
+  ]
+}

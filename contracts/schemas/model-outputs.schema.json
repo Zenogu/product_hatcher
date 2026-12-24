@@ -5,23 +5,29 @@
   "description": "六種非工具類模型輸出。只使用 Claude 結構化輸出支援的關鍵字；數量與跨欄位規則由後端以實體 schema 再驗一次。",
   "$defs": {
     "personaDraft": {
-      "type": "object", "additionalProperties": false, "required": ["personas"],
-      "properties": { "personas": { "type": "array", "minItems": 1, "description": "必須剛好六位。", "items": {
-        "type": "object", "additionalProperties": false, "required": ["name", "goal", "productFamiliarity", "operationExperience", "explorationPatience", "strategyRules"],
+      "type": "object", "additionalProperties": false, "required": ["personas", "assumptions"],
+      "properties": { "assumptions": { "type": "array", "items": { "type": "string" } }, "personas": { "type": "array", "minItems": 1, "description": "必須剛好六位。", "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "goal", "productFamiliarity", "operationExperience", "explorationPatience", "strategy", "strategySummary"],
         "properties": {
           "name": { "type": "string" }, "goal": { "type": "string" },
           "productFamiliarity": { "type": "string", "enum": ["low", "medium", "high"] },
           "operationExperience": { "type": "string", "enum": ["low", "medium", "high"] },
           "explorationPatience": { "type": "string", "enum": ["low", "medium", "high"] },
-          "strategyRules": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["situation", "behavior"], "properties": { "situation": { "type": "string" }, "behavior": { "type": "string" } } } }
+          "strategy": { "type": "object", "additionalProperties": false, "required": ["scanScope", "entryPreference", "labelMatching", "switchAfter", "giveUpAfter", "reviewBeforeSubmit"], "properties": {
+            "scanScope": { "type": "string", "enum": ["viewport_first", "full_page_first"] }, "entryPreference": { "type": "string", "enum": ["search_first", "navigation_first", "content_first"] },
+            "labelMatching": { "type": "string", "enum": ["literal", "inferential"] }, "switchAfter": { "type": "integer", "enum": [1, 2, 3] }, "giveUpAfter": { "type": "integer", "enum": [2, 4, 6] }, "reviewBeforeSubmit": { "type": "boolean" } } },
+          "strategySummary": { "type": "string" }
         } } } }
     },
     "taskDraft": {
-      "type": "object", "additionalProperties": false, "required": ["tasks"],
-      "properties": { "tasks": { "type": "array", "minItems": 1, "description": "三至五個；prerequisiteTaskNumbers 以 1 起算，只能指向較前面的任務。", "items": {
-        "type": "object", "additionalProperties": false, "required": ["name", "goal", "startUrl", "session", "login", "requiredData", "prerequisiteTaskNumbers", "successCriteria", "allowedScopeDescription", "stopBoundaries", "missingConditionHandling"],
+      "type": "object", "additionalProperties": false, "required": ["tasks", "missingConditions", "leakRisks"],
+      "properties": {
+        "missingConditions": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["taskNumber", "condition", "neededFromUser"], "properties": { "taskNumber": { "type": "integer" }, "condition": { "type": "string" }, "neededFromUser": { "type": "string" } } } },
+        "leakRisks": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["taskNumber", "text"], "properties": { "taskNumber": { "type": "integer" }, "text": { "type": "string" } } } },
+        "tasks": { "type": "array", "minItems": 1, "description": "三至五個；起始頁、識別碼與次數上限由程式填入；taskNumber 與 prerequisiteTaskNumbers 以 1 起算，只能指向較前面的任務。", "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "goal", "availableData", "session", "login", "requiredData", "prerequisiteTaskNumbers", "successCriteria", "allowedScopeDescription", "stopBoundaries", "missingConditionHandling"],
         "properties": {
-          "name": { "type": "string" }, "goal": { "type": "string" }, "startUrl": { "type": "string" },
+          "name": { "type": "string" }, "goal": { "type": "string" }, "availableData": { "type": "array", "items": { "type": "string" } },
           "session": { "type": "string", "enum": ["fresh", "continue"] },
           "login": { "type": "string", "enum": ["not_required", "logged_in", "logged_out"] },
           "requiredData": { "type": "array", "items": { "type": "string" } },
@@ -33,29 +39,32 @@
         } } } }
     },
     "successJudgment": {
-      "type": "object", "additionalProperties": false, "required": ["criteria", "blockedReason", "blockedRationale"],
+      "type": "object", "additionalProperties": false, "required": ["criteria", "blockedReason", "blockedRationale", "blockedEvidenceIds"],
       "properties": {
-        "criteria": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["criterionId", "verdict", "rationale", "evidenceIds"], "properties": { "criterionId": { "type": "string" }, "verdict": { "type": "string", "enum": ["met", "not_met", "uncertain"] }, "rationale": { "type": "string" }, "evidenceIds": { "type": "array", "items": { "type": "string" } } } } },
+        "criteria": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["criterionId", "verdict", "rationale", "quote", "evidenceIds"], "properties": { "quote": { "type": ["string", "null"], "description": "畫面上的原文；只有圖像證據時為 null。" }, "criterionId": { "type": "string" }, "verdict": { "type": "string", "enum": ["met", "not_met", "uncertain"] }, "rationale": { "type": "string" }, "evidenceIds": { "type": "array", "items": { "type": "string" } } } } },
         "blockedReason": { "description": "畫面證據顯示缺少前置條件時填寫，否則為 null。", "anyOf": [{ "type": "string", "enum": ["login_required", "credentials_rejected", "test_data_missing", "access_denied", "human_verification_required"] }, { "type": "null" }] },
-        "blockedRationale": { "type": ["string", "null"] }
+        "blockedRationale": { "type": ["string", "null"] },
+        "blockedEvidenceIds": { "type": "array", "items": { "type": "string" } }
       }
     },
     "analysis": {
       "type": "object", "additionalProperties": false, "required": ["issues", "observations"],
       "properties": {
-        "issues": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["severity", "title", "description", "impact", "affectedAttemptIds", "reproductionSteps", "evidenceIds", "recommendation"], "properties": {
-          "severity": { "type": "string", "enum": ["blocker", "major", "minor"] }, "title": { "type": "string" }, "description": { "type": "string" }, "impact": { "type": "string" },
+        "issues": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["severity", "title", "observedFact", "impact", "possibleCause", "affectedAttemptIds", "relatedActionIds", "reproductionSteps", "evidenceIds", "recommendation"], "properties": {
+          "severity": { "type": "string", "enum": ["blocker", "major", "minor"] }, "title": { "type": "string" }, "observedFact": { "type": "string" }, "impact": { "type": "string" }, "possibleCause": { "type": ["string", "null"] },
+          "relatedActionIds": { "type": "array", "minItems": 1, "items": { "type": "string" } },
           "affectedAttemptIds": { "type": "array", "minItems": 1, "items": { "type": "string" } },
           "reproductionSteps": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["text", "actionId"], "properties": { "text": { "type": "string" }, "actionId": { "type": "string" } } } },
           "evidenceIds": { "type": "array", "minItems": 1, "items": { "type": "string" } }, "recommendation": { "type": "string" } } } },
-        "observations": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["title", "description", "whyUnverified", "relatedAttemptIds", "evidenceIds", "recommendation"], "properties": {
-          "title": { "type": "string" }, "description": { "type": "string" }, "whyUnverified": { "type": "string" },
-          "relatedAttemptIds": { "type": "array", "items": { "type": "string" } }, "evidenceIds": { "type": "array", "items": { "type": "string" } }, "recommendation": { "type": ["string", "null"] } } } }
+        "observations": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["title", "description", "whyUnverified", "howToVerify", "relatedAttemptIds", "evidenceIds"], "properties": {
+          "title": { "type": "string" }, "description": { "type": "string" }, "whyUnverified": { "type": "string" }, "howToVerify": { "type": "string" },
+          "relatedAttemptIds": { "type": "array", "items": { "type": "string" } }, "evidenceIds": { "type": "array", "items": { "type": "string" } } } } }
       }
     },
     "changePlan": {
-      "type": "object", "additionalProperties": false, "required": ["items"],
-      "properties": { "items": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["issueIds", "purpose", "files", "expectedEffect", "tradeoffs"], "properties": { "issueIds": { "type": "array", "minItems": 1, "items": { "type": "string" } }, "purpose": { "type": "string" }, "files": { "type": "array", "minItems": 1, "items": { "type": "string" } }, "expectedEffect": { "type": "string" }, "tradeoffs": { "type": "string" } } } } }
+      "type": "object", "additionalProperties": false, "required": ["items", "notPlanned"],
+      "properties": { "notPlanned": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["issueId", "reason"], "properties": { "issueId": { "type": "string" }, "reason": { "type": "string" } } } },
+        "items": { "type": "array", "description": "可為空陣列。", "items": { "type": "object", "additionalProperties": false, "required": ["issueIds", "purpose", "files", "approach", "causeStatus", "expectedEffect", "tradeoffs"], "properties": { "approach": { "type": "string" }, "causeStatus": { "type": "string", "enum": ["confirmed_in_source", "not_confirmed"] }, "issueIds": { "type": "array", "minItems": 1, "items": { "type": "string" } }, "purpose": { "type": "string" }, "files": { "type": "array", "minItems": 1, "items": { "type": "string" } }, "expectedEffect": { "type": "string" }, "tradeoffs": { "type": "string" } } } } }
     },
     "fileEdits": {
       "type": "object", "additionalProperties": false, "required": ["edits"],

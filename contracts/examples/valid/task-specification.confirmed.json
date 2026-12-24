@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "taskSpecId": "tsp_demo",
   "projectId": "prj_demo",
   "projectVersion": 1,
@@ -9,7 +9,7 @@
   "status": "confirmed",
   "confirmation": {
     "confirmedAt": "2026-12-24T02:04:00Z",
-    "contentSha256": "0e265ed502d25e7ff63605eb484e813683cbc506fe4ca3abb2e49182ae674a4d"
+    "contentSha256": "fed39cab86f4c4f54f2a88dd1e7fcebd88a3a419d9af2dfb653f04a1ebc763e4"
   },
   "tasks": [
     {
@@ -17,6 +17,7 @@
       "name": "查開放時間",
       "goal": "確認星期六幾點開門。",
       "personaScope": "all",
+      "availableData": [],
       "startConditions": {
         "startUrl": "http://127.0.0.1:4173/",
         "session": "fresh",
@@ -49,6 +50,7 @@
       "name": "預約活動",
       "goal": "預約一場親子活動，在正式送出前停下。",
       "personaScope": "all",
+      "availableData": [],
       "startConditions": {
         "startUrl": "http://127.0.0.1:4173/",
         "session": "fresh",
@@ -89,6 +91,7 @@
       "name": "查借閱紀錄",
       "goal": "找出目前借了哪些書。",
       "personaScope": "all",
+      "availableData": [],
       "startConditions": {
         "startUrl": "http://127.0.0.1:4173/",
         "session": "fresh",
@@ -119,6 +122,15 @@
       "missingConditionHandling": "標示為條件不足並停止此任務。"
     }
   ],
-  "promptVersion": "task-0.1.0",
+  "reviewItems": [
+    {
+      "reviewItemId": "rvi_01",
+      "kind": "missing_condition",
+      "source": "model",
+      "taskId": "tsk_03",
+      "message": "查借閱紀錄可能需要登入，請補充測試帳號或調整任務。"
+    }
+  ],
+  "promptVersion": "task-specification-2.0.0",
   "createdAt": "2026-12-24T02:03:00Z"
 }

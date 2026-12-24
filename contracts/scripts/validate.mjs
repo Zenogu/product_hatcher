@@ -129,6 +129,8 @@ const errorCatalog = json("catalog/error-codes.v1.json").errors, reasonCatalog =
 equalSets("API 錯誤碼", errorCatalog.map((e) => e.code), json("schemas/error.schema.json").$defs.code.enum);
 for (const [outcome, def] of Object.entries({ completed: "completedReason", not_completed: "notCompletedReason", blocked_precondition: "blockedReason", execution_error: "executionErrorReason", none: "scheduleReason" }))
   equalSets(`${outcome} 原因碼`, reasonCatalog.filter((r) => r.outcome === outcome).map((r) => r.code), common[def].enum);
+equalSets("停止原因", json("catalog/reason-codes.v1.json").loopStopReasons.map((r) => r.code), common.loopStopReason.enum);
+equalSets("複查原因", json("catalog/reason-codes.v1.json").reviewReasons.map((r) => r.code), common.reviewReason.enum);
 report("錯誤碼／原因碼", `${errorCatalog.length}／${reasonCatalog.length}`);
 
 // 5. API 端點
@@ -161,6 +163,38 @@ for (const t of tools.tools) { strictSubset(t.definition.input_schema, t.definit
 equalSets("計數工具與 actionKind", tools.tools.filter((t) => t.counted).map((t) => t.definition.name), common.actionKind.enum);
 Object.entries(json("schemas/model-outputs.schema.json").$defs).forEach(([k, v]) => strictSubset(v, k));
 report("模型工具", tools.tools.length);
+if (json("schemas/run.schema.json").$defs.snapshot.properties.model.properties.toolsVersion.const !== tools.toolsVersion) fail("model", "Run 記錄的 toolsVersion 與工具檔不同");
+equalSets("finish_task 的主張", tools.tools.find((t) => t.definition.name === "finish_task").definition.input_schema.properties.claim.enum, common.personaClaim.enum);
+
+// 6b. 同一組列舉在模型輸出、實體 schema 與目錄中必須相同（模型輸出不能用 $ref，只能重複列出）
+const out = json("schemas/model-outputs.schema.json").$defs, issueOut = out.analysis.properties.issues.items.properties;
+equalSets("問題等級", issueOut.severity.enum, common.severity.enum);
+const judged = json("schemas/task-attempt.schema.json").properties.judgment.anyOf[1].properties;
+equalSets("判定的條件不足原因", out.successJudgment.properties.blockedReason.anyOf[0].enum, judged.blockedReason.enum.filter(Boolean));
+for (const x of judged.blockedReason.enum.filter(Boolean)) if (!common.blockedReason.enum.includes(x)) fail("model", `判定原因 ${x} 不在 blockedReason`);
+equalSets("成功條件判定", out.successJudgment.properties.criteria.items.properties.verdict.enum, judged.criteria.items.properties.verdict.enum);
+equalSets("原因證實狀態", out.changePlan.properties.items.items.properties.causeStatus.enum, json("schemas/change.schema.json").$defs.changePlan.properties.items.items.properties.causeStatus.enum);
+const strategyEntity = json("schemas/persona-set.schema.json").$defs.persona.properties.strategy.properties, strategyOut = out.personaDraft.properties.personas.items.properties.strategy.properties;
+equalSets("策略欄位", rules.strategyCatalog.fields.map((f) => f.field), Object.keys(strategyEntity));
+equalSets("模型輸出的策略欄位", Object.keys(strategyOut), Object.keys(strategyEntity));
+for (const f of rules.strategyCatalog.fields) {
+  const values = f.options.map((o) => String(o.value));
+  equalSets(`策略 ${f.field}`, values, (strategyEntity[f.field]?.enum ?? []).map(String));
+  equalSets(`模型輸出的策略 ${f.field}`, values, (strategyOut[f.field]?.enum ?? [true, false]).map(String));
+}
+
+// 6c. 模型步驟：每個提示的輸入格式存在、每種輸出都有提示或明列待補
+const steps = json("model-tools/model-steps.v1.json");
+equalSets("模型步驟與 promptId", steps.steps.map((x) => x.promptId), common.promptId.enum);
+equalSets("模型輸出的使用者", [...steps.steps.map((x) => x.output).filter((x) => x !== "tools"), ...steps.pendingOutputs.map((x) => x.output)], Object.keys(out));
+for (const x of steps.steps) for (const i of x.inputs) try { validator(i.schema); } catch (e) { fail("model", `${x.promptId}.${i.name}：${e.message}`); }
+for (const id of common.promptId.enum) if (!common.promptVersion.pattern.includes(id)) fail("model", `promptVersion 格式缺少 ${id}`);
+report("模型步驟", steps.steps.length);
+
+// 6d. 範例快照使用的限制與步驟設定等於契約預設值
+const snap = json("examples/valid/run_full/run.json").run.snapshot;
+for (const [k, v] of Object.entries(common.limits.properties)) if (snap.limits[k] !== v.default) fail("limits", `範例的 ${k} 不等於預設值 ${v.default}`);
+for (const [id, x] of Object.entries(snap.model.steps)) { const want = steps.steps.find((y) => y.promptId === id); if (x.effort !== want.effort || x.maxTokens !== want.maxTokens) fail("model", `範例的 ${id} 設定不等於候選預設`); }
 
 // 7. 座標換算：不同顯示寬度的往返誤差
 const vp = { width: 1280, height: 800 }; let worst = 0;

@@ -19,6 +19,7 @@ data/
 │  ├─ evidence.jsonl      只附加
 │  ├─ events.jsonl        只附加
 │  ├─ analysis.json
+│  ├─ observations/<evidenceId>.json  當時交給模型的完整觀察，只供本機稽核，不匯出
 │  └─ evidence/<evidenceId>.png
 ├─ sources/<sourceId>.json  與 <sourceId>.local.json（絕對路徑，不匯出）
 ├─ plans/<planId>/v<版本>.json
