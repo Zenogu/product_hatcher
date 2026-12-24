@@ -31,6 +31,13 @@ const attemptsOf = (view: Pick<RunView, "attempts">) => [...(view.attempts as un
 const expected = (attempts: readonly TaskAttempt[]) => Array.from({ length: PERSONAS }, (_, i) => attempts.slice(i * TASKS, (i + 1) * TASKS).map((a) => TEXT[a.scheduleStatus === "finished" ? a.outcome! : a.scheduleStatus]!));
 const shown = (page: Page) => page.locator(".run-matrix tbody tr").evaluateAll((lines) => lines.map((line) => [...line.querySelectorAll("td")].map((cell) => cell.textContent)));
 
+/** 被拒絕的請求。人設與任務還沒產生時，後端依契約回 404；其他都算錯誤。 */
+const NOT_YET = /^404 GET \/api\/v1\/projects\/prj_[\w-]+\/(persona-set|task-spec)$/;
+function refusals(page: Page): string[] {
+  const list: string[] = [];
+  page.on("response", (r) => { if (r.status() >= 400) list.push(`${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`); });
+  return list;
+}
 async function prepare(page: Page, name: string) {
   await page.goto(`${app.url}/projects/new`);
   await page.getByRole("textbox", { name: /^網址/ }).fill(site.url("F01"));
@@ -60,7 +67,7 @@ async function checkHeld(page: Page, runId: string, order: number) {
 
 test("建立專案 → 檢查網址 → 人設 → 任務 → 測試 → 分析 → 報告", async ({ page }) => {
   test.setTimeout(900_000);
-  const seen = watch(page);
+  const seen = watch(page), refused = refusals(page);
   await prepare(page, "圖書館全程");
   await app.set({ holdAttempt: 5, holdAnalysis: true });
   const runId = await start(page), projectId = new URL(page.url()).pathname.split("/")[2]!;
@@ -103,12 +110,13 @@ test("建立專案 → 檢查網址 → 人設 → 任務 → 測試 → 分析 
   await page.locator(".nav").getByRole("link", { name: "專案總覽" }).click();
   await expect(page.locator(".history tbody tr")).toContainText(["完成 12・未完成 6"]);
   expect(await app.seen()).toMatchObject({ analyses: 1, problems: [] });
-  expect(seen).toMatchObject({ problems: [], failedLoads: [], external: [] });
+  expect(seen).toMatchObject({ problems: [], external: [] });
+  expect(refused.filter((r) => !NOT_YET.test(r))).toEqual([]);
 });
 
 test("中途停止：另一個專案不能同時開始；保留已完成的結果，看部分報告", async ({ page }) => {
   test.setTimeout(600_000);
-  const seen = watch(page), before = await app.seen();
+  const seen = watch(page), refused = refusals(page), before = await app.seen();
   await prepare(page, "先開始的專案");
   await app.set({ holdAttempt: 2 });
   const runId = await start(page), running = page.url();
@@ -144,7 +152,8 @@ test("中途停止：另一個專案不能同時開始；保留已完成的結�
   const after = await app.seen();
   expect(after.analyses).toBe(before.analyses); // 停止後沒有自動分析
   expect(after.problems).toEqual([]);
-  expect(seen).toMatchObject({ problems: [], failedLoads: [], external: [] });
+  expect(seen).toMatchObject({ problems: [], external: [] });
+  expect(refused.filter((r) => !NOT_YET.test(r))).toEqual([]);
 });
 
 /** 報告的次數與每一格結果，以及契約的跨檔規則（R01～R23）。 */
