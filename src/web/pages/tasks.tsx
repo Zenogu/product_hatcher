@@ -132,7 +132,7 @@ function TaskSpecPage({ state, facts, view, problem, onGenerate, onReload }: Spe
       : <DecisionCard title="先確認人設" actions={<LinkButton primary to={pathTo({ page: "personas", projectId })}>前往受測人設</LinkButton>}><p>專案或人設改過了。人設確認後，才能沿用或重新產生任務。</p></DecisionCard>
     : confirmed ? active
       ? <DecisionCard title="先處理執行中的測試" actions={<><Button onClick={recheck}>重新檢查</Button><LinkButton primary to={pathTo({ page: "run", projectId: active.projectId, runId: active.runId })}>查看執行中的測試</LinkButton></>} />
-      : <StartCard count={tasks.length} busy={busy} blocked={settings?.apiKeyConfigured === false && "先設定金鑰"} onStart={() => void start()} onEdit={() => setOpen({ kind: "reedit" })} />
+      : <StartCard count={tasks.length} busy={busy} noKey={settings?.apiKeyConfigured === false} onStart={() => void start()} onEdit={() => setOpen({ kind: "reedit" })} />
     : missing.length > 0 ? (
       <DecisionCard label="等你填寫" title="先補上測試帳號" actions={<><Button onClick={() => setOpen({ kind: "edit", task: missing[0]! })}>編輯任務 {numberOf(missing[0]!)}</Button><Button primary blocked>確認說明書</Button></>}>
         <ul>
@@ -218,12 +218,13 @@ function TaskSpecPage({ state, facts, view, problem, onGenerate, onReload }: Spe
   );
 }
 
-const StartCard = ({ count, busy, blocked, onStart, onEdit }: { count: number; busy: boolean; blocked: string | false; onStart: () => void; onEdit: () => void }) => (
-  <DecisionCard title="開始測試？" actions={<><Button busy={busy} onClick={onEdit}>修改任務</Button><Button primary busy={busy} blocked={blocked} onClick={onStart}>開始測試</Button></>}>
+const StartCard = ({ count, busy, noKey, onStart, onEdit }: { count: number; busy: boolean; noKey: boolean; onStart: () => void; onEdit: () => void }) => (
+  <DecisionCard title="開始測試？" actions={<><Button busy={busy} onClick={onEdit}>修改任務</Button><Button primary busy={busy} blocked={noKey} onClick={onStart}>開始測試</Button></>}>
     <ul>
       <li>會送到 Claude API：專案簡介、人設、任務、測試畫面截圖與畫面上的文字。</li><li>{COST}</li>
       <li>共 {PEOPLE * count} 次，一次只跑一項，可隨時停止。</li>
     </ul>
+    {noKey && <p><b>先設定金鑰，才能開始測試。</b></p>}
   </DecisionCard>
 );
 
