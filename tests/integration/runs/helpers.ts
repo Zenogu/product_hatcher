@@ -20,7 +20,7 @@ export const PERSONAS: { personaId: string; name: string }[] = example("persona-
 const rules: any = await import(new URL("contracts/scripts/rules.mjs", ROOT).href);
 
 // ---- 假 Claude ----
-export type Turn = { turn: number; body: any; elements: { elementId: string; visibleLabel: string | null }[]; persona: string; goal: string };
+export type Turn = { turn: number; body: any; elements: { elementId: string; role: string; visibleLabel: string | null }[]; persona: string; goal: string };
 type Raw = (response: ServerResponse) => void;
 export type Reply = ToolCall | Raw;
 export const look: ToolCall = { name: "wait_and_observe", input: { reason: "先看畫面" } };
@@ -77,13 +77,13 @@ async function freePort(): Promise<number> {
 /** 每次開新的假瀏覽器，畫面都帶有自己的編號，用來確認人設之間沒有共用。 */
 export const pages = (n: number): Script => ({ origin: ORIGIN, first: { text: `首頁 瀏覽器${n}號`, elements: [["button", "開始"]] }, act: () => ({ to: { text: `答案 瀏覽器${n}號`, path: "/done" } }) });
 type Launch = ReturnType<typeof vi.fn<typeof createTaskBrowser>>;
-export type StartOptions = Brain & { tasks?: TaskChange[]; origin?: string; script?: (n: number) => Script; open?: typeof createTaskBrowser; seed?: (put: (path: string, value: unknown) => void, data: string) => void };
+export type StartOptions = Brain & { tasks?: TaskChange[]; origin?: string; home?: string; script?: (n: number) => Script; open?: typeof createTaskBrowser; seed?: (put: (path: string, value: unknown) => void, data: string) => void };
 
-export async function start(launch: Launch, { tasks, origin = ORIGIN, script = pages, open, seed, ...brain }: StartOptions = {}) {
+export async function start(launch: Launch, { tasks, origin = ORIGIN, home = "/", script = pages, open, seed, ...brain }: StartOptions = {}) {
   const dir = tempDir(), data = join(dir, "data"), claude = await brainServer(brain), log: string[] = [], browsers: ReturnType<typeof fakeBrowser>[] = [];
   launch.mockReset().mockImplementation(open ?? (async () => { const fake = fakeBrowser(script(browsers.length + 1)); browsers.push(fake); return fake.browser as TaskBrowser; }));
   const put = (path: string, value: unknown) => { mkdirSync(dirname(join(data, path)), { recursive: true }); writeFileSync(join(data, path), JSON.stringify(value)); };
-  put(`projects/${PROJECT}/project.json`, { ...example("project.json"), url: `${origin}/` });
+  put(`projects/${PROJECT}/project.json`, { ...example("project.json"), url: `${origin}${home}` });
   put(`projects/${PROJECT}/persona-sets/v1.json`, example("persona-set.confirmed.json"));
   put(`projects/${PROJECT}/task-specs/v1.json`, taskSpec(tasks, origin));
   seed?.(put, data);
@@ -144,7 +144,7 @@ export async function start(launch: Launch, { tasks, origin = ORIGIN, script = p
     return c.errors;
   }
   return {
-    data, port, claude, browsers, log: () => log.join(""), call, request, create, get, until, ended, listen, saved, violations, path,
+    data, port, put, claude, browsers, log: () => log.join(""), call, request, create, get, until, ended, listen, saved, violations, path,
     close: () => app.close(), restart: async () => { await app.close(); app = await build(); },
     runFolders: () => { try { return readdirSync(join(data, "runs")); } catch { return []; } },
     /** 讓事件檔無法寫入，像磁碟出錯；回傳恢復的函式。 */
