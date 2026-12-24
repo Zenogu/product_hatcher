@@ -58,14 +58,47 @@ async function shoot(page: Page, name: string) {
   mkdirSync(process.env.UXT_SHOTS, { recursive: true });
   await page.screenshot({ path: join(process.env.UXT_SHOTS, `export-${name}.png`), fullPage: true, animations: "disabled" });
 }
-const shownImages = async (page: Page, seen: Set<string>) => {
-  await expect.poll(() => page.locator("figure.shot img").evaluateAll((all) => all.every((e) => (e as HTMLImageElement).naturalWidth === 1280 && (e as HTMLImageElement).naturalHeight === 800))).toBe(true);
+/** 目前畫面上的證據圖都要真的載入（1280×800）；回傳它們的代號。 */
+async function shownImages(page: Page): Promise<string[]> {
+  const shown = await page.evaluate(async () => Promise.all([...document.querySelectorAll<HTMLImageElement>("figure.shot img")].map(async (img) => {
+    const id = img.closest("figure")!.dataset.evidence!; // 載入失敗時元件會移除圖片，所以先記下代號
+    await img.decode().catch(() => {});
+    return { id, size: `${img.naturalWidth}x${img.naturalHeight}` };
+  })));
+  expect(shown.filter((x) => x.size !== "1280x800")).toEqual([]);
   await expect(page.getByText("畫面證據無法讀取")).toHaveCount(0);
-  for (const id of await page.locator("figure.shot").evaluateAll((all) => all.map((e) => e.getAttribute("data-evidence")!))) seen.add(id);
-};
+  return shown.map((x) => x.id);
+}
+/** 在頁面內逐一打開每個任務、每一步的操作前後與收合的證據，回傳看到的證據與讀不到的位置。 */
+const walkAttempts = (page: Page) => page.evaluate(async () => {
+  const seen: string[] = [], broken: string[] = [];
+  const buttons = (selector: string, text = "") => [...document.querySelectorAll<HTMLElement>(selector)].filter((e) => e.textContent!.includes(text));
+  const look = async (place: string) => {
+    await new Promise((resolve) => { setTimeout(resolve); }); // 等 React 更新畫面
+    for (const img of document.querySelectorAll<HTMLImageElement>("figure.shot img")) {
+      const id = img.closest("figure")!.dataset.evidence!;
+      await img.decode().catch(() => {});
+      if (img.naturalWidth === 1280 && img.naturalHeight === 800) seen.push(id); else broken.push(`${place} ${id}`);
+    }
+    if (document.querySelector(".uxt-report")!.textContent!.includes("畫面證據無法讀取")) broken.push(place);
+  };
+  const total = buttons("button.cell").length;
+  for (let i = 0; i < total; i++) {
+    buttons("button.cell")[i]!.click();
+    await look(`任務 ${i}`);
+    for (const more of document.querySelectorAll<HTMLElement>("details.more summary")) more.click();
+    await look(`任務 ${i} 的其他證據`);
+    for (let step = 0; step < buttons("button.step").length; step++) {
+      buttons("button.step")[step]!.click();
+      for (const side of ["操作前", "操作後"]) { buttons("button.chip", side)[0]!.click(); await look(`任務 ${i} 第 ${step + 1} 步${side}`); }
+    }
+    buttons("button.link", "回摘要")[0]!.click();
+    await new Promise((resolve) => { setTimeout(resolve); });
+  }
+  return { total, seen, broken };
+});
 
 test("完整報告：每一張證據都在畫面上顯示，內容與線上相同，沒有外部請求", async ({ page }) => {
-  test.setTimeout(90_000);
   const { folder, report } = await download(page, cases.example("run_full")), { problems, outside } = await open(page, folder);
   const exported = JSON.parse(readFileSync(join(folder, "run.json"), "utf8")), embedded = await page.locator("#report-data").evaluate((e) => JSON.parse(e.textContent!));
   expect(embedded).toEqual(exported);
@@ -73,29 +106,24 @@ test("完整報告：每一張證據都在畫面上顯示，內容與線上相�
   expect(readdirSync(join(folder, "evidence")).sort()).toEqual(report.evidence.map((e: any) => `${e.evidenceId}.png`).sort());
   await shoot(page, "full-summary");
 
-  const seen = new Set<string>(), cells = page.locator("button.cell");
+  const seen = new Set<string>();
   for (const name of ["點擊圖", "Agent 點擊密度"]) {
     await tab(page, name);
-    for (const screen of await page.getByRole("group", { name: "選擇畫面" }).getByRole("button").all()) { await screen.click(); await shownImages(page, seen); }
+    for (const screen of await page.getByRole("group", { name: "選擇畫面" }).getByRole("button").all()) { await screen.click(); for (const id of await shownImages(page)) seen.add(id); }
     await shoot(page, name === "點擊圖" ? "full-clicks" : "full-density");
   }
   await tab(page, "測試設定");
   await shoot(page, "full-settings");
   await tab(page, "摘要");
-  await expect(cells).toHaveCount(report.attempts.length);
-  for (let i = 0; i < report.attempts.length; i++) {
-    await cells.nth(i).click();
-    await shownImages(page, seen);
-    for (const step of await page.locator("button.step").all()) for (const side of ["操作前", "操作後"]) {
-      await step.click();
-      await page.getByRole("button", { name: side, exact: true }).click();
-      await shownImages(page, seen);
-    }
-    if (i === 1) await shoot(page, "full-attempt");
-    await page.getByRole("button", { name: "回摘要" }).click();
-  }
+  const walked = await walkAttempts(page);
+  expect(walked).toMatchObject({ total: report.attempts.length, broken: [] });
+  for (const id of walked.seen) seen.add(id);
+  await page.locator("button.cell").nth(1).click();
+  await shownImages(page);
+  await shoot(page, "full-attempt");
+  await page.getByRole("button", { name: "回摘要" }).click();
   await page.getByRole("button", { name: /^看證據/ }).first().click();
-  await shownImages(page, seen);
+  await shownImages(page);
   await shoot(page, "full-issue");
   expect([...seen].sort()).toEqual(report.evidence.map((e: any) => e.evidenceId).sort());
   expect(problems).toEqual([]);
@@ -103,16 +131,15 @@ test("完整報告：每一張證據都在畫面上顯示，內容與線上相�
 });
 
 for (const [name, file, make, texts] of [
-  ["停止且尚未分析", "stopped", () => cases.example("run_stopped"), ["部分報告", "你在途中停止了這一輪", "中斷", "未執行"]],
+  ["停止且尚未分析", "stopped", () => cases.example("run_stopped"), ["部分報告", "你在途中停止了這一輪", "中斷", "未執行", "停止後不會自動分析"]],
   ["執行失敗", "aborted", cases.aborted, ["部分報告", "這一輪中途中止"]],
   ["修改版", "revised", () => cases.example("run_revised"), ["修改版第 1 版", "重新測試", "這一輪測的是本機預覽，不是正式網址"]],
 ] as const) test(`${name}：離線報告有相同的標示`, async ({ page }) => {
-  const { folder, report } = await download(page, make()), { problems, outside } = await open(page, folder);
+  const { folder } = await download(page, make()), { problems, outside } = await open(page, folder);
   for (const text of texts) await expect(page.getByText(text).first()).toBeVisible();
-  if (report.analysis.status === "not_started") await expect(page.getByText(/尚未.*分析|還沒.*分析/).first()).toBeVisible();
   await shoot(page, file);
   await tab(page, "點擊圖");
-  await shownImages(page, new Set());
+  await shownImages(page);
   expect(problems).toEqual([]);
   expect(outside).toEqual([]);
 });
