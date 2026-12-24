@@ -11,7 +11,8 @@ test("首頁：顯示真實狀態、無破版、無錯誤、無外部請求", as
   const main = page.getByRole("main");
   await expect(main.getByText(settings.modelId)).toBeVisible();
   await expect(main.getByText("尚未設定", { exact: true })).toBeVisible();
-  await expect(main.getByRole("button", { name: "新增專案" })).toBeDisabled();
+  await expect(main.getByText("還沒有專案")).toBeVisible();
+  await expect(main.getByRole("link", { name: "新增專案" })).toHaveAttribute("href", "/projects/new");
   await checkLayout(page, "projects");
   expect(seen).toMatchObject({ problems: [], failedLoads: [], external: [] });
 });

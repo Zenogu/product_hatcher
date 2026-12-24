@@ -3,7 +3,7 @@ import { crc32, deflateSync } from "node:zlib";
 
 export function samplePng(width = 1280, height = 800): Buffer {
   const rows = Buffer.alloc((width * 3 + 1) * height, 255);
-  const fill = (x0: number, y0: number, x1: number, y1: number, rgb: number[]) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) rows.set(rgb, y * (width * 3 + 1) + 1 + x * 3); };
+  const fill = (x0: number, y0: number, x1: number, y1: number, rgb: number[]) => { for (let y = y0; y < Math.min(y1, height); y++) for (let x = x0; x < Math.min(x1, width); x++) rows.set(rgb, y * (width * 3 + 1) + 1 + x * 3); };
   for (let y = 0; y < height; y++) rows[y * (width * 3 + 1)] = 0;
   fill(0, 0, width, 70, [44, 95, 138]);
   fill(60, 180, 700, 560, [230, 232, 239]);

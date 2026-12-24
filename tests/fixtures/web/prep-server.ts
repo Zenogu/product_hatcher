@@ -1,4 +1,5 @@
-// 測試專用的啟動程式：真正的後端與網頁、暫存資料夾、本機假 Claude、假的「開啟網址」。由 prep-app.ts 以子程序執行。
+// 測試專用的啟動程式：真正的後端與網頁、暫存資料夾、本機假 Claude。由 prep-app.ts 以子程序執行。
+// 預設用假的「開啟網址」，可以指定結果；帶 --real-browser 時不取代，用真正的測試瀏覽器。
 // 假的開頁函式取代 src/server/prep/open-page.ts，產品程式不需要為測試留開關。
 import { once } from "node:events";
 import { readFileSync } from "node:fs";
@@ -27,7 +28,7 @@ const openPage: OpenPage = async (url) => {
   };
 };
 Object.assign(globalThis, { uxtOpenPage: openPage });
-registerHooks({
+if (!process.argv.includes("--real-browser")) registerHooks({
   load: (url, context, next) => (url.endsWith("/src/server/prep/open-page.ts") ? { format: "module", shortCircuit: true, source: "export const openPage = globalThis.uxtOpenPage;" } : next(url, context)),
 });
 

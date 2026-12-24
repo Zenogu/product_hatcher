@@ -7,9 +7,9 @@ import { fileURLToPath } from "node:url";
 import type { Control } from "./prep-server.ts";
 
 /** 啟動一份獨立的產品；資料只在暫存資料夾，close() 後全部移除。 */
-export async function startPrepApp() {
+export async function startPrepApp({ realBrowser = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "uxt-prep-"));
-  const child = fork(fileURLToPath(new URL("./prep-server.ts", import.meta.url)), {
+  const child = fork(fileURLToPath(new URL("./prep-server.ts", import.meta.url)), realBrowser ? ["--real-browser"] : [], {
     execArgv: [], stdio: ["ignore", "inherit", "inherit", "ipc"],
     env: { ...process.env, UXT_DATA_DIR: join(dir, "data"), UXT_SECRETS_DIR: join(dir, "secrets"), ANTHROPIC_API_KEY: "sk-ant-FAKE-PREP-E2E", UXT_MODEL_BASE_URL: "" },
   });
