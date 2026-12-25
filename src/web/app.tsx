@@ -1,32 +1,58 @@
-import { HomePage } from "./pages/home.tsx";
-
-const STEPS = ["網址與簡介", "受測人設", "測試任務", "執行測試", "查看報告", "修改介面（選用）"];
-const MENU = ["網址與簡介", "受測人設", "測試任務", "執行測試", "測試報告", "修改介面"];
-
-const Closed = () => <small className="closed">尚未開放</small>;
+import { useEffect, useRef } from "react";
+import { LinkButton } from "./components/button.tsx";
+import { Card } from "./components/card.tsx";
+import { PageHead, PageLayout } from "./components/layout.tsx";
+import { usePathname } from "./navigation.ts";
+import { ChangePage } from "./pages/change.tsx";
+import { OverviewPage } from "./pages/overview.tsx";
+import { PersonasPage } from "./pages/personas.tsx";
+import { ProjectsPage } from "./pages/projects.tsx";
+import { ReportPage } from "./pages/report.tsx";
+import { RunPage } from "./pages/run.tsx";
+import { SettingsPage } from "./pages/settings.tsx";
+import { NewProjectPage, SitePage } from "./pages/site.tsx";
+import { TasksPage } from "./pages/tasks.tsx";
+import { parseRoute, pathTo } from "./routes.ts";
 
 export function App() {
-  return (
-    <>
-      <header className="top">
-        <div className="logo"><i aria-hidden="true" />ProdVigator</div>
-        <ol className="steps" aria-label="測試流程，尚未開始">
-          {STEPS.map((step) => <li key={step}><span className="dot" aria-hidden="true" />{step}</li>)}
-        </ol>
-      </header>
-      <div className="shell">
-        <nav className="nav" aria-label="專案選單">
-          <span className="label">目前專案</span>
-          <span className="new">新增專案 <Closed /></span>
-          <p className="project">還沒有專案</p>
-          <ul>
-            <li><a href="/" aria-current="page">專案總覽</a></li>
-            {MENU.map((item) => <li key={item}><span>{item} <Closed /></span></li>)}
-          </ul>
-          <span className="settings">Claude 設定 <Closed /></span>
-        </nav>
-        <main className="main"><HomePage /></main>
-      </div>
-    </>
-  );
+  const pathname = usePathname();
+
+  // 換頁後把焦點移到新頁面的標題，讀屏軟體與鍵盤使用者才知道已經換頁。第一次載入不移動。
+  const shown = useRef(pathname);
+  useEffect(() => {
+    if (shown.current === pathname) return;
+    shown.current = pathname;
+    document.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
+  }, [pathname]);
+
+  return <Page pathname={pathname} />;
 }
+
+function Page({ pathname }: { pathname: string }) {
+  const route = parseRoute(pathname);
+  switch (route.page) {
+    case "projects": return <ProjectsPage />;
+    // key：在「設定」與「更換金鑰」之間切換時重新開始，不留下前一個畫面的提示。
+    case "settings": return <SettingsPage key="settings" />;
+    case "settings-key": return <SettingsPage key="settings-key" changing />;
+    case "new-project": return <NewProjectPage />;
+    case "not-found": return <NotFoundPage />;
+    // key：換到另一個專案時重新開始，不留下前一個專案的輸入與提示。
+    case "overview": return <OverviewPage key={route.projectId} projectId={route.projectId} />;
+    case "site": return <SitePage key={route.projectId} projectId={route.projectId} />;
+    case "personas": return <PersonasPage key={route.projectId} projectId={route.projectId} />;
+    case "tasks": return <TasksPage key={route.projectId} projectId={route.projectId} />;
+    case "report": return <ReportPage key={`${route.projectId}/${route.runId}`} {...route} />;
+    case "change": return <ChangePage key={`${route.projectId}/${route.runId}`} {...route} />;
+    case "run": return <RunPage key={route.projectId} projectId={route.projectId} runId={route.runId} />;
+  }
+}
+
+const NotFoundPage = () => (
+  <PageLayout>
+    <PageHead title="找不到這個頁面" sub="網址可能打錯，或頁面已經移動" />
+    <Card title="可以這樣做">
+      <LinkButton to={pathTo({ page: "projects" })}>回到所有專案</LinkButton>
+    </Card>
+  </PageLayout>
+);

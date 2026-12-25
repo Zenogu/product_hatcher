@@ -81,7 +81,7 @@
           }
         },
         "maxActions": { "type": "integer", "minimum": 1, "maximum": 200, "default": 30 },
-        "noProgressLimit": { "type": "integer", "minimum": 2, "maximum": 20, "default": 3 },
+        "noProgressLimit": { "type": "integer", "minimum": 2, "maximum": 20, "default": 4 },
         "allowedScope": {
           "type": "object", "additionalProperties": false, "required": ["origins", "description"],
           "properties": {

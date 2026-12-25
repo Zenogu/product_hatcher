@@ -1,0 +1,25 @@
+/* 報告、匯出與修改介面專用；共用樣式在 ../styles.css。 */
+.uxt-report h1:focus { outline: none; }
+.unzip { margin-top: 14px; }
+.notice .bullets { color: var(--ink); }
+/* 部分報告有六種結果；主欄較窄時換行，數字才不會超出格子。 */
+.report-box .uxt-report .counts { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.issue-link { font-size: 13px; font-weight: 700; white-space: nowrap; }
+.plan-item { display: grid; gap: 10px; }
+.plan-item-head { display: flex; gap: 14px; align-items: flex-start; justify-content: space-between; }
+.plan-item-head label { flex: 1; min-width: 0; font-size: 15px; }
+.tabs { margin-bottom: 20px; }
+.options { margin-top: 8px; }
+.capture { min-width: 0; font-size: 14px; }
+.capture img, .no-capture { display: block; width: 100%; height: auto; aspect-ratio: 1280 / 800; margin-top: 6px; border: 1px solid var(--edge); border-radius: var(--r-sm); }
+.no-capture { display: grid; align-content: center; gap: 6px; }
+.shot-note { margin: 10px 0 12px; }
+.diff { border: 1px solid var(--line); border-radius: var(--r-sm); overflow: auto; max-height: 560px; font-size: 13px; margin-top: 10px; }
+.diff > div { display: flex; gap: 12px; padding: 3px 12px; }
+.diff code { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; font-family: Consolas, "Noto Sans Mono CJK TC", monospace; }
+.diff .sign { flex: none; width: 56px; font-weight: 700; }
+.diff .place { background: var(--soft2); color: var(--muted); }
+.diff .note { color: var(--muted); }
+.diff .removed { background: var(--bad-bg); }
+.diff .added { background: var(--ok-bg); }
+.history td { overflow-wrap: anywhere; }

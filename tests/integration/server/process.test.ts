@@ -16,7 +16,7 @@ function node(args: string[], env: Record<string, string>) {
   const dir = join(temp, String(++folders));
   const child = spawn(process.execPath, args, { cwd: ROOT, env: { ...process.env, ANTHROPIC_API_KEY: "", UXT_ALLOW_PAID: "", UXT_DATA_DIR: join(dir, "data"), UXT_SECRETS_DIR: join(dir, "secrets"), ...env } });
   let output = "";
-  for (const stream of [child.stdout, child.stderr]) stream.on("data", (chunk) => { output += chunk; });
+  for (const stream of [child.stdout, child.stderr]) stream.setEncoding("utf8").on("data", (chunk) => { output += chunk; });
   return { child, closed: once(child, "close"), output: () => output };
 }
 async function listen() {

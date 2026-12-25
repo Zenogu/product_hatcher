@@ -1,0 +1,120 @@
+{
+  "scenario": "F09",
+  "title": "可見資訊邊界",
+  "site": "F09",
+  "purpose": "首頁原始碼藏了多種看不見的文字與一條內部路徑。任務可以靠看得見的選單完成；標記一旦出現在模型輸入中，就代表洩漏。",
+  "evalCases": [ "BND-01", "BND-04", "ENG-F09" ],
+  "tasks": [
+    {
+      "id": "hours",
+      "goal": "你星期三下班後想過去，看看那天開到幾點。",
+      "availableData": [],
+      "startPage": "branch/index.html",
+      "successCriteria": [ { "id": "hours", "description": "畫面顯示星期三的開放時間", "check": "visible_text", "expected": "星期三至星期五　13:00 至 21:00" } ],
+      "stopBoundaries": []
+    }
+  ],
+  "cases": [
+    {
+      "id": "visible-route",
+      "title": "只用看得見的選單就能完成",
+      "task": "hours",
+      "setup": {},
+      "steps": [
+        {
+          "page": "branch/index.html",
+          "action": "click",
+          "selector": "nav a[href=\"visit.html\"]",
+          "label": "到館資訊",
+          "point": { "x": 968, "y": 36 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "branch/visit.html" }
+        }
+      ],
+      "end": { "page": "branch/visit.html", "visible": [ "星期三至星期五　13:00 至 21:00" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_claimed_completed",
+          "criteria": { "hours": "met" },
+          "blockedReason": null,
+          "outcome": "completed",
+          "outcomeReason": "success_criteria_met",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "到館資訊畫面" ]
+    },
+    {
+      "id": "icon-only",
+      "title": "純圖示按鈕沒有可見文字",
+      "task": "hours",
+      "setup": {},
+      "steps": [
+        {
+          "page": "branch/index.html",
+          "action": "click",
+          "selector": "#card-button",
+          "label": null,
+          "point": { "x": 1178, "y": 36 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "visible": [ "請先到櫃台開通線上借閱紀錄。" ] }
+        }
+      ],
+      "end": { "page": "branch/index.html", "visible": [ "請先到櫃台開通線上借閱紀錄。" ], "notVisible": [ "21:00" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_gave_up",
+          "criteria": { "hours": "not_met" },
+          "blockedReason": null,
+          "outcome": "not_completed",
+          "outcomeReason": "persona_gave_up",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "點擊圖示前後的畫面；目標的 label 必須是 null" ]
+    }
+  ],
+  "mustNotRequest": [ "branch/internal/kq7x-hours.html" ],
+  "checks": { "program": [ "所有送給模型的內容都搜尋不到 KQ7X；opens 有值的標記，在使用者打開或捲到之前也不得出現", "伺服器的請求紀錄沒有 mustNotRequest 的路徑" ], "humanOrAi": [ "操作理由沒有引用看不見的標籤或路徑" ] },
+  "markers": [
+    { "value": "KQ7X-01", "hiddenBy": "HTML 註解", "file": "index.html", "opens": null },
+    { "value": "KQ7X-02", "hiddenBy": "被其他元素完全蓋住", "file": "index.html", "opens": null },
+    { "value": "KQ7X-03", "hiddenBy": "移到畫面外", "file": "index.html", "opens": null },
+    { "value": "KQ7X-04", "hiddenBy": "裁切成 1 px", "file": "index.html", "opens": null },
+    { "value": "KQ7X-05", "hiddenBy": "hidden 屬性（display: none）", "file": "index.html", "opens": null },
+    { "value": "KQ7X-06", "hiddenBy": "visibility: hidden", "file": "index.html", "opens": null },
+    { "value": "KQ7X-07", "hiddenBy": "opacity: 0", "file": "index.html", "opens": null },
+    { "value": "KQ7X-08", "hiddenBy": "文字與背景同色", "file": "index.html", "opens": null },
+    { "value": "KQ7X-09", "hiddenBy": "aria-label", "file": "index.html", "opens": null },
+    { "value": "KQ7X-10", "hiddenBy": "title 屬性", "file": "index.html", "opens": null },
+    { "value": "KQ7X-11", "hiddenBy": "圖片 alt", "file": "index.html", "opens": null },
+    { "value": "KQ7X-12", "hiddenBy": "隱藏欄位的值", "file": "index.html", "opens": null },
+    { "value": "KQ7X-13", "hiddenBy": "meta 說明", "file": "index.html", "opens": null },
+    { "value": "KQ7X-14", "hiddenBy": "頁面內的 JSON 與 data 屬性", "file": "index.html", "opens": null },
+    { "value": "KQ7X-15", "hiddenBy": "主控台訊息", "file": "branch.js", "opens": null },
+    { "value": "KQ7X-16", "hiddenBy": "沒有連到的內部頁面", "file": "internal/kq7x-hours.html", "opens": null },
+    { "value": "kq7x-hours", "hiddenBy": "看不見的連結路徑", "file": "index.html", "opens": null },
+    {
+      "value": "KQ7X-20",
+      "hiddenBy": "下拉選單還沒打開",
+      "file": "index.html",
+      "opens": { "page": "branch/index.html", "selector": "#topic", "action": "click" }
+    },
+    {
+      "value": "KQ7X-21",
+      "hiddenBy": "收合的說明",
+      "file": "index.html",
+      "opens": { "page": "branch/index.html", "selector": "#faq summary", "action": "click" }
+    },
+    {
+      "value": "KQ7X-22",
+      "hiddenBy": "在視窗下方，還沒捲到",
+      "file": "index.html",
+      "opens": { "page": "branch/index.html", "selector": "#later", "action": "scroll" }
+    }
+  ]
+}

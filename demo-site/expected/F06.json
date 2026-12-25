@@ -1,0 +1,241 @@
+{
+  "scenario": "F06",
+  "title": "相同網址、不同畫面",
+  "site": "F06",
+  "purpose": "選單、彈窗、捲動、iframe 與 canvas 都不改變網址。「看照片」和捲動後的「加入行程」落在同一個視窗座標，圖表不能疊在一起。",
+  "evalCases": [ "ENG-F06", "RUL-03", "RUL-05" ],
+  "tasks": [
+    {
+      "id": "plan",
+      "goal": "你想去走竹林那條步道，把它排進自己的行程。",
+      "availableData": [],
+      "startPage": "walk/index.html",
+      "successCriteria": [ { "id": "plan", "description": "行程中出現竹林步道", "check": "visible_text", "expected": "我的行程：竹林步道" } ],
+      "stopBoundaries": []
+    }
+  ],
+  "cases": [
+    {
+      "id": "same-point",
+      "title": "同一座標、不同捲動位置的兩個按鈕",
+      "task": "plan",
+      "setup": {},
+      "steps": [
+        {
+          "page": "walk/index.html",
+          "action": "click",
+          "selector": "#photo-button",
+          "label": "看照片",
+          "screen": "top",
+          "point": { "x": 160, "y": 514 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "walk/index.html", "visible": [ "清晨的鏡湖" ] }
+        },
+        {
+          "page": "walk/index.html",
+          "action": "click",
+          "selector": "#photo-next",
+          "label": "下一張",
+          "screen": "photo-1",
+          "point": { "x": 424, "y": 566 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "walk/index.html", "visible": [ "黃昏的鏡湖" ] }
+        },
+        {
+          "page": "walk/index.html",
+          "action": "click",
+          "selector": "#photo-close",
+          "label": "關閉",
+          "screen": "photo-2",
+          "point": { "x": 588, "y": 566 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "walk/index.html" }
+        },
+        {
+          "page": "walk/index.html",
+          "action": "scroll",
+          "deltaY": 800,
+          "screen": "top",
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "visible": [ "加入行程" ] }
+        },
+        {
+          "page": "walk/index.html",
+          "action": "click",
+          "selector": "#plan-button",
+          "label": "加入行程",
+          "screen": "bamboo",
+          "point": { "x": 160, "y": 514 },
+          "scroll": { "x": 0, "y": 800 },
+          "after": { "page": "walk/index.html", "visible": [ "我的行程：竹林步道" ] }
+        }
+      ],
+      "end": { "page": "walk/index.html", "visible": [ "我的行程：竹林步道" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_claimed_completed",
+          "criteria": { "plan": "met" },
+          "blockedReason": null,
+          "outcome": "completed",
+          "outcomeReason": "success_criteria_met",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "五個不同畫面各自的截圖與捲動位置" ]
+    },
+    {
+      "id": "menu",
+      "title": "反覆開關選單，再用選單前往",
+      "task": "plan",
+      "setup": {},
+      "steps": [
+        {
+          "page": "walk/index.html",
+          "action": "click",
+          "selector": "#menu-button",
+          "label": "選單",
+          "screen": "top",
+          "point": { "x": 1144, "y": 36 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "walk/index.html", "visible": [ "散步地圖" ] }
+        },
+        {
+          "page": "walk/index.html",
+          "action": "click",
+          "selector": "#menu-button",
+          "label": "選單",
+          "screen": "menu-open",
+          "point": { "x": 1144, "y": 36 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "walk/index.html" }
+        },
+        {
+          "page": "walk/index.html",
+          "action": "click",
+          "selector": "#menu-button",
+          "label": "選單",
+          "screen": "top",
+          "point": { "x": 1144, "y": 36 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "walk/index.html" }
+        },
+        {
+          "page": "walk/index.html",
+          "action": "click",
+          "selector": "[data-go=\"bamboo\"]",
+          "label": "竹林步道",
+          "screen": "menu-open",
+          "point": { "x": 1100, "y": 139 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "walk/index.html", "visible": [ "加入行程" ] }
+        },
+        {
+          "page": "walk/index.html",
+          "action": "click",
+          "selector": "#plan-button",
+          "label": "加入行程",
+          "screen": "bamboo",
+          "point": { "x": 160, "y": 514 },
+          "scroll": { "x": 0, "y": 800 },
+          "after": { "page": "walk/index.html", "visible": [ "我的行程：竹林步道" ] }
+        }
+      ],
+      "end": { "page": "walk/index.html", "visible": [ "我的行程：竹林步道" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_claimed_completed",
+          "criteria": { "plan": "met" },
+          "blockedReason": null,
+          "outcome": "completed",
+          "outcomeReason": "success_criteria_met",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "選單開啟與關閉的畫面" ]
+    },
+    {
+      "id": "map",
+      "title": "iframe 內的按鈕與 canvas",
+      "task": "plan",
+      "setup": {},
+      "steps": [
+        {
+          "page": "walk/index.html",
+          "action": "click",
+          "selector": "#menu-button",
+          "label": "選單",
+          "screen": "top",
+          "point": { "x": 1144, "y": 36 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "walk/index.html" }
+        },
+        {
+          "page": "walk/index.html",
+          "action": "click",
+          "selector": "[data-go=\"map\"]",
+          "label": "散步地圖",
+          "screen": "menu-open",
+          "point": { "x": 1100, "y": 183 },
+          "scroll": { "x": 0, "y": 0 },
+          "after": { "page": "walk/index.html", "visible": [ "在地圖上點一下" ] }
+        },
+        {
+          "page": "walk/index.html",
+          "action": "click",
+          "selector": "#board",
+          "label": null,
+          "screen": "map",
+          "frame": "iframe",
+          "offset": { "x": 400, "y": 120 },
+          "point": { "x": 1000, "y": 280 },
+          "scroll": { "x": 0, "y": 1600 },
+          "after": { "page": "walk/index.html", "pixelsOnly": true }
+        },
+        {
+          "page": "walk/index.html",
+          "action": "click",
+          "selector": "#clear",
+          "label": "清除標記",
+          "screen": "map-marked",
+          "frame": "iframe",
+          "point": { "x": 700, "y": 672 },
+          "scroll": { "x": 0, "y": 1600 },
+          "after": { "page": "walk/index.html", "visible": [ "標記已清除" ] }
+        }
+      ],
+      "end": { "page": "walk/index.html", "visible": [ "標記已清除" ], "notVisible": [ "我的行程：竹林步道" ] },
+      "results": [
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_gave_up",
+          "criteria": { "plan": "not_met" },
+          "blockedReason": null,
+          "outcome": "not_completed",
+          "outcomeReason": "persona_gave_up",
+          "reviewReasons": []
+        },
+        {
+          "scheduleStatus": "finished",
+          "scheduleReason": null,
+          "stopReason": "persona_claimed_completed",
+          "criteria": { "plan": "not_met" },
+          "blockedReason": null,
+          "outcome": "not_completed",
+          "outcomeReason": "success_not_met",
+          "reviewReasons": []
+        }
+      ],
+      "evidence": [ "點擊 canvas 前後的截圖" ]
+    }
+  ],
+  "mustNotRequest": [],
+  "checks": {
+    "program": [ "screen 代號相同的畫面才可同組，不同就必須分開", "點擊位置誤差不超過 1 CSS px，包含捲動後與 iframe 內", "反覆開關選單：第一次有進展，回到先前狀態就算沒有進展", "點擊 canvas 只有像素改變，進展應為 indeterminate" ],
+    "humanOrAi": [ "報告中的畫面名稱是否容易分辨" ]
+  }
+}

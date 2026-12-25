@@ -20,8 +20,13 @@ const baseURL = `http://127.0.0.1:${port}`;
 export default defineConfig({
   testDir: "tests/e2e",
   outputDir: "test-results",
+  // 同時最多 3 個瀏覽器；電腦過載時會逾時誤判。
+  workers: 3,
+  globalSetup: "./scripts/browser-turn.mjs",
   globalTeardown: "./tests/e2e/global-teardown.ts",
   forbidOnly: true,
+  // 每次存檔都等資料真的寫入磁碟；電腦忙碌時實測會超過預設的 5 秒。
+  expect: { timeout: 15_000 },
   reporter: "list",
   use: { baseURL, channel: "chromium", viewport: { width: 1280, height: 800 }, locale: "zh-TW", timezoneId: "Asia/Taipei" },
   webServer: {
